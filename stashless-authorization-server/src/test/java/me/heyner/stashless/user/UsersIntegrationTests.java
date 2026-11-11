@@ -9,14 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Set;
-import me.heyner.stashless.dto.RegisterUserDto;
-import me.heyner.stashless.dto.UpdateUserDto;
-import me.heyner.stashless.model.Authority;
-import me.heyner.stashless.repository.InventoryRepository;
-import me.heyner.stashless.repository.OptionRepository;
-import me.heyner.stashless.repository.ProductRepository;
-import me.heyner.stashless.repository.SKURepository;
-import me.heyner.stashless.repository.UserRepository;
+import me.heyner.stashless.catalog.domain.OptionRepository;
+import me.heyner.stashless.catalog.domain.ProductRepository;
+import me.heyner.stashless.catalog.domain.SKURepository;
+import me.heyner.stashless.identity.application.dto.RegisterUserDto;
+import me.heyner.stashless.identity.application.dto.UpdateUserDto;
+import me.heyner.stashless.identity.domain.Authority;
+import me.heyner.stashless.identity.domain.UserRepository;
+import me.heyner.stashless.inventory.domain.InventoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

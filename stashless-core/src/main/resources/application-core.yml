@@ -36,7 +36,7 @@ spring:
 
 springdoc:
   show-actuator: true
-  packages-to-scan: me.heyner.stashless.controller
+  packages-to-scan: me.heyner.stashless
 cors:
   allowed-origins:
     - ${FRONTEND_URL:http://localhost:4000}
