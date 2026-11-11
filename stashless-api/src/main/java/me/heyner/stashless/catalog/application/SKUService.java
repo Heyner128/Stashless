@@ -1,10 +1,9 @@
 package me.heyner.stashless.catalog.application;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import me.heyner.stashless.catalog.application.dto.SKUInputDto;
@@ -17,6 +16,7 @@ import me.heyner.stashless.catalog.domain.ProductRepository;
 import me.heyner.stashless.catalog.domain.SKU;
 import me.heyner.stashless.catalog.domain.SKURepository;
 import me.heyner.stashless.shared.domain.EntityNotFoundException;
+import org.jspecify.annotations.Nullable;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +25,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class SKUService {
 
+  private static final Logger logger = LoggerFactory.getLogger(SKUService.class);
+
   private final SKURepository skuRepository;
   private final ProductRepository productRepository;
   private final OptionRepository optionRepository;
-  Logger logger = LoggerFactory.getLogger(SKUService.class);
-  ModelMapper modelMapper = new ModelMapper();
+  private final ModelMapper modelMapper = new ModelMapper();
 
   public SKUService(
       SKURepository skuRepository,
@@ -61,60 +62,15 @@ public class SKUService {
                     .map(SKU::getProduct, SKUOutputDto::setProductUuid));
   }
 
-  private SKU joinProduct(SKU sku, UUID productUuid) throws EntityNotFoundException {
-    Product product =
-        productRepository
-            .findById(productUuid)
-            .orElseThrow(() -> new EntityNotFoundException("Product not found"));
-
-    return sku.setProduct(product);
-  }
-
-  private SKU joinOptions(SKU sku, UUID productId, Map<String, String> optionValueNames) {
-    Map<Option, OptionValue> options = new HashMap<>();
-
-    for (Entry<String, String> entry : optionValueNames.entrySet()) {
-      Option option =
-          optionRepository
-              .findByNameAndProductId(productId, entry.getKey())
-              .orElseThrow(() -> new EntityNotFoundException("Option not found"));
-      if (option.getValues() != null && !option.getValues().isEmpty()) {
-        OptionValue optionValue =
-            option.getValues().stream()
-                .filter(
-                    ov ->
-                        ov.getOptionValue() != null && ov.getOptionValue().equals(entry.getValue()))
-                .findFirst()
-                .orElseThrow(() -> new EntityNotFoundException("Option value not found"));
-
-        options.put(option, optionValue);
-      }
-    }
-    return sku.setOptions(options);
-  }
-
   public SKU saveSKU(UUID productUuid, SKUInputDto skuDto) throws EntityNotFoundException {
-    SKU sku = modelMapper.map(skuDto, SKU.class);
-    sku = joinProduct(sku, productUuid);
-    Map<String, String> options = skuDto.getOptions();
-    if (options != null) {
-      sku = joinOptions(sku, productUuid, options);
-    }
-
-    logger.info("Creating SKU: {}", sku);
-
-    sku = skuRepository.save(sku);
-
+    SKU sku = skuRepository.save(newSKU(findProduct(productUuid), skuDto));
     logger.info("SKU created: {}", sku);
-
     return sku;
   }
 
   public SKUOutputDto saveAndMapSKU(UUID productUuid, SKUInputDto skuDto)
       throws EntityNotFoundException {
-
-    SKU sku = saveSKU(productUuid, skuDto);
-    return modelMapper.map(sku, SKUOutputDto.class);
+    return modelMapper.map(saveSKU(productUuid, skuDto), SKUOutputDto.class);
   }
 
   public SKU getSKU(UUID skuUuid) throws EntityNotFoundException {
@@ -124,17 +80,18 @@ public class SKUService {
   }
 
   public SKU updateSKU(UUID skuUuid, SKUInputDto skuDto) throws EntityNotFoundException {
-    SKU existingSku = getSKU(skuUuid);
-
-    existingSku = joinProduct(existingSku, skuDto.getProductUuid());
-    if (existingSku.getProduct() != null
-        && existingSku.getProduct().getId() != null
-        && skuDto.getOptions() != null) {
-      existingSku = joinOptions(existingSku, existingSku.getProduct().getId(), skuDto.getOptions());
+    SKU sku = getSKU(skuUuid);
+    sku.update(
+        skuDto.getName(),
+        skuDto.getCostPrice(),
+        skuDto.getAmountAvailable(),
+        skuDto.getMarginPercentage());
+    if (skuDto.getOptions() != null) {
+      sku.selectOptions(
+          resolveOptions(Objects.requireNonNull(sku.getProduct()), skuDto.getOptions()));
     }
-
-    logger.info("Updating SKU: {}", existingSku);
-    return skuRepository.save(existingSku);
+    logger.info("Updating SKU: {}", sku);
+    return skuRepository.save(sku);
   }
 
   public List<SKUOutputDto> getSkus(UUID productUuid) throws EntityNotFoundException {
@@ -145,24 +102,47 @@ public class SKUService {
 
   public List<SKUOutputDto> updateSkus(UUID productUuid, List<SKUInputDto> skuDtos)
       throws EntityNotFoundException {
-    List<SKU> skus = skuRepository.findByProductId(productUuid);
+    Product product = findProduct(productUuid);
+    skuRepository.deleteAll(skuRepository.findByProductId(productUuid));
+    return skuDtos.stream()
+        .map(dto -> skuRepository.save(newSKU(product, dto)))
+        .map(sku -> modelMapper.map(sku, SKUOutputDto.class))
+        .toList();
+  }
 
-    skuRepository.deleteAll(skus);
+  private SKU newSKU(Product product, SKUInputDto dto) {
+    SKU sku =
+        new SKU(
+            product,
+            dto.getName(),
+            dto.getCostPrice(),
+            dto.getAmountAvailable(),
+            dto.getMarginPercentage());
+    sku.selectOptions(resolveOptions(product, dto.getOptions()));
+    return sku;
+  }
 
-    List<SKU> savedSkus = new ArrayList<>();
-
-    for (SKUInputDto skuDto : skuDtos) {
-
-      SKU newSku = modelMapper.map(skuDto, SKU.class);
-      newSku = joinProduct(newSku, productUuid);
-      if (skuDto.getOptions() != null) {
-        newSku = joinOptions(newSku, productUuid, skuDto.getOptions());
-      }
-      skuRepository.save(newSku);
-      logger.info("SKU updated: {}", newSku);
-      savedSkus.add(newSku);
+  /** Resolves option names to the product's {@link Option}s, keeping the requested value names. */
+  private Map<Option, String> resolveOptions(
+      Product product, @Nullable Map<String, String> optionValueNames) {
+    Map<Option, String> choices = new LinkedHashMap<>();
+    if (optionValueNames == null) {
+      return choices;
     }
+    UUID productId = Objects.requireNonNull(product.getId());
+    optionValueNames.forEach(
+        (optionName, valueName) ->
+            choices.put(
+                optionRepository
+                    .findByNameAndProductId(productId, optionName)
+                    .orElseThrow(() -> new EntityNotFoundException("Option not found")),
+                valueName));
+    return choices;
+  }
 
-    return savedSkus.stream().map(sku -> modelMapper.map(sku, SKUOutputDto.class)).toList();
+  private Product findProduct(UUID productUuid) {
+    return productRepository
+        .findById(productUuid)
+        .orElseThrow(() -> new EntityNotFoundException("Product not found"));
   }
 }

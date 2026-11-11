@@ -1,11 +1,9 @@
 package me.heyner.stashless.identity.application;
 
 import jakarta.validation.Valid;
-import java.util.Set;
 import me.heyner.stashless.identity.application.dto.RegisterUserDto;
 import me.heyner.stashless.identity.application.dto.UpdateUserDto;
 import me.heyner.stashless.identity.application.dto.UserDto;
-import me.heyner.stashless.identity.domain.Authority;
 import me.heyner.stashless.identity.domain.User;
 import me.heyner.stashless.identity.domain.UserRepository;
 import me.heyner.stashless.shared.domain.ExistingEntityException;
@@ -34,11 +32,11 @@ public class UserService implements UserDetailsService {
   public UserDto signUp(@Valid RegisterUserDto registerUserDto) throws ExistingEntityException {
     try {
       User user =
-          new User()
-              .setAuthorities(Set.of(Authority.USER))
-              .setEmail(registerUserDto.getEmail())
-              .setUsername(registerUserDto.getUsername())
-              .setPassword(passwordEncoder.encode(registerUserDto.getPassword()));
+          new User(
+              registerUserDto.getEmail(),
+              registerUserDto.getUsername(),
+              java.util.Objects.requireNonNull(registerUserDto.getPassword()),
+              passwordEncoder);
       userRepository.save(user);
       return modelMapper.map(user, UserDto.class);
     } catch (DataIntegrityViolationException e) {
@@ -48,20 +46,12 @@ public class UserService implements UserDetailsService {
 
   public UserDto updateUser(String username, UpdateUserDto userDto) {
     User user = loadUserByUsername(username);
-    if (userDto.getUsername() != null) {
-      user.setUsername(userDto.getUsername());
-    }
-    if (userDto.getEmail() != null) {
-      user.setEmail(userDto.getEmail());
-    }
+    user.updateProfile(userDto.getUsername(), userDto.getEmail());
     if (userDto.getAuthorities() != null) {
-      user.setAuthorities(userDto.getAuthorities());
+      user.replaceAuthorities(userDto.getAuthorities());
     }
     if (userDto.getNewPassword() != null) {
-      if (!passwordEncoder.matches(userDto.getOldPassword(), user.getPassword())) {
-        throw new IllegalArgumentException("Invalid password");
-      }
-      user.setPassword(userDto.getNewPassword());
+      user.changePassword(userDto.getOldPassword(), userDto.getNewPassword(), passwordEncoder);
     }
 
     User savedUser = userRepository.save(user);

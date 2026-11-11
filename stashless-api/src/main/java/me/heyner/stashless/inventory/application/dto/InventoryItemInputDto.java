@@ -1,5 +1,6 @@
 package me.heyner.stashless.inventory.application.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -17,10 +18,20 @@ public class InventoryItemInputDto {
   @NotNull
   private UUID productUuid;
 
-  @Nullable private BigDecimal costPrice;
-  @Nullable private Long amountAvailable;
+  @SuppressWarnings("NullAway.Init")
+  @NotNull
+  private BigDecimal costPrice;
+
+  @SuppressWarnings("NullAway.Init")
+  @NotNull
+  private Long amountAvailable;
+
   private int marginPercentage;
-  @Nullable private String name;
+
+  @SuppressWarnings("NullAway.Init")
+  @NotBlank(message = "The name can't be empty")
+  private String name;
+
   @Nullable private Map<String, String> options;
   private int quantity;
 }

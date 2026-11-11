@@ -1,17 +1,24 @@
 package me.heyner.stashless.catalog.application.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
-import org.jspecify.annotations.Nullable;
 
 @Data
 @Accessors(chain = true)
 @NoArgsConstructor
 public class ProductInputDto {
-  @Nullable private String name;
+  @SuppressWarnings("NullAway.Init")
+  @NotBlank(message = "The name can't be empty")
+  private String name;
 
-  @Nullable private String description;
+  @SuppressWarnings("NullAway.Init")
+  @NotNull
+  private String description;
 
-  @Nullable private String brand;
+  @SuppressWarnings("NullAway.Init")
+  @NotBlank(message = "The brand can't be empty")
+  private String brand;
 }

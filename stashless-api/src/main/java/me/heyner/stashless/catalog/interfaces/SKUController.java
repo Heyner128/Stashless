@@ -44,7 +44,7 @@ public class SKUController {
 
   @PutMapping
   public List<SKUOutputDto> updateSKUs(
-      @PathVariable UUID productUuid, @RequestBody List<SKUInputDto> skuDtos) {
+      @PathVariable UUID productUuid, @RequestBody @Valid List<SKUInputDto> skuDtos) {
     return skuService.updateSkus(productUuid, skuDtos);
   }
 }

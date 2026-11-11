@@ -14,28 +14,28 @@ import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.Accessors;
+import me.heyner.stashless.shared.domain.EntityNotFoundException;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.proxy.HibernateProxy;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+/** A sellable variant of a {@link Product}: one chosen {@link OptionValue} per {@link Option}. */
 @Entity
 @Getter
-@Setter
 @ToString
-@Accessors(chain = true)
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "sku")
 public class SKU {
   @Id
@@ -78,6 +78,76 @@ public class SKU {
   @CreationTimestamp @Nullable private Date createdAt;
 
   @UpdateTimestamp @Nullable private Date updateAt;
+
+  public SKU(
+      Product product,
+      String name,
+      BigDecimal costPrice,
+      Long amountAvailable,
+      int marginPercentage) {
+    this.product = product;
+    this.name = name;
+    this.costPrice = costPrice;
+    this.amountAvailable = amountAvailable;
+    this.marginPercentage = marginPercentage;
+  }
+
+  /** Partial update: {@code null} arguments leave the field unchanged. */
+  public void update(
+      @Nullable String name,
+      @Nullable BigDecimal costPrice,
+      @Nullable Long amountAvailable,
+      int marginPercentage) {
+    if (name != null) {
+      this.name = name;
+    }
+    if (costPrice != null) {
+      this.costPrice = costPrice;
+    }
+    if (amountAvailable != null) {
+      this.amountAvailable = amountAvailable;
+    }
+    this.marginPercentage = marginPercentage;
+  }
+
+  public Map<Option, OptionValue> getOptions() {
+    return Collections.unmodifiableMap(options);
+  }
+
+  /**
+   * Chooses {@code valueName} for {@code option}, replacing any previous choice.
+   *
+   * @throws IllegalArgumentException if the option belongs to another product
+   * @throws EntityNotFoundException if the option has no such value
+   */
+  public void selectOption(Option option, String valueName) {
+    if (!Objects.equals(option.getProduct(), product)) {
+      throw new IllegalArgumentException(
+          "Option " + option.getName() + " does not belong to product " + getProductName());
+    }
+    OptionValue value =
+        option
+            .valueNamed(valueName)
+            .orElseThrow(
+                () ->
+                    new EntityNotFoundException(
+                        "Option " + option.getName() + " has no value " + valueName));
+    options.put(option, value);
+  }
+
+  /** Replaces all option choices with the given option-name → value-name pairs. */
+  public void selectOptions(Map<Option, String> choices) {
+    options.clear();
+    choices.forEach(this::selectOption);
+  }
+
+  void deselectOption(@Nullable Option option) {
+    options.remove(option);
+  }
+
+  private String getProductName() {
+    return product != null && product.getName() != null ? product.getName() : "?";
+  }
 
   @Override
   public final boolean equals(Object o) {

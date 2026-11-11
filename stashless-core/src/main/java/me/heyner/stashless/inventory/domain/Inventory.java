@@ -13,28 +13,30 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.ToString;
 import me.heyner.stashless.catalog.domain.SKU;
 import me.heyner.stashless.identity.domain.User;
+import me.heyner.stashless.shared.domain.EntityNotFoundException;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.proxy.HibernateProxy;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+/** Aggregate root of the inventory context: a user's stock of {@link SKU}s and quantities. */
 @Entity
 @Getter
-@Setter
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "name"})})
 public class Inventory {
   @Id
@@ -66,6 +68,50 @@ public class Inventory {
   @CreationTimestamp @Nullable private Date createdAt;
 
   @UpdateTimestamp @Nullable private Date updatedAt;
+
+  public Inventory(User owner, String name, @Nullable String description) {
+    this.user = owner;
+    this.name = name;
+    this.description = description;
+  }
+
+  /** Partial update: {@code null} arguments leave the field unchanged. */
+  public void update(@Nullable String name, @Nullable String description) {
+    if (name != null) {
+      this.name = name;
+    }
+    if (description != null) {
+      this.description = description;
+    }
+  }
+
+  public Map<SKU, Integer> getItems() {
+    return Collections.unmodifiableMap(items);
+  }
+
+  /** Adds the SKU or sets its quantity if already stocked. */
+  public void stock(SKU sku, int quantity) {
+    items.put(sku, quantity);
+  }
+
+  public int quantityOf(SKU sku) {
+    Integer quantity = items.get(sku);
+    if (quantity == null) {
+      throw new EntityNotFoundException("Item not found in inventory");
+    }
+    return quantity;
+  }
+
+  /**
+   * Removes the SKU from this inventory.
+   *
+   * @throws EntityNotFoundException if the SKU is not stocked here
+   */
+  public void unstock(SKU sku) {
+    if (items.remove(sku) == null) {
+      throw new EntityNotFoundException("Item not found in inventory");
+    }
+  }
 
   @Override
   public final boolean equals(Object o) {

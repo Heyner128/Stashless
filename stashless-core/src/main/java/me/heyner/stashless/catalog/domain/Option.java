@@ -12,28 +12,30 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.Accessors;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.proxy.HibernateProxy;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+/** A named axis of variation of a {@link Product} (e.g. "Size") with its allowed values. */
 @Entity
 @Getter
-@Setter
-@Accessors(chain = true)
 @ToString
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"product_id", "name"}))
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Option {
 
   @Id
@@ -55,21 +57,25 @@ public class Option {
       cascade = CascadeType.ALL,
       mappedBy = "option",
       orphanRemoval = true)
-  @Nullable
-  private Set<OptionValue> values;
+  @NonNull
+  private Set<OptionValue> values = new HashSet<>();
 
   @CreationTimestamp @Nullable private Date createdAt;
 
   @UpdateTimestamp @Nullable private Date updateAt;
 
-  public Option setValues(Set<OptionValue> values) {
-    if (this.values == null) {
-      this.values = new HashSet<>();
-    }
-    this.values.clear();
-    values.forEach(value -> value.setOption(this));
-    this.values.addAll(values);
-    return this;
+  public Option(Product product, String name, Collection<String> values) {
+    this.product = product;
+    this.name = name;
+    values.forEach(value -> this.values.add(new OptionValue(this, value)));
+  }
+
+  public Set<OptionValue> getValues() {
+    return Collections.unmodifiableSet(values);
+  }
+
+  public Optional<OptionValue> valueNamed(String value) {
+    return values.stream().filter(v -> value.equals(v.getOptionValue())).findFirst();
   }
 
   @Override

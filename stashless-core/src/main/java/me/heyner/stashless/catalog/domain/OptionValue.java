@@ -17,26 +17,24 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.proxy.HibernateProxy;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+/** One allowed value of an {@link Option}; only created through its owning option. */
 @Entity
 @Getter
-@Setter
-@Accessors(chain = true)
 @Table(
     uniqueConstraints =
         @UniqueConstraint(
             columnNames = {"option_id", "option_value"},
             name = "uq_option_id_value"))
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OptionValue {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -55,15 +53,20 @@ public class OptionValue {
 
   @ManyToMany(mappedBy = "options", fetch = FetchType.LAZY)
   @NonNull
-  Set<SKU> skus = new HashSet<>();
+  private Set<SKU> skus = new HashSet<>();
 
   @CreationTimestamp @Nullable private Date createdDate;
 
   @UpdateTimestamp @Nullable private Date updateDate;
 
+  OptionValue(Option option, String optionValue) {
+    this.option = option;
+    this.optionValue = optionValue;
+  }
+
   @PreRemove
   private void preRemove() {
-    skus.forEach(sku -> sku.getOptions().remove(this.getOption()));
+    skus.forEach(sku -> sku.deselectOption(this.getOption()));
   }
 
   @Override

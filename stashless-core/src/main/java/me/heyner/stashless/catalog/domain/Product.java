@@ -13,24 +13,22 @@ import jakarta.persistence.UniqueConstraint;
 import java.util.Date;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.Accessors;
 import me.heyner.stashless.identity.domain.User;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.proxy.HibernateProxy;
 import org.jspecify.annotations.Nullable;
 
+/** Aggregate root of the catalog context. {@link Option}s and {@link SKU}s reference it. */
 @Entity
 @Getter
-@Setter
-@Accessors(chain = true)
 @ToString
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "name"})})
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -58,6 +56,26 @@ public class Product {
   @CreationTimestamp @Nullable private Date createdAt;
 
   @UpdateTimestamp @Nullable private Date updatedAt;
+
+  public Product(User owner, String name, String description, String brand) {
+    this.user = owner;
+    this.name = name;
+    this.description = description;
+    this.brand = brand;
+  }
+
+  /** Partial update: {@code null} arguments leave the field unchanged. */
+  public void update(@Nullable String name, @Nullable String description, @Nullable String brand) {
+    if (name != null) {
+      this.name = name;
+    }
+    if (description != null) {
+      this.description = description;
+    }
+    if (brand != null) {
+      this.brand = brand;
+    }
+  }
 
   @Override
   public final boolean equals(Object o) {

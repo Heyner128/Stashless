@@ -1,6 +1,5 @@
 package me.heyner.stashless.catalog.application;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -10,6 +9,7 @@ import me.heyner.stashless.catalog.application.dto.OptionOutputDto;
 import me.heyner.stashless.catalog.domain.Option;
 import me.heyner.stashless.catalog.domain.OptionRepository;
 import me.heyner.stashless.catalog.domain.OptionValue;
+import me.heyner.stashless.catalog.domain.Product;
 import me.heyner.stashless.catalog.domain.ProductRepository;
 import me.heyner.stashless.shared.domain.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
@@ -43,36 +43,12 @@ public class OptionService {
                                     .map(OptionValue::getOptionValue)
                                     .collect(Collectors.toSet()))
                     .map(Option::getValues, OptionOutputDto::setValues));
-
-    modelMapper
-        .typeMap(OptionInputDto.class, Option.class)
-        .addMappings(
-            mapper ->
-                mapper
-                    .using(
-                        ctx ->
-                            ((Set<String>) ctx.getSource())
-                                .stream()
-                                    .map(value -> new OptionValue().setOptionValue(value))
-                                    .collect(Collectors.toSet()))
-                    .map(OptionInputDto::getValues, Option::setValues));
   }
 
   public OptionOutputDto addOption(UUID productUuid, OptionInputDto optionDto)
       throws EntityNotFoundException {
-
-    Option option =
-        modelMapper
-            .map(optionDto, Option.class)
-            .setProduct(
-                productRepository
-                    .findById(productUuid)
-                    .orElseThrow(() -> new EntityNotFoundException("Not found")));
-
-    option = optionRepository.save(option);
-
+    Option option = optionRepository.save(newOption(findProduct(productUuid), optionDto));
     logger.info("Adding option {} to product {}", option.getName(), productUuid);
-
     return modelMapper.map(option, OptionOutputDto.class);
   }
 
@@ -84,22 +60,22 @@ public class OptionService {
 
   public List<OptionOutputDto> updateOptions(UUID productUuid, List<OptionInputDto> optionsDto)
       throws EntityNotFoundException {
+    Product product = findProduct(productUuid);
+    optionRepository.deleteAll(optionRepository.findByProductId(productUuid));
+    return optionsDto.stream()
+        .map(dto -> optionRepository.save(newOption(product, dto)))
+        .map(opt -> modelMapper.map(opt, OptionOutputDto.class))
+        .toList();
+  }
 
-    List<Option> currentOptions = optionRepository.findByProductId(productUuid);
+  private Product findProduct(UUID productUuid) {
+    return productRepository
+        .findById(productUuid)
+        .orElseThrow(() -> new EntityNotFoundException("Not found"));
+  }
 
-    optionRepository.deleteAll(currentOptions);
-
-    List<Option> savedOptions = new ArrayList<>();
-
-    for (OptionInputDto optionDto : optionsDto) {
-      Option option = modelMapper.map(optionDto, Option.class);
-      option.setProduct(
-          productRepository
-              .findById(productUuid)
-              .orElseThrow(() -> new EntityNotFoundException("Not found")));
-      savedOptions.add(optionRepository.save(option));
-    }
-
-    return savedOptions.stream().map(opt -> modelMapper.map(opt, OptionOutputDto.class)).toList();
+  private static Option newOption(Product product, OptionInputDto dto) {
+    Set<String> values = dto.getValues();
+    return new Option(product, dto.getName(), values != null ? values : Set.of());
   }
 }

@@ -4,14 +4,11 @@ import java.util.List;
 import java.util.UUID;
 import me.heyner.stashless.catalog.application.dto.ProductInputDto;
 import me.heyner.stashless.catalog.application.dto.ProductOutputDto;
-import me.heyner.stashless.catalog.domain.Option;
 import me.heyner.stashless.catalog.domain.OptionRepository;
 import me.heyner.stashless.catalog.domain.Product;
 import me.heyner.stashless.catalog.domain.ProductRepository;
-import me.heyner.stashless.catalog.domain.SKU;
 import me.heyner.stashless.catalog.domain.SKURepository;
 import me.heyner.stashless.identity.application.UserService;
-import me.heyner.stashless.identity.domain.User;
 import me.heyner.stashless.shared.domain.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -59,56 +56,42 @@ public class ProductService {
 
   public ProductOutputDto createProduct(String username, ProductInputDto productDto)
       throws EntityNotFoundException {
-    Product product = modelMapper.map(productDto, Product.class);
-    User user = userService.loadUserByUsername(username);
-    product.setUser(user);
+    Product product =
+        new Product(
+            userService.loadUserByUsername(username),
+            productDto.getName(),
+            productDto.getDescription(),
+            productDto.getBrand());
     Product savedProduct = productRepository.save(product);
     logger.info("{} Product successfully created", product.getName());
     return modelMapper.map(savedProduct, ProductOutputDto.class);
   }
 
   public ProductOutputDto getProduct(UUID uuid) throws EntityNotFoundException {
-    Product product =
-        productRepository
-            .findById(uuid)
-            .orElseThrow(() -> new EntityNotFoundException("Not found"));
+    Product product = findProduct(uuid);
     logger.info("Product {} found", product.getName());
     return modelMapper.map(product, ProductOutputDto.class);
   }
 
   public ProductOutputDto updateProduct(UUID uuid, ProductInputDto productDto)
       throws EntityNotFoundException {
-    Product productToUpdate =
-        productRepository
-            .findById(uuid)
-            .orElseThrow(() -> new EntityNotFoundException("Not found"));
-    if (productDto.getName() != null) {
-      productToUpdate.setName(productDto.getName());
-    }
-    if (productDto.getDescription() != null) {
-      productToUpdate.setDescription(productDto.getDescription());
-    }
-    if (productDto.getBrand() != null) {
-      productToUpdate.setBrand(productDto.getBrand());
-    }
-    Product savedProduct = productRepository.save(productToUpdate);
-    logger.info("{} Product successfully updated", productToUpdate.getName());
+    Product product = findProduct(uuid);
+    product.update(productDto.getName(), productDto.getDescription(), productDto.getBrand());
+    Product savedProduct = productRepository.save(product);
+    logger.info("{} Product successfully updated", product.getName());
     return modelMapper.map(savedProduct, ProductOutputDto.class);
   }
 
   public void deleteProduct(UUID uuid) throws EntityNotFoundException {
-
-    List<Option> options = optionRepository.findByProductId(uuid);
-    List<SKU> skus = skuRepository.findByProductId(uuid);
-    for (SKU sku : skus) {
-      skuRepository.delete(sku);
-      logger.info("SKU {} deleted", sku.getId());
-    }
-    for (Option option : options) {
-      optionRepository.delete(option);
-      logger.info("Option {} deleted", option.getId());
-    }
+    skuRepository.deleteAll(skuRepository.findByProductId(uuid));
+    optionRepository.deleteAll(optionRepository.findByProductId(uuid));
     productRepository.deleteById(uuid);
     logger.info("{} Product successfully deleted", uuid);
+  }
+
+  private Product findProduct(UUID uuid) {
+    return productRepository
+        .findById(uuid)
+        .orElseThrow(() -> new EntityNotFoundException("Not found"));
   }
 }

@@ -1,5 +1,6 @@
 package me.heyner.stashless.catalog.application.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import java.util.Set;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,6 +11,9 @@ import org.jspecify.annotations.Nullable;
 @NoArgsConstructor
 @Accessors(chain = true)
 public class OptionInputDto {
-  @Nullable private String name;
+  @SuppressWarnings("NullAway.Init")
+  @NotBlank(message = "The option name can't be empty")
+  private String name;
+
   @Nullable private Set<String> values;
 }

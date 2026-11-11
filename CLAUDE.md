@@ -28,7 +28,8 @@ Java code is organised by **bounded context × layer** under `me.heyner.stashles
 Layers inside each context:
 
 - `domain/` — entities and repository interfaces. **Deliberate tradeoff: JPA/Hibernate annotations and Spring Data interfaces live directly in the domain layer** (no separate persistence model or repository adapters). Keep it that way; don't introduce mapping layers.
-- `application/` — use-case services (`*Service`) and their input/output DTOs (`application/dto`), plus Bean Validation constraints (`identity/application/validation`). Services take/return DTOs and map with ModelMapper; they may depend on other contexts' repositories/services (e.g. `InventoryService` → `SKUService`, `UserService`).
+  - Entities are rich: no class-level `@Setter`, protected no-arg constructor for JPA only, state changes go through intent-revealing methods (`Inventory.stock/unstock`, `SKU.selectOption(s)/update`, `Product.update`, `User.changePassword/updateProfile`, `Option(product, name, values)`). Collections are exposed read-only. Put invariants there (e.g. `SKU.selectOption` rejects options of another product / unknown values).
+- `application/` — use-case services (`*Service`) and their input/output DTOs (`application/dto`), plus Bean Validation constraints (`identity/application/validation`). Services load aggregates, call domain methods, save, and map to output DTOs with ModelMapper (never ModelMapper *into* entities). Required fields are enforced on input DTOs with Bean Validation (`@NotNull`/`@NotBlank` + `@SuppressWarnings("NullAway.Init")`). Services may depend on other contexts' repositories/services (e.g. `InventoryService` → `SKUService`, `UserService`).
 - `interfaces/` — REST controllers (and the auth server's login page controller). Thin: delegate to one application service.
 - `infrastructure/` — Spring Security / CORS / locale / static-resource configuration. No business logic.
 

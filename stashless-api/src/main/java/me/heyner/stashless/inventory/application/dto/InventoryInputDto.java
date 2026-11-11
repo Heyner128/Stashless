@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 @Accessors(chain = true)
 @NoArgsConstructor
 public class InventoryInputDto {
-  @Nullable
+  @SuppressWarnings("NullAway.Init")
   @NotBlank(message = "The name can't be empty")
   @Size(min = 4, message = "The minimum name length is 4 characters")
   private String name;

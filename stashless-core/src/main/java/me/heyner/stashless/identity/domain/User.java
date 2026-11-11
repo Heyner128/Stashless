@@ -16,24 +16,23 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.Accessors;
 import org.hibernate.proxy.HibernateProxy;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+/** Aggregate root of the identity context. */
 @Entity
 @Getter
-@Setter
-@Accessors(chain = true)
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(
     name = "application_user",
     uniqueConstraints = {
@@ -66,6 +65,40 @@ public class User implements UserDetails {
   @Enumerated(EnumType.STRING)
   @NonNull
   private Set<Authority> authorities = new HashSet<>();
+
+  /** Registers a new user with the default {@link Authority#USER} role. */
+  public User(String email, String username, String rawPassword, PasswordEncoder encoder) {
+    this.email = email;
+    this.username = username;
+    this.password = encoder.encode(rawPassword);
+    this.authorities.add(Authority.USER);
+  }
+
+  public void updateProfile(@Nullable String username, @Nullable String email) {
+    if (username != null) {
+      this.username = username;
+    }
+    if (email != null) {
+      this.email = email;
+    }
+  }
+
+  public void replaceAuthorities(Set<Authority> authorities) {
+    this.authorities = new HashSet<>(authorities);
+  }
+
+  /**
+   * Changes the password after verifying the current one.
+   *
+   * @throws IllegalArgumentException if {@code currentRawPassword} does not match
+   */
+  public void changePassword(
+      @Nullable String currentRawPassword, String newRawPassword, PasswordEncoder encoder) {
+    if (currentRawPassword == null || !encoder.matches(currentRawPassword, password)) {
+      throw new IllegalArgumentException("Invalid password");
+    }
+    this.password = encoder.encode(newRawPassword);
+  }
 
   @Override
   public final boolean equals(Object o) {
