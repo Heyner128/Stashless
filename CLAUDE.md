@@ -48,7 +48,7 @@ Rules of thumb: new feature → add to the owning context; cross-context data ac
 
 - Spring profiles are composed: `core` + module prefix (`api` / `as`), with `-dev` / `-test` variants (e.g. `core,core-dev,api,api-dev`). The `run`, `devRun`, and test tasks in `spring-conventions` set these automatically.
 - Env vars (`.env` at repo root, also imported by Spring): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `FRONTEND_URL`, optional `OIDC_CLIENT_SECRET`. Without `DB_URL` it falls back to in-memory H2.
-- Schema is managed by Liquibase (`stashless-core/src/main/resources/db/changelog`); Hibernate `ddl-auto: none` outside tests. Add new changesets under `migrations/`. Tests use H2 with `create-drop` and Liquibase disabled.
+- Schema is managed by Liquibase (`stashless-core/src/main/resources/db/changelog`); Hibernate `ddl-auto: none` (tests: `validate`). Add new changesets under `migrations/` — every entity change needs one, since tests validate entities against the migrated schema. Integration tests run on PostgreSQL via Testcontainers (`jdbc:tc:postgresql:...` in `application-core-test.yml`) with Liquibase enabled; Docker (Colima) must be running. Don't enable `hibernate.globally_quoted_identifiers`: with Hibernate 7 it keeps camel-case table names (`"Inventory"`) that don't match the migrations.
 
 ## Commands
 
@@ -58,7 +58,7 @@ Rules of thumb: new feature → add to the owning context; cross-context data ac
 cd web && npm start                                # SPA dev server :4200
 cd web && npm run start:auth                       # auth UI dev server
 
-./gradlew test                                     # backend tests (JUnit, H2)
+./gradlew test                                     # backend tests (JUnit, Testcontainers PostgreSQL; needs Docker)
 ./gradlew spotlessApply                            # format Kotlin (ktfmt, Google style)
 ./gradlew jacocoTestCoverageVerification           # 50% coverage gate
 ./gradlew :stashless-core:liquibaseUpdate          # apply migrations (reads .env)

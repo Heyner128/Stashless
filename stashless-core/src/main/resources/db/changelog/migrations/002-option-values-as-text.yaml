@@ -1,0 +1,55 @@
+databaseChangeLog:
+  # The catalog model stores option values as plain text (Option.values element collection,
+  # SKU.options = option id -> value text) instead of an OptionValue entity referenced by id.
+  - changeSet:
+      id: 004-sku-options-store-value-text
+      author: heyner
+      changes:
+        - addColumn:
+            tableName: sku_options
+            columns:
+              - column:
+                  name: option_value
+                  type: VARCHAR(255)
+        - sql:
+            sql: >-
+              UPDATE sku_options SET option_value =
+              (SELECT ov.option_value FROM option_value ov WHERE ov.id = sku_options.option_value_id)
+        - addNotNullConstraint:
+            tableName: sku_options
+            columnName: option_value
+            columnDataType: VARCHAR(255)
+        - dropUniqueConstraint:
+            tableName: sku_options
+            constraintName: UK74jugu7bivk1vmih7jf07k8rb
+        - dropForeignKeyConstraint:
+            baseTableName: sku_options
+            constraintName: FK4m8aooiybcd3olxub5w14lqfy
+        - dropColumn:
+            tableName: sku_options
+            columnName: option_value_id
+  - changeSet:
+      id: 005-option-value-as-element-collection
+      author: heyner
+      changes:
+        - dropPrimaryKey:
+            tableName: option_value
+            constraintName: option_value_pkey
+        - dropColumn:
+            tableName: option_value
+            columns:
+              - column:
+                  name: id
+              - column:
+                  name: created_date
+              - column:
+                  name: update_date
+  - changeSet:
+      id: 006-sku-amount-available-optional
+      author: heyner
+      comment: Stock now lives in inventory_items; kept nullable rather than dropped to preserve data.
+      changes:
+        - dropNotNullConstraint:
+            tableName: sku
+            columnName: amount_available
+            columnDataType: BIGINT

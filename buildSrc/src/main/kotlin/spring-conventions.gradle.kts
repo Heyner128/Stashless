@@ -53,5 +53,5 @@ dependencies {
     runtimeOnly(libs.micrometer.registry.prometheus)
     runtimeOnly(libs.driver.postgresql)
     runtimeOnly(libs.driver.h2)
-    testRuntimeOnly(libs.driver.h2)
+    testRuntimeOnly(libs.testcontainers.postgresql)
 }

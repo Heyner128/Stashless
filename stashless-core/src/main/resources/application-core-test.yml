@@ -3,18 +3,20 @@ spring:
     banner-mode: off
     allow-bean-definition-overriding: true
   datasource:
-    url: jdbc:h2:mem:testdb
+    # Testcontainers JDBC URL: starts a throwaway PostgreSQL container on first connection.
+    url: jdbc:tc:postgresql:18-alpine:///stashless
+    username: test
+    password: test
   liquibase:
-    enabled: false
+    enabled: true
   jpa:
-    generate-ddl: true
+    generate-ddl: false
     hibernate:
-      ddl-auto: create-drop
+      # Schema comes from the Liquibase migrations; fail if the entities drift from it.
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
-        globally_quoted_identifiers: true
-        globally_quoted_identifiers_skip_column_definitions: true
         check_nullability: true
   messages:
     always-use-message-format: false
