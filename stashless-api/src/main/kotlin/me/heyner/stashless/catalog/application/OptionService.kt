@@ -6,7 +6,6 @@ import me.heyner.stashless.catalog.application.dto.OptionOutputDto
 import me.heyner.stashless.catalog.domain.Option
 import me.heyner.stashless.catalog.domain.OptionRepository
 import me.heyner.stashless.catalog.domain.SKURepository
-import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -17,20 +16,20 @@ class OptionService(
   private val optionRepository: OptionRepository,
   private val skuRepository: SKURepository,
   private val productService: ProductService,
+  private val catalogMapper: CatalogMapper,
 ) {
-  private val modelMapper = ModelMapper()
 
   fun addOption(username: String, productUuid: UUID, optionDto: OptionInputDto): OptionOutputDto {
     val productId = ownedProductId(username, productUuid)
     val option = optionRepository.save(newOption(productId, optionDto))
     logger.info("Adding option {} to product {}", option.name, productUuid)
-    return modelMapper.map(option, OptionOutputDto::class.java)
+    return catalogMapper.toDto(option)
   }
 
   fun getOptions(username: String, productUuid: UUID): List<OptionOutputDto> {
     val options = optionRepository.findByProductId(ownedProductId(username, productUuid))
     logger.info("Getting {} options for product {}", options.size, productUuid)
-    return options.map { modelMapper.map(it, OptionOutputDto::class.java) }
+    return options.map { catalogMapper.toDto(it) }
   }
 
   /**
@@ -56,7 +55,7 @@ class OptionService(
     skus.forEach { it.retainValidSelections(options) }
     skuRepository.saveAll(skus)
 
-    return options.map { modelMapper.map(it, OptionOutputDto::class.java) }
+    return options.map { catalogMapper.toDto(it) }
   }
 
   private fun ownedProductId(username: String, productUuid: UUID): UUID =

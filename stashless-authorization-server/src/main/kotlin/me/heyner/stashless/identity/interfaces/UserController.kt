@@ -3,11 +3,11 @@ package me.heyner.stashless.identity.interfaces
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import me.heyner.stashless.identity.application.UserMapper
 import me.heyner.stashless.identity.application.UserService
 import me.heyner.stashless.identity.application.dto.RegisterUserDto
 import me.heyner.stashless.identity.application.dto.UpdateUserDto
 import me.heyner.stashless.identity.application.dto.UserDto
-import org.modelmapper.ModelMapper
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,9 +21,10 @@ import org.springframework.web.bind.annotation.RestController
 @Tag(name = "Users")
 @RestController
 @RequestMapping("/users")
-class UserController(private val userService: UserService) {
-
-  private val modelMapper = ModelMapper()
+class UserController(
+  private val userService: UserService,
+  private val userMapper: UserMapper,
+) {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
@@ -33,7 +34,7 @@ class UserController(private val userService: UserService) {
   @SecurityRequirement(name = "JWT token")
   @GetMapping("/{username}")
   fun getUser(@PathVariable username: String): UserDto =
-    modelMapper.map(userService.loadUserByUsername(username), UserDto::class.java)
+    userMapper.toDto(userService.loadUserByUsername(username))
 
   @SecurityRequirement(name = "JWT token")
   @PutMapping("/{username}")

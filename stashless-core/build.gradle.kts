@@ -14,7 +14,8 @@ dependencies {
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.devtools)
 
-    implementation(libs.modelmapper)
+    implementation(libs.mapstruct)
+    "kapt"(libs.mapstruct.processor)
 
     implementation(libs.springdoc)
 

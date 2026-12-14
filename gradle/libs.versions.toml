@@ -3,7 +3,7 @@ kotlin = "2.5.0"
 liquibase =  "4.29.2"
 spring-boot = "3.5.6"
 spring-dependency-management = "1.1.7"
-modelmapper = "3.2.0"
+mapstruct = "1.6.3"
 springdoc = "2.8.13"
 postgresql = "42.7.7"
 h2 = "2.4.240"
@@ -25,7 +25,8 @@ spring-boot-starter-jdbc = { group = "org.springframework.boot", name = "spring-
 spring-boot-starter-oauth2-authorization-server = { group = "org.springframework.boot", name = "spring-boot-starter-oauth2-authorization-server" }
 spring-boot-starter-oauth2-resource-server = { group = "org.springframework.boot", name = "spring-boot-starter-oauth2-resource-server" }
 springdoc = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
-modelmapper = { group = "org.modelmapper", name = "modelmapper", version.ref = "modelmapper" }
+mapstruct = { group = "org.mapstruct", name = "mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { group = "org.mapstruct", name = "mapstruct-processor", version.ref = "mapstruct" }
 spring-boot-configuration-processor = { group = "org.springframework.boot", name = "spring-boot-configuration-processor" }
 spring-boot-devtools = { group = "org.springframework.boot", name = "spring-boot-devtools" }
 spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }

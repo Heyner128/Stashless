@@ -12,7 +12,7 @@ projectProperties.prefix = "as"
 
 dependencies {
     implementation(project(":stashless-core"))
-    implementation(libs.modelmapper)
+    implementation(libs.mapstruct)
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.validation)

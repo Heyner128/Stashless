@@ -7,7 +7,6 @@ import me.heyner.stashless.identity.application.dto.UserDto
 import me.heyner.stashless.identity.domain.User
 import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.shared.domain.ExistingEntityException
-import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.userdetails.UserDetailsService
@@ -19,9 +18,8 @@ import org.springframework.stereotype.Service
 class UserService(
   private val userRepository: UserRepository,
   private val passwordEncoder: PasswordEncoder,
+  private val userMapper: UserMapper,
 ) : UserDetailsService {
-
-  private val modelMapper = ModelMapper()
 
   /** @throws ExistingEntityException if the email or username is taken */
   fun signUp(@Valid registerUserDto: RegisterUserDto): UserDto =
@@ -34,7 +32,7 @@ class UserService(
           passwordEncoder,
         )
       userRepository.save(user)
-      modelMapper.map(user, UserDto::class.java)
+      userMapper.toDto(user)
     } catch (e: DataIntegrityViolationException) {
       throw ExistingEntityException(registerUserDto.email)
     }
@@ -47,7 +45,7 @@ class UserService(
 
     val savedUser = userRepository.save(user)
     logger.info("Updated user: {}", user)
-    return modelMapper.map(savedUser, UserDto::class.java)
+    return userMapper.toDto(savedUser)
   }
 
   /**

@@ -11,7 +11,6 @@ import me.heyner.stashless.identity.application.UserService
 import me.heyner.stashless.inventory.domain.InventoryRepository
 import me.heyner.stashless.shared.domain.EntityInUseException
 import me.heyner.stashless.shared.domain.EntityNotFoundException
-import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -24,13 +23,13 @@ class ProductService(
   private val skuRepository: SKURepository,
   private val inventoryRepository: InventoryRepository,
   private val userService: UserService,
+  private val catalogMapper: CatalogMapper,
 ) {
-  private val modelMapper = ModelMapper()
 
   fun getProducts(username: String): List<ProductOutputDto> {
     val products = productRepository.findByUserId(userService.idOf(username))
     logger.info("{} products found for user {}", products.size, username)
-    return products.map { modelMapper.map(it, ProductOutputDto::class.java) }
+    return products.map(catalogMapper::toDto)
   }
 
   fun createProduct(username: String, productDto: ProductInputDto): ProductOutputDto {
@@ -43,17 +42,17 @@ class ProductService(
       )
     val savedProduct = productRepository.save(product)
     logger.info("{} Product successfully created", product.name)
-    return modelMapper.map(savedProduct, ProductOutputDto::class.java)
+    return catalogMapper.toDto(savedProduct)
   }
 
   fun getProduct(username: String, uuid: UUID): ProductOutputDto =
-    modelMapper.map(findOwnedProduct(username, uuid), ProductOutputDto::class.java)
+    catalogMapper.toDto(findOwnedProduct(username, uuid))
 
   fun updateProduct(username: String, uuid: UUID, productDto: ProductInputDto): ProductOutputDto {
     val product = findOwnedProduct(username, uuid)
     product.update(productDto.name, productDto.description, productDto.brand)
     logger.info("{} Product successfully updated", product.name)
-    return modelMapper.map(productRepository.save(product), ProductOutputDto::class.java)
+    return catalogMapper.toDto(productRepository.save(product))
   }
 
   /**
