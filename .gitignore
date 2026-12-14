@@ -33,3 +33,6 @@ out/
 #playwright
 **/test-results
 **/playwright-report
+
+# PostgreSQL upgrade dump
+stashless-pg17.dump

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17
+    image: postgres:18
     restart: unless-stopped
     env_file:
       - ./.env
@@ -16,7 +16,9 @@ services:
     ports:
         - "15432:5432"
     volumes:
-      - /var/stashless/db:/var/lib/postgresql/data
+      # postgres:18 keeps data under /var/lib/postgresql/18/docker. The 17 data in
+      # /var/stashless/db is migrated once by conf/upgrade-postgres-18.sh (deploy workflow).
+      - /var/stashless/db18:/var/lib/postgresql
 
   auth:
     env_file:

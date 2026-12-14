@@ -25,5 +25,8 @@ jobs:
           echo DB_PASSWORD=$STASHLESS_DB_PASSWORD >> .env &&
           echo FRONTEND_URL=$STASHLESS_FRONTEND_URL >> .env
 
+      - name: Migrate database to PostgreSQL 18 (one-time, no-op afterwards)
+        run: conf/upgrade-postgres-18.sh
+
       - name: Run with compose
         run: docker compose up --build -d

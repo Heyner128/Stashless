@@ -14,3 +14,4 @@ dist/
 #Secrets
 .env
 
+stashless-pg17.dump
