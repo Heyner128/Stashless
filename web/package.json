@@ -14,7 +14,8 @@
     "test:auth": "ng test auth",
     "test:watch": "ng test --watch app",
     "test:watch:auth": "ng test --watch auth",
-    "serve:ssr:stashless": "node dist/app/server/server.mjs"
+    "serve:ssr:stashless": "node dist/app/server/server.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -41,6 +42,7 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
+    "@playwright/test": "^1.66.0",
     "@types/express": "^4.17.17",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^26.6.12",

@@ -53,6 +53,9 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
           .permitAll()
           .requestMatchers("/signup")
           .permitAll()
+          // Otherwise error responses (e.g. 400 on invalid signup) become a redirect to /login.
+          .requestMatchers("/error")
+          .permitAll()
           .requestMatchers(
             null as HttpMethod?,
             "/{filename:.*\\.css|.*\\.ico|.*\\.svg|.*\\.webp|.*\\.js|.*\\.js.map|.*\\.css.map|.*\\.woff|.*\\.woff2|.*\\.png}",

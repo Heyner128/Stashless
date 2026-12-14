@@ -30,3 +30,6 @@ out/
 
 #Secrets
 .env
+#playwright
+**/test-results
+**/playwright-report
