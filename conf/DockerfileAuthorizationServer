@@ -5,7 +5,7 @@ COPY stashless-authorization-server/src /app/stashless-authorization-server/src
 COPY stashless-authorization-server/build.gradle.kts /app/stashless-authorization-server
 COPY stashless-api/src /app/stashless-api/src
 COPY stashless-api/build.gradle.kts /app/stashless-api
-COPY settings.gradle.kts /app
+COPY settings.gradle.kts build.gradle.kts /app
 COPY buildSrc /app/buildSrc
 COPY gradle /app/gradle
 COPY web/public /app/web/public

@@ -1,11 +1,11 @@
 plugins {
-    id("java-conventions")
+    id("kotlin-conventions")
     id("spring-conventions")
     id("frontend-conventions")
 }
 
 springBoot {
-    mainClass = "me.heyner.stashless.AuthorizationServerApplication"
+    mainClass = "me.heyner.stashless.AuthorizationServerApplicationKt"
 }
 
 projectProperties.prefix = "as"

@@ -1,0 +1,18 @@
+package me.heyner.stashless.catalog.application.dto
+
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import java.math.BigDecimal
+import java.util.UUID
+
+class SKUInputDto {
+  @field:NotNull lateinit var productUuid: UUID
+
+  @field:NotNull lateinit var costPrice: BigDecimal
+
+  var marginPercentage: Int = 0
+
+  @field:NotBlank(message = "The name can't be empty") lateinit var name: String
+
+  var options: Map<String, String>? = null
+}

@@ -1,5 +1,5 @@
 plugins {
-    id("java-conventions")
+    id("kotlin-conventions")
     id("liquibase-conventions")
     id("spring-library-conventions")
 }

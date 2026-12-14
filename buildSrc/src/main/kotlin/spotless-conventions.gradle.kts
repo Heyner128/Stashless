@@ -3,7 +3,7 @@ plugins {
 }
 
 spotless {
-    java {
-        googleJavaFormat()
+    kotlin {
+        ktfmt("0.64").googleStyle()
     }
 }

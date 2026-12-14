@@ -1,10 +1,10 @@
 plugins {
-    id("java-conventions")
+    id("kotlin-conventions")
     id("spring-conventions")
 }
 
 springBoot {
-    mainClass = "me.heyner.stashless.StashlessApplication"
+    mainClass = "me.heyner.stashless.StashlessApplicationKt"
 }
 
 projectProperties.prefix = "api"
