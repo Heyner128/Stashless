@@ -62,7 +62,7 @@ cd web && npm run start:auth                       # auth UI dev server
 ./gradlew spotlessApply                            # format Kotlin (ktfmt, Google style)
 ./gradlew jacocoTestCoverageVerification           # 50% coverage gate
 ./gradlew :stashless-core:liquibaseUpdate          # apply migrations (reads .env)
-cd web && npm test / npm run test:auth             # Karma/Jasmine
+cd web && npm test / npm run test:auth             # Vitest (jsdom)
 cd web && npm run e2e                              # Playwright: starts PostgreSQL (Docker), auth, API and SPA on :4300
 
 docker compose up --build -d                       # full stack on :8888

@@ -52,7 +52,7 @@ describe('MultipleInputComponent', () => {
     fixture.detectChanges();
 
     expect(component.values()).toContain('Yellow');
-    expect(fixture.nativeElement.innerText).toContain('Yellow');
+    expect(fixture.nativeElement.textContent).toContain('Yellow');
     expect(valueNameInput?.value).toBe('');
   });
 
@@ -63,6 +63,6 @@ describe('MultipleInputComponent', () => {
     fixture.detectChanges();
 
     expect(component.values()).not.toContain(firstOptionValue);
-    expect(fixture.nativeElement.innerText).not.toContain(firstOptionValue);
+    expect(fixture.nativeElement.textContent).not.toContain(firstOptionValue);
   });
 });

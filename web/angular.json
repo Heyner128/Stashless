@@ -16,8 +16,7 @@
             "outputPath": "dist/app",
             "index": "src/app/index.html",
             "browser": "src/app/main.ts",
-            "polyfills": [
-            ],
+            "polyfills": [],
             "stylePreprocessorOptions": {
               "includePaths": [
                 "src/scss"
@@ -66,6 +65,22 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false
+            },
+            "testing-development": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -86,35 +101,25 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "configurations": {
             "development": {
-              "sourceMap": false,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.development.ts"
-                }
-              ]
+              "buildTarget": ":build:testing-development"
             }
           },
           "options": {
-            "stylePreprocessorOptions": {
-              "includePaths": ["src/scss"]
-            },
-            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": ["src/scss/styles.scss"],
-            "scripts": [],
             "watch": false,
-            "codeCoverage": true,
-            "karmaConfig": "karma.conf.js"
+            "coverage": true,
+            "reporters": [
+              "default"
+            ],
+            "coverageReporters": [
+              "html",
+              "text-summary"
+            ],
+            "buildTarget": ":build:testing",
+            "runner": "vitest"
           },
           "defaultConfiguration": "development"
         }
@@ -141,8 +146,7 @@
               "output": "login.html"
             },
             "browser": "src/auth/main.ts",
-            "polyfills": [
-            ],
+            "polyfills": [],
             "stylePreprocessorOptions": {
               "includePaths": [
                 "src/scss"
@@ -186,6 +190,22 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false
+            },
+            "testing-development": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -206,35 +226,25 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "configurations": {
             "development": {
-              "sourceMap": false,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.development.ts"
-                }
-              ]
+              "buildTarget": ":build:testing-development"
             }
           },
           "options": {
-            "stylePreprocessorOptions": {
-              "includePaths": ["src/scss"]
-            },
-            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": ["src/scss/styles.scss"],
-            "scripts": [],
             "watch": false,
-            "codeCoverage": true,
-            "karmaConfig": "karma.conf.js"
+            "coverage": true,
+            "reporters": [
+              "default"
+            ],
+            "coverageReporters": [
+              "html",
+              "text-summary"
+            ],
+            "buildTarget": ":build:testing",
+            "runner": "vitest"
           },
           "defaultConfiguration": "development"
         }
