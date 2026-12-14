@@ -7,7 +7,7 @@ import { ProductsService } from '../../../service/products.service';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
 import { of, throwError } from 'rxjs';
 import { User } from '../../../../shared/model/user';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ProductsComponent } from '../products.component';
 import { ErrorComponent } from '../../error/error.component';
 import { InputTesting } from '../../../../testing/input';
@@ -79,7 +79,7 @@ describe('EditProductComponent', () => {
           {path: "products", component: ProductsComponent},
           {path: "error", component: ErrorComponent},
         ]),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideOAuthClient()
       ]
     })

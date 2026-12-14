@@ -4,7 +4,7 @@ Lightweight inventory management for small businesses: users own products (with 
 
 ## Layout
 
-Gradle multi-module (Kotlin DSL), Kotlin 2.5 on JVM 25 + Angular 20 frontend.
+Gradle multi-module (Kotlin DSL), Kotlin 2.5 on JVM 25 + Angular 22 frontend.
 
 | Module | Role | Port / context path |
 |---|---|---|

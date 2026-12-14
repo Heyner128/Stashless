@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { EditInventoryComponent } from './edit-inventory.component';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { InventoriesService } from '../../../service/inventories.service';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
@@ -98,7 +98,7 @@ describe('EditInventoryComponent', () => {
         { path: "inventories/:id", component: EditInventoryComponent },
         { path: "inventories", component: InventoriesComponent },
         { path: "error", component: ErrorComponent },
-      ]), provideHttpClient(), provideOAuthClient()]
+      ]), provideHttpClient(withXhr()), provideOAuthClient()]
     })
     .compileComponents();
     injectDependencies();

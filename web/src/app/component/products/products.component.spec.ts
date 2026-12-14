@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ProductsComponent } from './products.component';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ProductsService } from '../../service/products.service';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
@@ -52,7 +52,7 @@ describe('ProductsComponent', () => {
       imports: [ProductsComponent],
       providers: [
         provideOAuthClient(),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([{
           path: '**', component: ProductsComponent
         }])

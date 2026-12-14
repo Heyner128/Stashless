@@ -8,7 +8,7 @@ import { provideRouter, Router } from '@angular/router';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
 import { OptionsService } from '../../../service/options.service';
 import { of, throwError } from 'rxjs';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { InputTesting } from '../../../../testing/input';
 import {provideOAuthClient} from "angular-oauth2-oidc";
 
@@ -67,7 +67,7 @@ describe('CreateProductComponent', () => {
         provideRouter([{
           path: '**', component: CreateProductComponent
         }]),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideOAuthClient()
       ]
     })

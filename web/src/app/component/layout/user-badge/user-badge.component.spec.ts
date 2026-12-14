@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { UserBadgeComponent } from './user-badge.component';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
 import { provideRouter, Router } from '@angular/router';
@@ -22,7 +22,7 @@ describe('UserBadgeComponent', () => {
       imports: [UserBadgeComponent],
       providers: [
         provideOAuthClient(),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([{
           path: '**', component: UserBadgeComponent
         }])

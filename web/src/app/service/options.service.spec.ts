@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { OptionsService } from './options.service';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Option } from '../model/option';
 import { AuthenticationService } from '../../shared/service/authentication.service';
@@ -37,7 +37,7 @@ describe('OptionsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         provideOAuthClient()
       ]

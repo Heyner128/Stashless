@@ -9,7 +9,7 @@ val frontendDir = "$rootDir/web"
 
 node {
     download = true
-    version = "24.5.0"
+    version = "26.15.0"
     nodeProjectDir.set(file(frontendDir))
 }
 

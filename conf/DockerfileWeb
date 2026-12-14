@@ -1,4 +1,4 @@
-FROM node:24 AS builder
+FROM node:26 AS builder
 WORKDIR /app
 COPY web/package*.json ./
 RUN npm install
@@ -7,7 +7,7 @@ COPY web/src src
 COPY web/*.json .
 COPY web/*.js .
 RUN npm run build
-FROM node:24 AS runner
+FROM node:26 AS runner
 WORKDIR /app
 COPY --from=builder /app/dist ./
 EXPOSE 4000

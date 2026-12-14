@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {ItemFormComponent} from './item-form.component';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import {OptionsService} from "../../../service/options.service";
 import {Product} from "../../../model/product";
 import {Option} from "../../../model/option";
@@ -62,7 +62,7 @@ describe('ItemForm', () => {
     await TestBed.configureTestingModule({
       imports: [ItemFormComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideOAuthClient(),
         provideRouter([
           {

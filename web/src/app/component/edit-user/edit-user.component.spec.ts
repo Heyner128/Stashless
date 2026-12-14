@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditUserComponent } from './edit-user.component';
-import {provideHttpClient} from "@angular/common/http";
+import {provideHttpClient, withXhr} from "@angular/common/http";
 import {provideOAuthClient} from "angular-oauth2-oidc";
 
 describe('EditUserComponent', () => {
@@ -13,7 +13,7 @@ describe('EditUserComponent', () => {
       imports: [EditUserComponent],
       providers: [
         provideOAuthClient(),
-        provideHttpClient()
+        provideHttpClient(withXhr())
       ]
     })
     .compileComponents();

@@ -1,7 +1,7 @@
 import {  TestBed } from '@angular/core/testing';
 
 import { SignupComponent } from './signup.component';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
@@ -37,7 +37,7 @@ describe('SignupComponent', () => {
         provideRouter([{
           path: '**', component: SignupComponent
         }]),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideOAuthClient(),
       ]
     })

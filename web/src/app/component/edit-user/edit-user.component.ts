@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {AuthenticationService} from "../../../shared/service/authentication.service";
 import {rxResource} from "@angular/core/rxjs-interop";
@@ -8,6 +8,7 @@ import {User} from "../../../shared/model/user";
   selector: 'app-edit-user',
   imports: [ReactiveFormsModule],
   templateUrl: './edit-user.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './edit-user.component.scss'
 })
 export class EditUserComponent implements OnInit {

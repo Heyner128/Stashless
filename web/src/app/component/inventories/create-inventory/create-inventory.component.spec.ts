@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CreateInventoryComponent } from './create-inventory.component';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { User } from '../../../../shared/model/user';
 import { Inventory } from '../../../model/inventory';
@@ -88,7 +88,7 @@ describe('CreateInventoryComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CreateInventoryComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideOAuthClient(),
         provideRouter([
           {

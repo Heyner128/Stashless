@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { InventoriesComponent } from './inventories.component';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { InventoriesService } from '../../service/inventories.service';
@@ -52,7 +52,7 @@ describe('InventoriesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [InventoriesComponent],
-      providers: [provideOAuthClient(), provideHttpClient(), provideRouter([
+      providers: [provideOAuthClient(), provideHttpClient(withXhr()), provideRouter([
         { path: 'error', component: ErrorComponent },
         { path: '**', component: InventoriesComponent },
       ])]
