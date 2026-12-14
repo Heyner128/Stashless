@@ -47,14 +47,14 @@ export default defineConfig({
       url: 'http://localhost:8090/auth/.well-known/openid-configuration',
       env: backendEnv,
       reuseExistingServer,
-      timeout: 300_000,
+      timeout: 600_000,
     },
     {
       command: gradle('stashless-api'),
       url: 'http://localhost:8080/api/actuator/health',
       env: backendEnv,
       reuseExistingServer,
-      timeout: 300_000,
+      timeout: 600_000,
     },
     {
       command: 'npm start -- --port 4300',
