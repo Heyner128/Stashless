@@ -14,6 +14,7 @@ plugins {
     java
     id("org.springframework.boot")
     id("io.spring.dependency-management")
+    id("org.jetbrains.kotlin.kapt")
 }
 
 tasks.withType<Test> {
@@ -47,7 +48,7 @@ tasks.register("devRun") {
 }
 
 dependencies {
-
+    "kapt"(libs.spring.boot.configuration.processor)
     developmentOnly(libs.spring.boot.devtools)
     runtimeOnly(libs.micrometer.registry.prometheus)
     runtimeOnly(libs.driver.postgresql)
