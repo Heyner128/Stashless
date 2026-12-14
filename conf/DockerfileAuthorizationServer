@@ -1,23 +1,24 @@
-FROM gradle:9.9.4-jdk25 AS build
+FROM amazoncorretto:25-al2023-jdk AS build
+# gradlew needs xargs
+RUN dnf install -y findutils && dnf clean all
 COPY stashless-core/src /app/stashless-core/src
 COPY stashless-core/build.gradle.kts /app/stashless-core
 COPY stashless-authorization-server/src /app/stashless-authorization-server/src
 COPY stashless-authorization-server/build.gradle.kts /app/stashless-authorization-server
 COPY stashless-api/src /app/stashless-api/src
 COPY stashless-api/build.gradle.kts /app/stashless-api
-COPY settings.gradle.kts build.gradle.kts /app
+COPY gradlew settings.gradle.kts build.gradle.kts /app/
 COPY buildSrc /app/buildSrc
 COPY gradle /app/gradle
 COPY web/public /app/web/public
 COPY web/src /app/web/src
-COPY web/*.json /app/web
-COPY web/*.js /app/web
+COPY web/*.json /app/web/
 WORKDIR /app
-RUN gradle :stashless-authorization-server:bootJar -x test --no-daemon --parallel
+RUN ./gradlew :stashless-authorization-server:bootJar -x test --no-daemon --parallel
 
-FROM eclipse-temurin:25
-RUN apt update
-RUN apt install -y curl
+FROM amazoncorretto:25-al2023-headless
+# curl for the compose health checks
+RUN dnf install -y curl-minimal && dnf clean all
 COPY --from=build /app/stashless-authorization-server/build/libs/stashless-authorization-server-0.0.1.jar /app/app.jar
 ENV SPRING_PROFILES_ACTIVE=core,as
 CMD ["java", "-jar", "/app/app.jar"]
