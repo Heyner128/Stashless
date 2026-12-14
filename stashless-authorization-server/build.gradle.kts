@@ -13,7 +13,7 @@ projectProperties.prefix = "as"
 dependencies {
     implementation(project(":stashless-core"))
     implementation(libs.mapstruct)
-    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.jdbc)
@@ -23,5 +23,7 @@ dependencies {
     implementation(libs.springdoc)
 
     testImplementation(libs.spring.boot.starter.test)
-    testImplementation(libs.spring.security.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.resttestclient)
+    testImplementation(libs.spring.boot.starter.security.test)
 }

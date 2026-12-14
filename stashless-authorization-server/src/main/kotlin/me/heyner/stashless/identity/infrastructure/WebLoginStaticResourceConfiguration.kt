@@ -11,6 +11,6 @@ class WebLoginStaticResourceConfiguration : WebMvcConfigurer {
       .addResourceHandler(
         "/{filename:.*\\.css|.*\\.ico|.*\\.svg|.*\\.webp|.*\\.js|.*\\.js.map|.*\\.css.map|.*\\.woff|.*\\.woff2|.*\\.png}"
       )
-      .addResourceLocations("classpath:/")
+      .addResourceLocations("classpath:/static/")
   }
 }

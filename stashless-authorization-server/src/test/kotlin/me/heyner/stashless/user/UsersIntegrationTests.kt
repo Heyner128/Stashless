@@ -1,6 +1,5 @@
 package me.heyner.stashless.user
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import me.heyner.stashless.catalog.domain.OptionRepository
 import me.heyner.stashless.catalog.domain.ProductRepository
 import me.heyner.stashless.catalog.domain.SKURepository
@@ -16,22 +15,21 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.databind.ObjectMapper
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 class UsersIntegrationTests {
 
   @Autowired lateinit var mvc: MockMvc
-  @Autowired lateinit var restTemplate: TestRestTemplate
   @Autowired lateinit var inventoryRepository: InventoryRepository
   @Autowired lateinit var skuRepository: SKURepository
   @Autowired lateinit var optionRepository: OptionRepository

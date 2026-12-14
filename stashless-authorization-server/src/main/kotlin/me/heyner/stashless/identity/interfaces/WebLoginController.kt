@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 class WebLoginController {
   @GetMapping
   fun login(response: HttpServletResponse) {
-    val htmlFile = ClassPathResource("login.html")
+    val htmlFile = ClassPathResource("static/login.html")
     response.contentType = MediaType.TEXT_HTML_VALUE
     htmlFile.inputStream.use { input -> response.outputStream.use { input.transferTo(it) } }
     response.flushBuffer()

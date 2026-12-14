@@ -45,7 +45,7 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
 
   @field:JsonIgnore
   @Column(nullable = false)
-  private var password: String = encoder.encode(rawPassword)
+  private var password: String = encoder.encode(rawPassword)!!
 
   @ElementCollection(fetch = FetchType.EAGER)
   @Enumerated(EnumType.STRING)
@@ -73,7 +73,7 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
     require(currentRawPassword != null && encoder.matches(currentRawPassword, password)) {
       "Invalid password"
     }
-    password = encoder.encode(newRawPassword)
+    password = encoder.encode(newRawPassword)!!
   }
 
   override fun getUsername(): String = username

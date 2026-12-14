@@ -6,7 +6,7 @@ import org.hamcrest.Matchers.notNullValue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.autoconfigure.security.oauth2.server.servlet.OAuth2AuthorizationServerProperties
+import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository
@@ -22,7 +22,7 @@ class OidcClientRegistrationTests {
   fun testClientIsRegistered() {
     val propertiesClient = configurationProperties.client["oidc-client"]!!
     val registeredClient =
-      registeredClientRepository.findByClientId(propertiesClient.registration.clientId)
+      registeredClientRepository.findByClientId(propertiesClient.registration.clientId!!)
     assertThat(registeredClient, notNullValue())
     assertThat(registeredClient!!.clientId, equalTo(propertiesClient.registration.clientId))
     assertThat(registeredClient.clientSecret, equalTo(propertiesClient.registration.clientSecret))

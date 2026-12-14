@@ -14,7 +14,7 @@ plugins {
 
 val libs = the<LibrariesForLibs>()
 
-val liquibaseRuntime by configurations.creating
+val liquibaseRuntime = configurations.create("liquibaseRuntime")
 
 
 fun loadEnvironmentProperties() : Properties {

@@ -44,6 +44,6 @@ tasks.processResources {
         dependsOn("buildNpm")
     }
     from("$frontendDir/dist/auth") {
-        into("/")
+        into("static")
     }
 }

@@ -1,8 +1,8 @@
 package me.heyner.stashless.identity.infrastructure
 
 import java.util.Locale
-import org.springframework.boot.autoconfigure.security.oauth2.server.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.boot.context.properties.PropertyMapper
+import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.security.oauth2.core.AuthorizationGrantType
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod
 import org.springframework.security.oauth2.jose.jws.JwsAlgorithm
@@ -26,7 +26,7 @@ internal constructor(private val properties: OAuth2AuthorizationServerProperties
     client: OAuth2AuthorizationServerProperties.Client,
   ): RegisteredClient {
     val registration = client.registration
-    val map = PropertyMapper.get().alwaysApplyingWhenNonNull()
+    val map = PropertyMapper.get()
     val builder = RegisteredClient.withId(registrationId)
     map.from(registration.clientId).to { builder.clientId(it) }
     map.from(registration.clientSecret).to { builder.clientSecret(it) }

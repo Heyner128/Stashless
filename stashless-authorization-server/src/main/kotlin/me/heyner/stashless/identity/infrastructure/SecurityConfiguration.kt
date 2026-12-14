@@ -1,6 +1,6 @@
 package me.heyner.stashless.identity.infrastructure
 
-import org.springframework.boot.autoconfigure.security.oauth2.server.servlet.OAuth2AuthorizationServerProperties
+import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
@@ -12,7 +12,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher
@@ -26,11 +25,12 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
   @Bean
   @Order(1)
   fun authorizationServerSecurityFilterChain(http: HttpSecurity): SecurityFilterChain {
-    val authorizationServerConfigurer = OAuth2AuthorizationServerConfigurer.authorizationServer()
     return http
       .cors(Customizer.withDefaults())
-      .securityMatcher(authorizationServerConfigurer.endpointsMatcher)
-      .with(authorizationServerConfigurer) { it.oidc(Customizer.withDefaults()) }
+      .oauth2AuthorizationServer { authorizationServer ->
+        http.securityMatcher(authorizationServer.endpointsMatcher)
+        authorizationServer.oidc(Customizer.withDefaults())
+      }
       .authorizeHttpRequests { it.anyRequest().authenticated() }
       .exceptionHandling {
         it.defaultAuthenticationEntryPointFor(
