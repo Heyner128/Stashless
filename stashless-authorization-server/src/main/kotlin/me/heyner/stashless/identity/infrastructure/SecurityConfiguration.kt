@@ -1,16 +1,15 @@
 package me.heyner.stashless.identity.infrastructure
 
+import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
@@ -70,12 +69,9 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
       .formLogin { it.loginPage("/login").permitAll() }
       .build()
 
+  /** Upserts the clients declared under spring.security.oauth2.authorizationserver.client. */
   @Bean
-  fun registeredClientRepository(jdbcTemplate: JdbcTemplate): RegisteredClientRepository {
-    val registeredClients = propertiesMapper.asRegisteredClients()
-    // TODO change for JPA implementation to avoid duplicating spring code
-    val registeredClientRepository = JdbcRegisteredClientRepository(jdbcTemplate)
-    registeredClients.forEach { registeredClientRepository.save(it) }
-    return registeredClientRepository
+  fun registerConfiguredClients(repository: RegisteredClientRepository) = ApplicationRunner {
+    propertiesMapper.asRegisteredClients().forEach(repository::save)
   }
 }

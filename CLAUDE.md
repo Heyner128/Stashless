@@ -37,7 +37,7 @@ Rules of thumb: new feature → add to the owning context; cross-context data ac
 
 ## Architecture
 
-- **Auth flow**: SPA (`angular-oauth2-oidc`, client id `stashless`, public client + PKCE) → auth server issues JWTs → API validates via the auth server's JWKS. The registered client is defined in `application-as*.yml` and saved to the DB via `JdbcRegisteredClientRepository` on startup.
+- **Auth flow**: SPA (`angular-oauth2-oidc`, client id `stashless`, public client + PKCE) → auth server issues JWTs → API validates via the auth server's JWKS. The registered client is defined in `application-as*.yml` and upserted on startup. Registered clients, authorizations (codes/tokens) and consents are persisted with JPA (`identity/infrastructure/oauth2` in the auth server; JSON columns use Spring Security's allow-listed `JsonMapper`), so `UserService.loadUserByUsername` returns a Spring `User` copy, not the entity — use `findUser` for the entity.
 - **Authorization**: API endpoints are all under `/users/{username}/...`; `SecurityConfiguration` only allows access when `{username}` equals the JWT principal name. Data is per-user.
 - **Domain** (`*/domain` packages in `stashless-core`): `User` 1–* `Product` 1–* `Option` 1–* `OptionValue`; `Product` 1–* `SKU` (each SKU picks one value per option via `sku_options`); `User` 1–* `Inventory` *–* `SKU` via `inventory_items` (with quantity). DTOs mapped with MapStruct.
 - **Frontend** (`web/src`): `app/` (components, services, `loginGuard`), `auth/` (login/signup), `shared/` (HTTP interceptors: requested-with, auth token/refresh, error; `authentication.service`). Zoneless change detection. API/auth URLs in `src/environments/`.

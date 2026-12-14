@@ -34,7 +34,7 @@ class UserController(
   @SecurityRequirement(name = "JWT token")
   @GetMapping("/{username}")
   fun getUser(@PathVariable username: String): UserDto =
-    userMapper.toDto(userService.loadUserByUsername(username))
+    userMapper.toDto(userService.findUser(username))
 
   @SecurityRequirement(name = "JWT token")
   @PutMapping("/{username}")

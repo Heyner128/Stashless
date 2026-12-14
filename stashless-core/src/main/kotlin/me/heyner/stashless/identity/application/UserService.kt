@@ -9,6 +9,7 @@ import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.shared.domain.ExistingEntityException
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -38,7 +39,7 @@ class UserService(
     }
 
   fun updateUser(username: String, userDto: UpdateUserDto): UserDto {
-    val user = loadUserByUsername(username)
+    val user = findUser(username)
     user.updateProfile(userDto.username, userDto.email)
     userDto.authorities?.let { user.replaceAuthorities(it) }
     userDto.newPassword?.let { user.changePassword(userDto.oldPassword, it, passwordEncoder) }
@@ -53,14 +54,22 @@ class UserService(
    *
    * @throws UsernameNotFoundException if no such user exists
    */
-  fun idOf(username: String): Long = loadUserByUsername(username).id!!
+  fun idOf(username: String): Long = findUser(username).id!!
 
-  override fun loadUserByUsername(username: String): User {
+  /** @throws UsernameNotFoundException if no such user exists */
+  fun findUser(username: String): User {
     val user =
       userRepository.findByUsername(username) ?: throw UsernameNotFoundException("Not found")
     logger.info("Found user: {}", user)
     return user
   }
+
+  /**
+   * Returns a detached copy rather than the entity: the authentication's principal ends up
+   * serialized into stored OAuth2 authorizations, which only accept Spring Security types.
+   */
+  override fun loadUserByUsername(username: String): UserDetails =
+    org.springframework.security.core.userdetails.User.withUserDetails(findUser(username)).build()
 
   companion object {
     private val logger = LoggerFactory.getLogger(UserService::class.java)

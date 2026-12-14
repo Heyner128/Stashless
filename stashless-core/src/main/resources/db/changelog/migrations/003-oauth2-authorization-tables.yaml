@@ -1,0 +1,154 @@
+databaseChangeLog:
+  # Spring Authorization Server state, persisted through the JPA services in
+  # stashless-authorization-server (identity/infrastructure/oauth2).
+  - changeSet:
+      id: 007-registered-client-timestamps-with-time-zone
+      author: heyner
+      changes:
+        - modifyDataType:
+            tableName: oauth2_registered_client
+            columnName: client_id_issued_at
+            newDataType: TIMESTAMP WITH TIME ZONE
+        - modifyDataType:
+            tableName: oauth2_registered_client
+            columnName: client_secret_expires_at
+            newDataType: TIMESTAMP WITH TIME ZONE
+  - changeSet:
+      id: 008-create-oauth2-authorization-table
+      author: heyner
+      changes:
+        - createTable:
+            tableName: oauth2_authorization
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(100)
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: registered_client_id
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: principal_name
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: authorization_grant_type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: authorized_scopes
+                  type: TEXT
+              - column:
+                  name: attributes
+                  type: TEXT
+              - column:
+                  name: state
+                  type: VARCHAR(500)
+              - column:
+                  name: authorization_code_value
+                  type: TEXT
+              - column:
+                  name: authorization_code_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: authorization_code_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: authorization_code_metadata
+                  type: TEXT
+              - column:
+                  name: access_token_value
+                  type: TEXT
+              - column:
+                  name: access_token_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: access_token_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: access_token_metadata
+                  type: TEXT
+              - column:
+                  name: access_token_type
+                  type: VARCHAR(100)
+              - column:
+                  name: access_token_scopes
+                  type: TEXT
+              - column:
+                  name: refresh_token_value
+                  type: TEXT
+              - column:
+                  name: refresh_token_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: refresh_token_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: refresh_token_metadata
+                  type: TEXT
+              - column:
+                  name: oidc_id_token_value
+                  type: TEXT
+              - column:
+                  name: oidc_id_token_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: oidc_id_token_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: oidc_id_token_metadata
+                  type: TEXT
+              - column:
+                  name: oidc_id_token_claims
+                  type: TEXT
+              - column:
+                  name: user_code_value
+                  type: TEXT
+              - column:
+                  name: user_code_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: user_code_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: user_code_metadata
+                  type: TEXT
+              - column:
+                  name: device_code_value
+                  type: TEXT
+              - column:
+                  name: device_code_issued_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: device_code_expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: device_code_metadata
+                  type: TEXT
+  - changeSet:
+      id: 009-create-oauth2-authorization-consent-table
+      author: heyner
+      changes:
+        - createTable:
+            tableName: oauth2_authorization_consent
+            columns:
+              - column:
+                  name: registered_client_id
+                  type: VARCHAR(100)
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: principal_name
+                  type: VARCHAR(200)
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: authorities
+                  type: TEXT
+                  constraints:
+                    nullable: false
