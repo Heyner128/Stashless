@@ -5,9 +5,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Same host as production (compose publishes 15432/8888; e2e uses 55433/8090/8080/4300).
+# One run at a time: parallel runs would collide on those ports and the DB container name.
+concurrency: e2e
+
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -23,7 +27,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install dependencies
         working-directory: web
-        run: npm ci && npx playwright install --with-deps chromium
+        run: npm ci && npx playwright install chromium
       # Starts PostgreSQL (Docker), auth server, API and SPA itself; see web/playwright.config.ts.
       - name: Run e2e tests
         working-directory: web
