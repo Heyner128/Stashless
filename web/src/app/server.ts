@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { environment } from '../environments/environment';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,9 @@ const app = express();
 const angularApp = new AngularNodeAppEngine({
   // Caddy (conf/Caddyfile) sets these; the SSR server is only reachable through it.
   trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+  // SSRF protection rejects any other Host with 400: the public host (same as the API's) plus
+  // localhost for the container health check.
+  allowedHosts: ['localhost', new URL(environment.apiBaseUrl).hostname],
 });
 
 /**

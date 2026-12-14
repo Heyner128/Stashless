@@ -1,6 +1,6 @@
 FROM amazoncorretto:25-al2023-jdk AS build
-# gradlew needs xargs
-RUN dnf install -y findutils && dnf clean all
+# gradlew needs xargs; the Node build of the login pages needs libatomic
+RUN dnf install -y findutils libatomic && dnf clean all
 COPY stashless-core/src /app/stashless-core/src
 COPY stashless-core/build.gradle.kts /app/stashless-core
 COPY stashless-authorization-server/src /app/stashless-authorization-server/src
