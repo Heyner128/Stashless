@@ -12,7 +12,8 @@ concurrency: e2e
 jobs:
   e2e:
     runs-on: self-hosted
-    timeout-minutes: 30
+    # The Pi needs ~30 min just to compile the backend.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
