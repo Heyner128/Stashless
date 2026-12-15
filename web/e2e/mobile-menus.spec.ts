@@ -5,6 +5,7 @@ async function signUpAndLogIn(page: Page, prefix: string) {
   const password = 'Secret@pass1';
   await page.goto('/');
   await page.getByRole('link', { name: 'sign up' }).click();
+  await expect(page.getByRole('heading', { name: 'Create an Stashless account' })).toBeVisible();
   await page.getByLabel('Email').fill(`${username}@example.com`);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);

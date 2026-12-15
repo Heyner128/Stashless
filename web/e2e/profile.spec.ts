@@ -6,6 +6,7 @@ test('the profile page changes the email and the password', async ({ page }) => 
   const newPassword = 'Changed@pass2';
   await page.goto('/');
   await page.getByRole('link', { name: 'sign up' }).click();
+  await expect(page.getByRole('heading', { name: 'Create an Stashless account' })).toBeVisible();
   await page.getByLabel('Email').fill(`${username}@example.com`);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -19,7 +20,7 @@ test('the profile page changes the email and the password', async ({ page }) => 
   await page.getByRole('button', { name: 'User menu' }).click();
   await page.getByRole('menuitem', { name: 'Profile' }).click();
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
-  await expect(page.getByText(username)).toBeVisible();
+  await expect(page.locator('app-edit-user').getByText(username)).toBeVisible();
   await expect(page.getByLabel('Email')).toHaveValue(`${username}@example.com`);
 
   await page.getByLabel('Email').fill(`${username}@changed.example.com`);
