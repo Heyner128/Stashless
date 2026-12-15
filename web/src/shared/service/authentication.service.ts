@@ -27,6 +27,7 @@ type UserInfo = {
 export class AuthenticationService {
 
   private readonly platformId = inject(PLATFORM_ID);
+  private reauthenticating = false;
 
   constructor(
     private readonly httpClient: HttpClient,
@@ -51,6 +52,27 @@ export class AuthenticationService {
 
   login(): Observable<boolean> {
     return fromPromise(this.oauthService.loadDiscoveryDocumentAndLogin({state: window.location.href}));
+  }
+
+  /**
+   * Drops the stored tokens and starts a new login, coming back to the current page. With the
+   * auth server's session still alive this is a quick round trip; otherwise the login page shows.
+   */
+  reauthenticate(): void {
+    if (this.reauthenticating) {
+      return;
+    }
+    this.reauthenticating = true;
+    this.oauthService.logOut(true);
+    this.login().subscribe();
+  }
+
+  /** The app path the login started from (see `login`), once back from the auth server. */
+  returnPath(): string | undefined {
+    // The library hands the state back still URL-encoded once.
+    const href = this.oauthService.state && decodeURIComponent(this.oauthService.state);
+    const base = document.baseURI;
+    return href?.startsWith(base) && href !== base ? `/${href.slice(base.length)}` : undefined;
   }
 
   logout(): void {

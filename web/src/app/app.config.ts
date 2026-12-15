@@ -18,7 +18,8 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([requestedWithInterceptor, languageInterceptor, authInterceptor, errorInterceptor]),
+      // authInterceptor innermost: it must see the raw 401 before errorInterceptor turns it into a message.
+      withInterceptors([requestedWithInterceptor, languageInterceptor, errorInterceptor, authInterceptor]),
       withFetch()
     ),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
