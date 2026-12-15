@@ -1,93 +1,82 @@
 # Stashless
 
-Stashless is a lightweight inventory management app for small businesses: describe your products
-and their variants, then track how many of each you hold in every inventory.
+**Know what you have, in every place you keep it.**
 
-**Try it: [stashless.heyner.me](https://stashless.heyner.me).** No signup is needed. Your first
-visit opens a demo account with sample data, kept for 7 days and then deleted.
+Stashless is inventory tracking for small businesses that have outgrown the spreadsheet but don't
+need an ERP. Describe what you sell once, with all its sizes and colours, then keep count of each
+variant in your warehouse, your shop, your market stall or wherever else stock lives.
 
-## Features
+**[Try it now at stashless.heyner.me →](https://stashless.heyner.me)**
 
-- **Products with variants**: options such as Size or Colour, and the SKUs that combine them, each
-  with a cost price and margin.
-- **Inventories**: stock levels per SKU, in as many inventories (warehouse, shop…) as you need.
-- **Accounts**: sign up, or try the demo. Each user sees only their own data.
-- **English, Spanish and French**, picked from the browser's language.
-- **Light and dark mode**, following the system or chosen in the user menu.
-- **Works on phones**, laid out after GitHub's responsive sizes.
+No signup and no email address needed. Your first visit opens your own demo account, already
+filled with sample products and stock. You get the same account back for 7 days, and then it's
+deleted along with everything in it.
 
-## Tech stack
+## What you can do
 
-| Layer | Technology |
-|---|---|
-| Backend | Kotlin 2.5 on Java 25, Spring Boot, Spring Security, Spring Authorization Server (OIDC), Spring Data JPA, MapStruct |
-| Frontend | Angular 22 (zoneless, signals, SSR), Angular Material, `@angular/localize` |
-| Data | PostgreSQL, Liquibase |
-| Tests | JUnit + Testcontainers, Vitest, Playwright |
-| Delivery | Docker Compose, Caddy, GitHub Actions (images on GHCR, deployed to a Raspberry Pi behind Cloudflare) |
+### Describe your products once
 
-## Architecture
+Add a product with its name, brand and description, then the options it comes in, such as Size
+(S, M, L) or Colour (black, white). Each combination you sell becomes a SKU with its own name, cost
+price and margin, so a "black T-shirt, size M" is tracked apart from a "white T-shirt, size L".
 
-```mermaid
-flowchart LR
-    browser([Browser]) --> caddy[Caddy]
-    caddy -- "/auth" --> auth[Authorization server<br/>accounts, login, tokens]
-    caddy -- "/api" --> api[REST API<br/>products, inventories]
-    caddy -- "/" --> web[Angular SSR]
-    auth --> db[(PostgreSQL)]
-    api --> db
-```
+### Track stock wherever it is
 
-The backend follows domain-driven design, with three bounded contexts:
-- **identity**: users.
-- **catalog**: products, options and SKUs.
-- **inventory**: stock.
+Create an inventory for each place you hold stock. Add SKUs to it with the quantity on hand and
+update the counts as things arrive and sell. The same SKU can sit in several inventories with
+different quantities.
 
-Each context has domain, application, interfaces and infrastructure layers. The SPA logs in with
-OAuth 2.0 (authorization code + PKCE). The API accepts only JWTs from the authorization server, and
-each user can reach only their own data.
+### Use it anywhere
 
-**[Read the architecture doc →](docs/architecture.md)** It covers the contexts and their rules, the
-login flow, the demo accounts, security and the design decisions.
+- **On your phone or at your desk.** The layout adapts from a phone to a wide screen.
+- **In your language.** English, Spanish and French, picked from your browser.
+- **Light or dark.** It follows your system, or pick one from the user menu.
 
-## Development
+### Keep your data yours
 
-Requirements: JDK 25, Docker (for PostgreSQL in tests and end-to-end runs) and Node, which Gradle
-can install for you.
+- Each account sees only its own products and inventories.
+- Sign in with a standard, secure login (OAuth 2.0 with PKCE), and change your email or password
+  from your profile.
+- When you're ready to keep your data, sign up for a free account. Demo accounts are temporary.
 
-```bash
-./gradlew :stashless-authorization-server:devRun   # auth server on :8090
-./gradlew :stashless-api:devRun                    # API on :8080
-cd web && npm install && npm start                 # app on http://localhost:4200
-```
+## Run your own
 
-Without `DB_URL` the servers use an in-memory H2 database.
-
-```bash
-./gradlew test                  # backend tests (needs Docker)
-cd web && npm test              # frontend unit tests
-cd web && npm run e2e           # end-to-end: starts PostgreSQL, both servers and the app
-```
-
-## Self-hosting
-
-Create a `.env` file at the repository root:
+Stashless runs anywhere Docker does. Create a `.env` file at the repository
+root:
 
 ```ENV
 DB_URL=jdbc:postgresql://db:5432/stashless
 DB_USER=user
 DB_PASSWORD=password
 FRONTEND_URL=https://stashless.example.com
-# A base64 PKCS#8 RSA key that signs the tokens. Without it, every restart logs everyone out.
+# A base64 PKCS#8 RSA key that signs the login tokens. Without it, every restart logs everyone out.
 # openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64
 JWT_SIGNING_KEY=...
+# Optional: turn off the demo accounts opened on a first visit.
+DEMO_ENABLED=false
 ```
 
-Then start everything, served on port 8888:
+Then start it. It's served on port 8888:
 
 ```bash
 docker compose up -d
 ```
 
-Put it behind HTTPS (Cloudflare, or a TLS-terminating proxy). `conf/Caddyfile` trusts Cloudflare's
-forwarded headers.
+Put it behind HTTPS (Cloudflare or any TLS-terminating proxy).
+
+## Contributing
+
+You need JDK 25 and Docker. Gradle installs Node for you.
+
+```bash
+./gradlew :stashless-authorization-server:devRun   # login server on :8090
+./gradlew :stashless-api:devRun                    # API on :8080
+cd web && npm install && npm start                 # app on http://localhost:4200
+
+./gradlew test                  # backend tests
+cd web && npm test              # frontend unit tests
+cd web && npm run e2e           # end-to-end tests
+```
+
+Built with Kotlin and Spring Boot, Angular and PostgreSQL. How it fits together is in
+[docs/architecture.md](docs/architecture.md).

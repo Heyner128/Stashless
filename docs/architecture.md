@@ -195,6 +195,9 @@ flowchart TD
   their data and stored authorizations.
 - **No crawler accounts.** Accounts are created only by a `POST` from the login page's JavaScript,
   so crawlers don't create them.
+- **Turning it off.** `DEMO_ENABLED=false` (`stashless.demo.enabled`) makes `/demo` answer 404, and
+  the login page then shows only the login form and the sign-up link. Demo accounts that already
+  exist still expire and are deleted.
 
 ## Frontend
 

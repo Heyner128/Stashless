@@ -26,10 +26,12 @@
                 <button matButton="filled" class="login-form__submit" type="submit" i18n>Login</button>
             </form>
 
-            <div class="login-form__demo">
-                <button matButton="outlined" class="login-form__submit" type="button" (click)="tryDemo()" i18n>Try the demo</button>
-                <p class="login-form__note" i18n>No account needed. Demo accounts and their data are deleted 7 days after they’re created.</p>
-            </div>
+            @if (demoAvailable()) {
+                <div class="login-form__demo">
+                    <button matButton="outlined" class="login-form__submit" type="button" (click)="tryDemo()" i18n>Try the demo</button>
+                    <p class="login-form__note" i18n>No account needed. Demo accounts and their data are deleted 7 days after they’re created.</p>
+                </div>
+            }
         }
     </mat-card>
 </div>

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { errorInterceptor } from '../../../shared/interceptor/error.interceptor';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { LoginComponent } from './login.component';
@@ -17,7 +18,7 @@ describe('LoginComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [LoginComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -46,5 +47,16 @@ describe('LoginComponent', () => {
     const request = http.expectOne(`${environment.authUrl}/demo`);
     expect(request.request.method).toBe('POST');
     expect(fixture.componentInstance.openingDemo()).toBe(true);
+  });
+
+  it('should hide the demo when the server has it turned off', async () => {
+    const fixture = create();
+    const element: HTMLElement = fixture.nativeElement;
+    http.expectOne(`${environment.authUrl}/demo?auto=true`).flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('h1')?.textContent).toContain('Login to Stashless');
+    expect(element.textContent).not.toContain('Try the demo');
+    expect(element.querySelector('.login-form__status')).toBeNull();
   });
 });

@@ -37,3 +37,8 @@ spring:
                 - "offline_access"
             require-authorization-consent: false
             require-proof-key: true
+stashless:
+  demo:
+    # A first visit opens a demo account. DEMO_ENABLED=false turns that off: /demo answers 404
+    # and the login page hides "Try the demo". Existing demo accounts still expire.
+    enabled: ${DEMO_ENABLED:true}

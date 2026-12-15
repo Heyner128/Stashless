@@ -4,7 +4,7 @@ import { MatInputModule } from '@angular/material/input';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { xsrfToken } from '../../../shared/util/xsrf-token';
 
@@ -32,6 +32,9 @@ export class LoginComponent implements OnInit {
 
   /** Until the server says whether this visitor goes straight to the demo, the form stays hidden. */
   readonly openingDemo = signal(!this.failedLogin);
+
+  /** False once the server answers 404: the demo is turned off there. */
+  readonly demoAvailable = signal(true);
 
   // Spring Security sends a failed login back to /login?error.
   readonly statusMessage = signal<string | undefined>(
@@ -63,7 +66,11 @@ export class LoginComponent implements OnInit {
           }
         },
         error: (error: Error) => {
-          this.statusMessage.set(error.message);
+          if ((error.cause as HttpErrorResponse | undefined)?.status === 404) {
+            this.demoAvailable.set(false);
+          } else {
+            this.statusMessage.set(error.message);
+          }
           this.openingDemo.set(false);
         },
       });

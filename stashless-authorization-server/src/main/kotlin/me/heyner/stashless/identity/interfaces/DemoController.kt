@@ -31,6 +31,7 @@ class DemoController(
     "\${spring.security.oauth2.authorizationserver.client.stashless.registration.redirect-uris[0]:/}"
   )
   private val frontendUrl: String,
+  @Value("\${stashless.demo.enabled:true}") private val enabled: Boolean,
 ) {
   private val securityContextRepository = HttpSessionSecurityContextRepository()
   private val requestCache = HttpSessionRequestCache()
@@ -44,6 +45,8 @@ class DemoController(
     request: HttpServletRequest,
     response: HttpServletResponse,
   ): ResponseEntity<Map<String, String>> {
+    // The login page reads the 404 as "no demo here" and hides its button.
+    if (!enabled) return ResponseEntity.notFound().build()
     if (auto && autoDemo == "off") return ResponseEntity.noContent().build()
 
     val demo = demoAccountService.findOrCreate(token)
