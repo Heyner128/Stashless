@@ -17,6 +17,8 @@ import { OptionsService } from '../../../service/options.service';
 import { Product } from '../../../model/product';
 import { Option } from '../../../model/option';
 import { provideOAuthClient } from "angular-oauth2-oidc";
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 
 const MOCK_USER: User = {
     username: "test_user",
@@ -82,8 +84,6 @@ describe('CreateInventoryComponent', () => {
     let itemCostPriceInput: HTMLInputElement | null;
     let itemMarginPercentageInput: HTMLInputElement | null;
     let itemQuantityInput: HTMLInputElement | null;
-    let itemProductSelect: HTMLElement | undefined;
-    let itemOptionSelect: HTMLElement | undefined;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -155,23 +155,16 @@ describe('CreateInventoryComponent', () => {
         itemQuantityInput = harness.routeNativeElement!.querySelector("app-item-form input[name='quantity']");
     }
 
-    function searchForProductSelect() {
-        itemProductSelect = Array.from(harness.routeNativeElement!.querySelectorAll<HTMLElement>("app-select")).at(0);
-    }
-
-    function searchForOptionSelect() {
-        itemOptionSelect = Array.from(harness.routeNativeElement!.querySelectorAll<HTMLElement>(`app-select`)).at(-1);
-    }
-
-    function selectOption(selectElement: HTMLElement, index: number) {
-
-        const optionElements: NodeList = selectElement.querySelectorAll(".select__option");
-
-        (optionElements[index] as HTMLDivElement).dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    // Opens the first (product) or last (option) select and picks its first option.
+    async function selectFirstOption(which: 'first' | 'last') {
+        const selects = await TestbedHarnessEnvironment.loader(harness.fixture).getAllHarnesses(MatSelectHarness);
+        const select = which === 'first' ? selects[0] : selects[selects.length - 1];
+        await select.open();
+        await (await select.getOptions())[0].click();
         harness.detectChanges();
     }
 
-    function fillForm() {
+    async function fillForm() {
         InputTesting.insertText(nameInput!, MOCK_INVENTORY.name);
         InputTesting.insertText(descriptionInput!, MOCK_INVENTORY.description);
         InputTesting.insertText(itemNameInput!, MOCK_INVENTORY_ITEM.name);
@@ -179,10 +172,8 @@ describe('CreateInventoryComponent', () => {
         InputTesting.insertText(itemCostPriceInput!, MOCK_INVENTORY_ITEM.costPrice.toString());
         InputTesting.insertText(itemMarginPercentageInput!, MOCK_INVENTORY_ITEM.marginPercentage.toString());
         InputTesting.insertText(itemQuantityInput!, MOCK_INVENTORY_ITEM.quantity.toString());
-        searchForProductSelect();
-        selectOption(itemProductSelect!, 0);
-        searchForOptionSelect();
-        selectOption(itemOptionSelect!, 0);
+        await selectFirstOption('first');
+        await selectFirstOption('last');
     }
 
 
@@ -191,7 +182,7 @@ describe('CreateInventoryComponent', () => {
     });
 
     it('should redirect to /inventories if the inventory is created successfully', async () => {
-        fillForm();
+        await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
@@ -201,7 +192,7 @@ describe('CreateInventoryComponent', () => {
 
     it('should show an error message if the inventory creation fails', async () => {
         inventoriesSpy.mockReturnValue(throwError(() => new Error("Failed to create inventory")));
-        fillForm();
+        await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();

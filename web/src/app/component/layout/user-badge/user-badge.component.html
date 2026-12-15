@@ -1,33 +1,17 @@
-<button class="user-badge__button" type="button" (click)="toggleMenu()" #button>
-    <span class="material-symbols-outlined">account_circle</span>
+<button matIconButton class="user-badge__button" type="button" aria-label="User menu" [matMenuTriggerFor]="menu">
+    <mat-icon>account_circle</mat-icon>
 </button>
 
-<app-popover
-    class="user-badge__popover"
-    [(isOpen)]="isMenuOpen"
-    [anchorElement]="button"
-    [offset]="25"
-    [hasArrow]="true"
->
-    <div class="user-badge__popover-item__title">
+<mat-menu #menu xPosition="before" class="user-badge__menu">
+    <div class="user-badge__menu-title">
         <span>{{getUsername()}}</span>
     </div>
-    <a
-            type="button"
-            routerLink="/user"
-            (click)="toggleMenu()"
-            class="user-badge__popover-item"
-    >
-        <span class="material-symbols-outlined">account_circle</span>
+    <a mat-menu-item routerLink="/user">
+        <mat-icon>account_circle</mat-icon>
         Profile
     </a>
-    <button 
-        type="button"
-        (click)="logout()"
-        class="user-badge__popover-item"
-    >
-        <span class="material-symbols-outlined">exit_to_app</span>
+    <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon>exit_to_app</mat-icon>
         Logout
     </button>
-</app-popover>
-
+</mat-menu>

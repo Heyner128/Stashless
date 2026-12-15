@@ -9,15 +9,23 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NewItem } from '../../../model/item';
 import { map, of } from 'rxjs';
 import {RouterLink} from "@angular/router";
+import { MatButtonModule } from "@angular/material/button";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
+
+let nextId = 0;
 
 @Component({
   selector: "app-item-form",
-  imports: [SelectComponent, ReactiveFormsModule, RouterLink],
+  imports: [SelectComponent, ReactiveFormsModule, RouterLink, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./item-form.component.html",
   styleUrl: "./item-form.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemFormComponent {
+  /** Prefix for this item's element ids: one inventory form holds several items. */
+  readonly id = `item-${nextId++}`;
+
   products = rxResource({
     stream: () => this.productsService.getProducts(),
     defaultValue: [],

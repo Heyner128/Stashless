@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 
 import { SelectComponent } from './select.component';
+import { SelectOption } from '../../model/selectOption';
 
 const MOCK_OPTIONS = [
     { id: 1, name: 'Option 1' },
@@ -11,7 +14,7 @@ const MOCK_OPTIONS = [
 describe('SelectComponent', () => {
     let component: SelectComponent;
     let fixture: ComponentFixture<SelectComponent>;
-    let trigger: HTMLDivElement;
+    let select: MatSelectHarness;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -25,61 +28,43 @@ describe('SelectComponent', () => {
         fixture.componentRef.setInput('objects', MOCK_OPTIONS);
         fixture.componentRef.setInput('valueAttribute', 'id');
         fixture.componentRef.setInput('labelAttribute', 'name');
-
-        trigger = fixture.nativeElement.querySelector('.select');
-
         fixture.detectChanges();
+
+        select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
     });
 
     it('should create', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should show the options when trigger is clicked', () => {
-        trigger.click();
-        fixture.detectChanges();
-        const optionElements: NodeList = fixture.nativeElement.querySelectorAll('.select__option');
-        expect(optionElements.length).toBe(MOCK_OPTIONS.length);
-        optionElements.forEach((optionElement, index) => {
-            expect(optionElement.textContent).toContain(MOCK_OPTIONS[index].name);
-        });
-    });
-
-    it('should change the title when an option is selected', () => {
-        trigger.click();
-        fixture.detectChanges();
-        selectOption(1);
-        expect(getSelectTitle()).toBe(MOCK_OPTIONS[1].name);
-    });
-
-    function getSelectTitle(): string {
-        return fixture.nativeElement.querySelector('.select__title').textContent.trim();
-    }
-
-    function selectOption(index: number): void {
-        const optionElements: NodeList = fixture.nativeElement.querySelectorAll('.select__option');
-        (optionElements[index] as HTMLDivElement).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-        fixture.detectChanges();
-    }
-
-    it('should close the options when an option is selected', () => {
-        trigger.click();
-        fixture.detectChanges();
-        selectOption(0);
-        expect(component.isOpen()).toBe(false);
-    });
-
-    it('should open the options when the enter key is pressed', () => {
-        trigger.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
-        fixture.detectChanges();
+    it('should show the options when opened', async () => {
+        await select.open();
+        const options = await select.getOptions();
+        expect(await Promise.all(options.map((o) => o.getText()))).toEqual(MOCK_OPTIONS.map((o) => o.name));
         expect(component.isOpen()).toBe(true);
     });
 
-    it('should close the options when the escape key is pressed', () => {
-        trigger.click();
-        fixture.detectChanges();
-        trigger.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
-        fixture.detectChanges();
+    it('should show and emit the selected option, then close', async () => {
+        let emitted: SelectOption | undefined;
+        component.select.subscribe((option) => (emitted = option));
+        await select.open();
+        await select.clickOptions({ text: 'Option 2' });
+        expect(await select.getValueText()).toBe('Option 2');
+        expect(emitted).toEqual({ text: 'Option 2', value: 2 });
         expect(component.isOpen()).toBe(false);
+    });
+
+    it('should preselect the default value once the options are known', async () => {
+        fixture.componentRef.setInput('defaultValue', 3);
+        expect(await select.getValueText()).toBe('Option 3');
+    });
+
+    it('should show the placeholder when nothing is selected', async () => {
+        expect(await select.getValueText()).toBe('Select an option');
+    });
+
+    it('should be disabled when asked', async () => {
+        fixture.componentRef.setInput('disabled', true);
+        expect(await select.isDisabled()).toBe(true);
     });
 });

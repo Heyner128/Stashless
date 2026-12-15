@@ -6,10 +6,14 @@ import { Option } from '../../../model/option';
 import { OptionsService } from '../../../service/options.service';
 import { switchMap } from 'rxjs';
 import { MultiInputComponent } from "../../multiple-input/multiple-input.component";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
 
 @Component({
   selector: "app-edit",
-  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent],
+  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent, MatButtonModule, MatCardModule, MatIconModule, MatInputModule],
   templateUrl: "./edit-product.component.html",
   styleUrl: "./edit-product.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

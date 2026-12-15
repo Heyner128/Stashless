@@ -1,4 +1,3 @@
-@use 'sass:color';
 @use 'components' as *;
 @use 'variables' as *;
 
@@ -10,17 +9,6 @@
 
     @media screen and (max-width: 480px) {
         --fixed-size: calc(4 * var(--size-xxlarge));
-    }
-}
-
-.header__search-button {
-    border: none;
-    border-radius: calc(0.5 * var(--size-xxsmall));
-    padding: var(--size-xxsmall);
-    background-color: transparent;
-    &:hover {
-        cursor: pointer;
-        background-color: color.adjust($color-background, $lightness: -10%)
     }
 }
 

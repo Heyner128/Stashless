@@ -1,3 +1,4 @@
+<!-- Lets the browser's native form validation (ngNativeValidate) require at least one value. -->
 <input
     class="values__native-input"
     aria-hidden="true"
@@ -7,28 +8,25 @@
     [required]="required()"
     (invalid)="input.focus()"
 />
-<input 
+<input
     class="values__input"
     type="text"
-    placeholder="{{name().toLowerCase()}} values"
+    [placeholder]="name().toLowerCase() + ' values'"
+    [matChipInputFor]="grid"
+    (matChipInputTokenEnd)="addValue()"
     (input)="onInput($event)"
-    (change)="onInput($event)"
-    (keydown.enter)="false"
-    (keyup.enter)="addValue()"
     #input
 />
-<button type="button" (click)="addValue()" class="values__add">
-    <span class="material-symbols-outlined">add</span>
+<button type="button" (click)="addValue()" class="values__add" aria-label="add value">
+    <mat-icon>add</mat-icon>
 </button>
-@if(values().length > 0) {
-    <ul class="values__list">
-        @for ( value of values(); track value ) {
-            <li class="values__item">
-                <span>{{value}}</span>
-                <button type="button" (click)="removeValue(value)">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </li>
-        }
-    </ul>
-}
+<mat-chip-grid class="values__list" [class.values__list--empty]="values().length === 0" [attr.aria-label]="name() + ' values'" #grid>
+    @for (value of values(); track value) {
+        <mat-chip-row class="values__item" (removed)="removeValue(value)">
+            {{ value }}
+            <button matChipRemove [attr.aria-label]="'remove ' + value">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-chip-row>
+    }
+</mat-chip-grid>

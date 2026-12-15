@@ -1,4 +1,4 @@
-@use 'components' as *;
+@use '@angular/material' as mat;
 @use 'variables' as *;
 
 .content {
@@ -8,11 +8,14 @@
 }
 
 .login-form {
+    @include mat.card-overrides((
+        outlined-outline-width: 3px,
+        outlined-outline-color: rgba($color-grey, 0.5),
+        outlined-container-shape: var(--size-xxsmall),
+        outlined-container-color: transparent,
+        outlined-container-elevation: none,
+    ));
     margin-top: calc(2 * var(--size-xxlarge));
-    border-width: 3px;
-    border-style: solid;
-    border-color: rgba($color-grey, 0.5);
-    border-radius: var(--size-xxsmall);
     padding: var(--size-xxlarge);
 }
 
@@ -28,20 +31,8 @@
 }
 
 .login-form__input {
-    display: flex;
-    flex-direction: column;
-    gap: var(--size-xxsmall);
     width: 100%;
-} 
-
-.login-form__input label {
-    font-weight: bold;
-    font-size: var(--size-small);
-}
-
-
-.login-form__input input {
-    @include input;
+    margin: 0;
 }
 
 .login-form__signup {
@@ -53,8 +44,4 @@
     color: var(--color-error-dark);
     font-weight: bold;
     font-size: var(--size-small);
-}
-
-.login-form__submit {
-    @include button-secondary;
 }

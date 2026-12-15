@@ -1,41 +1,49 @@
-
 <form class="product-form" [formGroup]="productForm" (submit)="create()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
     <div class="product-form__header">
-        <a class="product-form__header-back" routerLink="/products">
-            <span class="material-symbols-outlined">arrow_back</span>
+        <a class="product-form__header-back" routerLink="/products" aria-label="back to products">
+            <mat-icon>arrow_back</mat-icon>
         </a>
         <h1>New product</h1>
-    </div>  
-    <div class="product-form__fields">
-        <div class="product-form__input">
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
-        </div>
-        <div class="product-form__input">
-            <label for="brand">Brand</label>
-            <input type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
-        </div>
-        <div class="product-form__input">
-            <label for="description">Description</label>
-            <textarea id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
-        </div>
     </div>
-    <div class="options-form__fields">
-        <h2>Options</h2>
-        <div class="options-form__input">
+    <mat-card appearance="outlined" class="product-form__fields">
+        <div class="field">
             <label for="name">Name</label>
-            <div>
-                <input
-                    title="option name"
-                    type="text"
-                    id="name"
-                    name="name"
-                    (keydown.enter)="false"
-                    [formControl]="productForm.controls.optionName"
-                    (keyup.enter)="addToOptionsList()"
-                >
-                <button class="options-form__add" type="button" (click)="addToOptionsList()">
-                    <span class="material-symbols-outlined">add</span>
+            <mat-form-field>
+                <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
+            </mat-form-field>
+        </div>
+        <div class="field">
+            <label for="brand">Brand</label>
+            <mat-form-field>
+                <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
+            </mat-form-field>
+        </div>
+        <div class="field">
+            <label for="description">Description</label>
+            <mat-form-field>
+                <textarea matInput id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
+            </mat-form-field>
+        </div>
+    </mat-card>
+    <mat-card appearance="outlined" class="options-form__fields">
+        <h2>Options</h2>
+        <div class="field">
+            <label for="optionName">Name</label>
+            <div class="options-form__input">
+                <mat-form-field>
+                    <input
+                        matInput
+                        title="option name"
+                        type="text"
+                        id="optionName"
+                        name="optionName"
+                        (keydown.enter)="false"
+                        [formControl]="productForm.controls.optionName"
+                        (keyup.enter)="addToOptionsList()"
+                    >
+                </mat-form-field>
+                <button matButton="filled" class="options-form__add" type="button" aria-label="add option" (click)="addToOptionsList()">
+                    <mat-icon>add</mat-icon>
                 </button>
             </div>
         </div>
@@ -49,9 +57,9 @@
                 />
             }
         </div>
-    </div>
+    </mat-card>
     @if (statusMessage()) {
         <span class="product-form__status">{{statusMessage()}}</span>
     }
-    <button class="product-form__submit" type="submit">Create</button>
+    <button matButton="filled" class="product-form__submit" type="submit">Create</button>
 </form>

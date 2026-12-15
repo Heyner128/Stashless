@@ -9,6 +9,7 @@ import {requestedWithInterceptor} from "../shared/interceptor/requested-with.int
 import {authInterceptor} from "../shared/interceptor/auth.interceptor";
 import {errorInterceptor} from "../shared/interceptor/error.interceptor";
 import {provideOAuthClient} from "angular-oauth2-oidc";
+import { provideMaterial } from '../shared/material.config';
 
 export const authConfig: ApplicationConfig = {
   providers: [
@@ -19,5 +20,6 @@ export const authConfig: ApplicationConfig = {
       withFetch()
     ),
     provideOAuthClient(),
+    provideMaterial(),
     provideAnimationsAsync()]
 };

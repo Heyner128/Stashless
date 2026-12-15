@@ -1,37 +1,42 @@
-@use 'sass:color';
 @use 'variables' as *;
-@use 'components' as *;
-@use 'styles' as *;
 
-:host {
-    position: relative;
+// The menu panel renders in an overlay outside this component, hence no encapsulation.
+.user-badge__button[aria-expanded='true'] {
+    background-color: rgba($color-black, 0.1);
 }
 
-.user-badge__button {
-    @include button-icon;
+.user-badge__menu.mat-mdc-menu-panel {
+    min-width: calc(10 * var(--size-xxlarge) + 2 * var(--size-small));
+    max-width: none;
+    margin-top: calc(3 * var(--size-xxsmall));
+    // The old popover kept 10px from the viewport edge, i.e. 10px right of the button's edge.
+    margin-right: -10px;
+    overflow: visible;
 
-    &:focus{
-        background-color: color.adjust($color-background, $lightness: -10%);
+    .mat-mdc-menu-content {
+        padding: var(--size-small) 0;
+    }
+
+    .mat-mdc-menu-item {
+        min-height: calc(var(--size-xlarge) + 2 * var(--size-small));
+    }
+
+    // Arrow pointing at the account button.
+    &::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        right: 30px;
+        width: 8px;
+        height: 8px;
+        background: $color-white;
+        transform: rotate(45deg);
     }
 }
 
-.user-badge__popover {
-    padding: var(--size-small) 0; 
-}
-
-.user-badge__popover-item {
-    min-width: calc(10 * var(--size-xxlarge));
-    padding: var(--size-small);
-    font-size: var(--size-small);
-    @include unstyled-link;
-}
-
-.user-badge__popover-item__title {
+.user-badge__menu-title {
     font-weight: bold;
     text-align: center;
     padding: var(--size-medium);
-}
-
-.user-badge__popover-item .material-symbols-outlined {
-    font-size: var(--size-xlarge);
+    font-size: var(--size-medium);
 }

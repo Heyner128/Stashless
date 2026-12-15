@@ -127,10 +127,10 @@ describe('EditProductComponent', () => {
     }
 
     function initializeHtmlElements() {
-        nameInput = harness.routeNativeElement!.querySelector('.product-form__input input[name="name"]');
-        descriptionInput = harness.routeNativeElement!.querySelector('.product-form__input textarea[name="description"]');
-        brandInput = harness.routeNativeElement!.querySelector('.product-form__input input[name="brand"]');
-        optionNameInput = harness.routeNativeElement!.querySelector('.options-form__input input[name="name"]');
+        nameInput = harness.routeNativeElement!.querySelector('.product-form__fields input[name="name"]');
+        descriptionInput = harness.routeNativeElement!.querySelector('.product-form__fields textarea[name="description"]');
+        brandInput = harness.routeNativeElement!.querySelector('.product-form__fields input[name="brand"]');
+        optionNameInput = harness.routeNativeElement!.querySelector('.options-form__input input[name="optionName"]');
         addOptionButton = harness.routeNativeElement!.querySelector('.options-form__add');
         submitButton = harness.routeNativeElement!.querySelector('button.product-form__submit');
         deleteButton = harness.routeNativeElement!.querySelector('button.product-form__delete');

@@ -30,7 +30,8 @@
               }
             ],
             "styles": [
-              "src/scss/styles.scss"
+              "src/scss/styles.scss",
+              "src/scss/material.scss"
             ],
             "scripts": [],
             "server": "src/app/main.server.ts",
@@ -160,7 +161,8 @@
               }
             ],
             "styles": [
-              "src/scss/styles.scss"
+              "src/scss/styles.scss",
+              "src/scss/material.scss"
             ],
             "scripts": []
           },

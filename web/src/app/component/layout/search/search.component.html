@@ -1,19 +1,14 @@
-<button type="button" class="header__search-button" (click)="open()" [hidden]="isSearchOpen()">
-    <span class="material-symbols-outlined">search</span>
+<button matIconButton type="button" class="header__search-button" aria-label="search" (click)="open()" [hidden]="isSearchOpen()">
+    <mat-icon>search</mat-icon>
 </button>
-<div 
+<div
     class="header__search-bar"
     [@openClose]="isSearchOpen() ? 'open' : 'closed'"
     (@openClose.done)="onAnimationChange($event)"
-    #container
 >
-    <span class="material-symbols-outlined">search</span>
-    <input type="text" placeholder="Search anything"  #input/>
+    <mat-icon>search</mat-icon>
+    <input type="text" placeholder="Search anything" [matAutocomplete]="results" #input/>
 </div>
-<app-popover
-    [(isOpen)]="isSearchCompletelyOpen"
-    [anchorElement]="container"
-    [offset]="25"
->
-    <div>Search results here</div>
-</app-popover>
+<mat-autocomplete #results>
+    <mat-option disabled>Search results here</mat-option>
+</mat-autocomplete>

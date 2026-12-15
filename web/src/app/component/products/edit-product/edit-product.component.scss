@@ -1,4 +1,3 @@
-@use 'components' as *;
 @use 'styles' as *;
 
 :host {
@@ -36,29 +35,26 @@
 }
 
 .product-form__fields, .options-form__fields {
-    @include card;
+    display: block;
+    padding: 0 var(--size-medium);
 }
 
-
-.product-form__input, .options-form__input {
-    @include input-with-label;
-}
-
-.options-form__input div {
+.options-form__input {
     display: flex;
     gap: var(--size-medium);
     align-items: center;
+}
 
-    & input {
-        width: 100%;
-    }
+.options-form__add {
+    min-width: 0;
+    padding: 0 var(--size-xxsmall);
 
-    & button {
-        @include button-secondary;
-        & * {
-            font-size: var(--size-medium);
-            font-weight: 700;
-        }
+    .mat-icon {
+        margin: 0;
+        font-size: var(--size-medium);
+        width: var(--size-medium);
+        height: var(--size-medium);
+        font-weight: 700;
     }
 }
 
@@ -80,16 +76,12 @@
     font-size: var(--size-small);
 }
 
-.product-form__actions{
+.product-form__submit {
+    align-self: end;
+}
+
+.product-form__actions {
     align-self: end;
     display: flex;
     gap: var(--size-medium);
-}
-
-.product-form__delete {
-    @include button-danger;
-}
-
-.product-form__submit {
-    @include button-secondary;
 }

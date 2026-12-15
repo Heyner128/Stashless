@@ -6,10 +6,14 @@ import { Router, RouterLink } from '@angular/router';
 import { OptionsService } from '../../../service/options.service';
 import { defaultIfEmpty, merge,switchMap } from 'rxjs';
 import { MultiInputComponent } from "../../multiple-input/multiple-input.component";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
 
 @Component({
   selector: "app-create",
-  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent],
+  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent, MatButtonModule, MatCardModule, MatIconModule, MatInputModule],
   templateUrl: "./create-product.component.html",
   styleUrl: "./create-product.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

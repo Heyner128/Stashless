@@ -103,10 +103,10 @@ describe('CreateProductComponent', () => {
     }
 
     function searchForInputs() {
-        nameInput = document.querySelector('.product-form__input input[name="name"]');
-        descriptionInput = document.querySelector('.product-form__input textarea[name="description"]');
-        brandInput = document.querySelector('.product-form__input input[name="brand"]');
-        optionsInput = document.querySelector('.options-form__input input[name="name"]');
+        nameInput = document.querySelector('.product-form__fields input[name="name"]');
+        descriptionInput = document.querySelector('.product-form__fields textarea[name="description"]');
+        brandInput = document.querySelector('.product-form__fields input[name="brand"]');
+        optionsInput = document.querySelector('.options-form__input input[name="optionName"]');
         optionsAddButton = document.querySelector('.options-form__add');
         submitButton = document.querySelector('button.product-form__submit');
     }

@@ -10,6 +10,7 @@ import { requestedWithInterceptor } from '../shared/interceptor/requested-with.i
 import { authInterceptor } from '../shared/interceptor/auth.interceptor';
 import { errorInterceptor } from '../shared/interceptor/error.interceptor';
 import {provideOAuthClient} from "angular-oauth2-oidc";
+import { provideMaterial } from '../shared/material.config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,5 +22,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
     provideOAuthClient(),
+    provideMaterial(),
     provideAnimationsAsync()]
 };

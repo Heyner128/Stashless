@@ -1,10 +1,12 @@
 import { animate, state, style, transition, trigger, AnimationEvent } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, linkedSignal, signal, ViewChild } from '@angular/core';
-import { PopoverComponent } from "../../popover/popover.component";
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, signal, ViewChild } from '@angular/core';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-search',
-  imports: [PopoverComponent],
+  imports: [MatAutocompleteModule, MatButtonModule, MatIconModule],
   animations: [trigger(
     'openClose', [
       state(
@@ -37,8 +39,6 @@ import { PopoverComponent } from "../../popover/popover.component";
 })
 export class SearchComponent {
   isSearchOpen = signal(false);
-  isInputFocused = signal(false);
-  isSearchCompletelyOpen = linkedSignal(() => this.isSearchOpen() && this.isInputFocused());
   @ViewChild('input') searchInput: ElementRef<HTMLInputElement> | undefined;
 
   constructor(private readonly elementRef: ElementRef) {}
@@ -50,7 +50,6 @@ export class SearchComponent {
       event.phaseName === 'done'
     ) {
       this.searchInput.nativeElement.focus();
-      this.isInputFocused.set(true);
     }
   }
 
@@ -62,7 +61,6 @@ export class SearchComponent {
   close(event: MouseEvent) {
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.isSearchOpen.set(false);
-      this.isInputFocused.set(false);
     }
   }
 }

@@ -3,47 +3,28 @@
         <h1>Inventories</h1>
         <h2>Create and manage inventories</h2>
     </div>
-    <a routerLink="/inventories/create" >New Inventory</a>
+    <a matButton="outlined" routerLink="/inventories/create">New Inventory</a>
 </div>
-<table class="inventories__table">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Created</th>
-            <th>Updated</th>
-        </tr>
-    </thead>
-    <tbody>
-        @if(table === undefined || inventories === undefined) {
-            <tr class="inventories__table-row--merged">
-                <td colspan="4">Loading inventories...</td>
-            </tr>
-        } @else if(table.getRowModel().rows.length === 0) {
-            <tr class="inventories__table-row--merged">
-                <td colspan="4">No inventories found</td>
-            </tr>
-        } @else {
-            @for (row of table.getRowModel().rows; track row.id) {
-                <tr class="inventories__table-row" routerLink="/inventories/{{ row.original.id }}" >
-                        @for (cell of row.getVisibleCells(); track cell.id) {
-                            <td>
-                                
-                                    <ng-container
-                                        *flexRender="
-                                            cell.column.columnDef.cell;
-                                            props: cell.getContext();
-                                            let cell
-                                            "
-                                    >
-                                        <div [innerHTML]="cell"></div>
-                                    </ng-container>
-                                
-                            </td>
-                        }
-                
-                </tr>
-            }
-        }
-    </tbody>
+<table mat-table class="inventories__table" [dataSource]="inventories() ?? []">
+    <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+    </ng-container>
+    <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.createdAt"></relative-time></td>
+    </ng-container>
+    <ng-container matColumnDef="updatedAt">
+        <th mat-header-cell *matHeaderCellDef>Updated</th>
+        <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.updatedAt"></relative-time></td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns" class="inventories__table-row" [routerLink]="['/inventories', row.id]"></tr>
+    <tr class="mat-mdc-row inventories__table-row--merged" *matNoDataRow>
+        <td class="mat-mdc-cell" [attr.colspan]="columns.length">{{ inventories() ? 'No inventories found' : 'Loading inventories...' }}</td>
+    </tr>
 </table>

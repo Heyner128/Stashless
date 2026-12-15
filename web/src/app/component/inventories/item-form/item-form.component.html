@@ -1,9 +1,8 @@
-
-<div class="items-form__select">
-    <label for="product">Product</label>
+<div class="field">
+    <label [for]="id + '-product'">Product</label>
     <div class="items-form__products-select">
         <app-select
-                name="product"
+                [name]="id + '-product'"
                 [objects]="products.value()"
                 [defaultValue]="item().productUuid"
                 (select)="selectProduct($event)"
@@ -12,7 +11,7 @@
                 [disabled]="products.value().length === 0"
                 [required]="true"
         ></app-select>
-        <button type="button" (click)="refreshProducts()"><span class="material-symbols-outlined">refresh</span></button>
+        <button matIconButton type="button" aria-label="refresh products" (click)="refreshProducts()"><mat-icon>refresh</mat-icon></button>
     </div>
     <span class="items-form__select-legend">You can create a product in <a routerLink="/products/create" target="_blank">the products page</a></span>
     @if(item().productUuid && options.value().length === 0) {
@@ -21,11 +20,11 @@
 </div>
 
 @for(option of options.value(); track option.id) {
-    <div class="items-form__select">
-        <label [for]="option.name">{{option.name}}</label>
+    <div class="field">
+        <label [for]="id + '-option-' + option.name">{{option.name}}</label>
         <app-select
                 [defaultValue]="getDefaultOptionValue(option)"
-                [name]="option.name"
+                [name]="id + '-option-' + option.name"
                 [objects]="option.values"
                 (select)="selectOption($event)"
                 valueAttribute="id"
@@ -34,63 +33,78 @@
         ></app-select>
     </div>
 }
-<div class="items-form__input">
-    <label for="name">SKU Name</label>
-    <input
-        type="text"
-        id="name"
-        name="name"
-        [defaultValue]="item().name ? item().name : ''"
-        (change)="onNameChange($event)"
-        (input)="onNameChange($event)"
-        required
-    >
+<div class="field">
+    <label [for]="id + '-name'">SKU Name</label>
+    <mat-form-field>
+        <input
+            matInput
+            type="text"
+            [id]="id + '-name'"
+            name="name"
+            [defaultValue]="item().name ? item().name : ''"
+            (change)="onNameChange($event)"
+            (input)="onNameChange($event)"
+            required
+        >
+    </mat-form-field>
 </div>
-<div class="items-form__input">
-    <label for="costPrice">Cost Price</label>
-    <input
-        type="number"
-        id="costPrice"
-        name="costPrice"
-        [defaultValue]="item().costPrice"
-        (change)="onCostPriceChange($event)"
-        (input)="onCostPriceChange($event)"
-        required
-    >
+<div class="field">
+    <label [for]="id + '-costPrice'">Cost Price</label>
+    <mat-form-field>
+        <input
+            matInput
+            type="number"
+            [id]="id + '-costPrice'"
+            name="costPrice"
+            [defaultValue]="item().costPrice"
+            (change)="onCostPriceChange($event)"
+            (input)="onCostPriceChange($event)"
+            required
+        >
+    </mat-form-field>
 </div>
-<div class="items-form__input">
-    <label for="amountAvailable">Amount Available</label>
-    <input
-        type="number"
-        id="amountAvailable"
-        name="amountAvailable"
-        [defaultValue]="item().amountAvailable"
-        (change)="onAmountAvailableChange($event)"
-        (input)="onAmountAvailableChange($event)"
-        required
-    >
+<div class="field">
+    <label [for]="id + '-amountAvailable'">Amount Available</label>
+    <mat-form-field>
+        <input
+            matInput
+            type="number"
+            [id]="id + '-amountAvailable'"
+            name="amountAvailable"
+            [defaultValue]="item().amountAvailable"
+            (change)="onAmountAvailableChange($event)"
+            (input)="onAmountAvailableChange($event)"
+            required
+        >
+    </mat-form-field>
 </div>
-<div class="items-form__input">
-    <label for="marginPercentage">Margin Percentage</label>
-    <input
-        type="number"
-        id="marginPercentage"
-        name="marginPercentage"
-        [defaultValue]="item().marginPercentage"
-        (change)="onMarginPercentageChange($event)"
-        (input)="onMarginPercentageChange($event)"
-        required
-    >
+<div class="field">
+    <label [for]="id + '-marginPercentage'">Margin Percentage</label>
+    <mat-form-field>
+        <input
+            matInput
+            type="number"
+            [id]="id + '-marginPercentage'"
+            name="marginPercentage"
+            [defaultValue]="item().marginPercentage"
+            (change)="onMarginPercentageChange($event)"
+            (input)="onMarginPercentageChange($event)"
+            required
+        >
+    </mat-form-field>
 </div>
-<div class="items-form__input">
-    <label for="quantity">Quantity</label>
-    <input
-        type="number"
-        id="quantity"
-        name="quantity"
-        [defaultValue]="item().quantity"
-        (change)="onQuantityChange($event)"
-        (input)="onQuantityChange($event)"
-        required
-    >
+<div class="field">
+    <label [for]="id + '-quantity'">Quantity</label>
+    <mat-form-field>
+        <input
+            matInput
+            type="number"
+            [id]="id + '-quantity'"
+            name="quantity"
+            [defaultValue]="item().quantity"
+            (change)="onQuantityChange($event)"
+            (input)="onQuantityChange($event)"
+            required
+        >
+    </mat-form-field>
 </div>

@@ -1,7 +1,7 @@
-<header class="header">
+<mat-toolbar class="header">
     <div class="header__logo-container">
-        <button type="button" class="header__menu" aria-label="menu" (click)="toggleSideNav()">
-            <span class="material-symbols-outlined">menu</span>
+        <button matIconButton type="button" class="header__menu" aria-label="menu" (click)="sideNav.toggle()">
+            <mat-icon>menu</mat-icon>
         </button>
         <a class="header__logo" routerLink="/">
             <img class="header__logo-icon" src="logo-image.svg" alt="Logo icon" />
@@ -9,31 +9,28 @@
         </a>
     </div>
     <nav aria-label="header-actions">
-        
         <!-- <app-search /> -->
         <app-user-badge />
     </nav>
-</header>
-<div class="main-container">
-    <aside class="nav" #sideNav>
-        <nav aria-label="main-navigation">
-            <ul>
-                <li class="nav__item"><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="toggleSideNav()">
-                    <span class="material-symbols-outlined">home</span>
-                    <span>Home</span>
-                </a></li>
-                <li class="nav__item"><a routerLink="/inventories" routerLinkActive="active"  (click)="toggleSideNav()">
-                    <span class="material-symbols-outlined">source_environment</span>
-                    <span>Inventories</span>
-                </a></li>
-                <li class="nav__item"><a routerLink="/products" routerLinkActive="active"  (click)="toggleSideNav()">
-                    <span class="material-symbols-outlined">pallet</span>
-                    <span>Products</span>
-                </a></li>
-            </ul>
-        </nav>
-    </aside>
-    <main class="content">
+</mat-toolbar>
+<mat-sidenav-container class="main-container" [hasBackdrop]="false">
+    <mat-sidenav class="nav" [autoFocus]="false" [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" #sideNav>
+        <mat-nav-list aria-label="main-navigation">
+            <a mat-list-item routerLink="/" routerLinkActive [routerLinkActiveOptions]="{exact: true}" #home="routerLinkActive" [activated]="home.isActive" (click)="closeOnMobile()">
+                <mat-icon matListItemIcon>home</mat-icon>
+                <span matListItemTitle>Home</span>
+            </a>
+            <a mat-list-item routerLink="/inventories" routerLinkActive #inventories="routerLinkActive" [activated]="inventories.isActive" (click)="closeOnMobile()">
+                <mat-icon matListItemIcon>source_environment</mat-icon>
+                <span matListItemTitle>Inventories</span>
+            </a>
+            <a mat-list-item routerLink="/products" routerLinkActive #products="routerLinkActive" [activated]="products.isActive" (click)="closeOnMobile()">
+                <mat-icon matListItemIcon>pallet</mat-icon>
+                <span matListItemTitle>Products</span>
+            </a>
+        </mat-nav-list>
+    </mat-sidenav>
+    <mat-sidenav-content class="content">
         <router-outlet></router-outlet>
-    </main>
-</div>
+    </mat-sidenav-content>
+</mat-sidenav-container>

@@ -5,11 +5,15 @@ import { InventoriesService } from '../../../service/inventories.service';
 import { Inventory } from '../../../model/inventory';
 import { Item, NewItem } from '../../../model/item';
 import { ItemFormComponent } from "../item-form/item-form.component";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
 import { switchMap, forkJoin, defaultIfEmpty } from 'rxjs';
 
 @Component({
   selector: "app-details",
-  imports: [ReactiveFormsModule, RouterLink, ItemFormComponent],
+  imports: [ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatCardModule, MatIconModule, MatInputModule],
   templateUrl: "./edit-inventory.component.html",
   styleUrl: "./edit-inventory.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

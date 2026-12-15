@@ -1,38 +1,41 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, InputSignal, model, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, input, InputSignal, model, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatIconModule } from '@angular/material/icon';
 
+/** Free-text values as removable Material chips. Edits the given array in place. */
 @Component({
   selector: 'app-multiple-input',
-  imports: [],
+  imports: [MatChipsModule, MatIconModule],
   templateUrl: './multiple-input.component.html',
   styleUrl: './multiple-input.component.scss',
+  // Styles reach into the Material chips (scoped by the app-multiple-input element).
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MultiInputComponent {
   name: InputSignal<string> = input.required<string>();
-  values: InputSignal<string[]> = model.required();
+  values = model.required<string[]>();
   currentInput = signal<string>('');
   inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   required = input<boolean>(false);
 
-
   onInput(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.currentInput.set(inputElement.value);
+    this.currentInput.set((event.target as HTMLInputElement).value);
   }
 
   addValue() {
-    if(this.values().includes(this.currentInput())) return;
-    this.values().push(this.currentInput());
+    const value = this.currentInput().trim();
+    if (!value || this.values().includes(value)) return;
+    this.values().push(value);
+    this.currentInput.set('');
     const inputElement = this.inputElement();
-    if(inputElement) {
-      inputElement.nativeElement.value = "";
+    if (inputElement) {
+      inputElement.nativeElement.value = '';
     }
-    
   }
 
   removeValue(value: string) {
-    const currentValues = this.values();
-    const index = currentValues.indexOf(value);
+    const index = this.values().indexOf(value);
     if (index > -1) {
       this.values().splice(index, 1);
     }

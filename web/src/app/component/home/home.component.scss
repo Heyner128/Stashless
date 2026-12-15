@@ -1,4 +1,4 @@
-@use 'components' as *;
+@use '@angular/material' as mat;
 @use 'variables' as *;
 
 :host {
@@ -6,18 +6,18 @@
 }
 
 .card {
-    background-color: var(--color-white);
+    @include mat.card-overrides((
+        outlined-outline-color: rgba($color-grey, 0.3),
+        outlined-container-elevation: 0 2px 4px rgba(0, 0, 0, 0.1),
+    ));
     align-self: center;
-    border-radius: var(--size-small);
     padding: var(--size-medium);
-    display: flex;
+    flex-direction: row;
     justify-content: space-between;
     gap: var(--size-medium);
-    width: min(calc(20 * var(--size-xxlarge)),100%);
+    width: min(calc(20 * var(--size-xxlarge)), 100%);
     min-height: calc(4 * var(--size-xxlarge));
     box-sizing: border-box;
-    border: 1px solid rgba($color-grey, 0.3);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     margin-bottom: var(--size-xxlarge);
 }
 
@@ -48,10 +48,4 @@
     width: calc(6 * var(--size-xxlarge));
     height: calc(4 * var(--size-xxlarge));
     border-radius: var(--size-small);
-    
-}
-
-.card__button {
-    @include button-secondary;
-    
 }

@@ -7,6 +7,8 @@ import { AuthenticationService } from '../../../../shared/service/authentication
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { provideOAuthClient } from "angular-oauth2-oidc";
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatMenuHarness } from '@angular/material/menu/testing';
 
 describe('UserBadgeComponent', () => {
     const MOCK_USERNAME = "testUser";
@@ -33,7 +35,6 @@ describe('UserBadgeComponent', () => {
         injectDependencies();
         stubAuthentication();
         await initializeRouter();
-        openMenu();
         harness.fixture.autoDetectChanges();
     });
 
@@ -51,15 +52,17 @@ describe('UserBadgeComponent', () => {
         component = await harness.navigateByUrl("/", UserBadgeComponent);
     }
 
-    function openMenu() {
-        component.toggleMenu();
-    }
-
     it('should create', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should show the authenticated username', () => {
-        expect(harness.routeNativeElement?.textContent).toContain(MOCK_USERNAME);
+    it('should show the authenticated username and the menu items', async () => {
+        const menu = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(MatMenuHarness);
+        await menu.open();
+        expect(document.querySelector('.user-badge__menu')?.textContent).toContain(MOCK_USERNAME);
+        const items = await Promise.all((await menu.getItems()).map((item) => item.getText()));
+        expect(items).toHaveLength(2);
+        expect(items[0]).toContain('Profile');
+        expect(items[1]).toContain('Logout');
     });
 });

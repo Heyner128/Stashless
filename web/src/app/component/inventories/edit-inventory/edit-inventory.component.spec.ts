@@ -19,6 +19,8 @@ import { Option } from '../../../model/option';
 import { ProductsService } from '../../../service/products.service';
 import { OptionsService } from '../../../service/options.service';
 import { provideOAuthClient } from "angular-oauth2-oidc";
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 
 
 const MOCK_USER: User = {
@@ -89,8 +91,6 @@ describe('EditInventoryComponent', () => {
     let itemCostPriceInput: HTMLInputElement | null;
     let itemMarginPercentageInput: HTMLInputElement | null;
     let itemQuantityInput: HTMLInputElement | null;
-    let itemProductSelect: HTMLSelectElement | undefined;
-    let itemOptionSelect: HTMLSelectElement | undefined;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -179,16 +179,20 @@ describe('EditInventoryComponent', () => {
         itemQuantityInput = harness.routeNativeElement!.querySelector("app-item-form input[name='quantity']");
     }
 
-    function searchForProductSelect() {
-        itemProductSelect = Array.from(harness.routeNativeElement!.querySelectorAll<HTMLElement>("app-select .native-select")).at(0) as HTMLSelectElement;
+    async function getSelects() {
+        return TestbedHarnessEnvironment.loader(harness.fixture).getAllHarnesses(MatSelectHarness);
     }
 
-    function searchForOptionSelect() {
-        itemOptionSelect = Array.from(harness.routeNativeElement!.querySelectorAll<HTMLElement>(`app-select .native-select`)).at(-1) as HTMLSelectElement;
+    // Opens the first (product) or last (option) select and picks its first option.
+    async function selectFirstOption(which: 'first' | 'last') {
+        const selects = await getSelects();
+        const select = which === 'first' ? selects[0] : selects[selects.length - 1];
+        await select.open();
+        await (await select.getOptions())[0].click();
+        harness.detectChanges();
     }
 
-
-    function fillForm() {
+    async function fillForm() {
         InputTesting.insertText(nameInput!, MOCK_INVENTORY.name);
         InputTesting.insertText(descriptionInput!, MOCK_INVENTORY.description);
         InputTesting.insertText(itemNameInput!, MOCK_INVENTORY_ITEM.name);
@@ -196,18 +200,8 @@ describe('EditInventoryComponent', () => {
         InputTesting.insertText(itemCostPriceInput!, MOCK_INVENTORY_ITEM.costPrice.toString());
         InputTesting.insertText(itemMarginPercentageInput!, MOCK_INVENTORY_ITEM.marginPercentage.toString());
         InputTesting.insertText(itemQuantityInput!, MOCK_INVENTORY_ITEM.quantity.toString());
-        searchForProductSelect();
-        selectOption(itemProductSelect!, 0);
-        searchForOptionSelect();
-        selectOption(itemOptionSelect!, 0);
-    }
-
-    function selectOption(selectElement: HTMLSelectElement, index: number) {
-        if (selectElement.options.length > index + 1) {
-            selectElement.selectedIndex = index + 1;
-            selectElement.dispatchEvent(new Event("selected"));
-        }
-        harness.detectChanges();
+        await selectFirstOption('first');
+        await selectFirstOption('last');
     }
 
     it("should create", () => {
@@ -215,7 +209,6 @@ describe('EditInventoryComponent', () => {
     });
 
     it("should initialize the form with inventory data", async () => {
-        fillForm();
         expect(nameInput?.value).toBe(MOCK_INVENTORY.name);
         expect(descriptionInput?.value).toBe(MOCK_INVENTORY.description);
         expect(itemNameInput?.value).toBe(MOCK_INVENTORY_ITEM.name);
@@ -223,15 +216,14 @@ describe('EditInventoryComponent', () => {
         expect(itemCostPriceInput?.value).toBe(MOCK_INVENTORY_ITEM.costPrice.toString());
         expect(itemMarginPercentageInput?.value).toBe(MOCK_INVENTORY_ITEM.marginPercentage.toString());
         expect(itemQuantityInput?.value).toBe(MOCK_INVENTORY_ITEM.quantity.toString());
-        searchForProductSelect();
-        expect(itemProductSelect?.value).toBe(MOCK_PRODUCT.id);
-        searchForOptionSelect();
-        expect(itemOptionSelect?.value).toBe(MOCK_OPTIONS[0].values[0]);
+        const [productSelect, optionSelect] = await getSelects();
+        expect(await productSelect.getValueText()).toBe(MOCK_PRODUCT.name);
+        expect(await optionSelect.getValueText()).toBe(MOCK_OPTIONS[0].values[0]);
     });
 
     it("should redirect to /inventories if the update is successful", async () => {
         updateInventorySpy.mockReturnValue(of(MOCK_INVENTORY));
-        fillForm();
+        await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
@@ -241,7 +233,7 @@ describe('EditInventoryComponent', () => {
     it("should show an error message if the update fails", async () => {
         const errorMessage = "Error updating inventory";
         updateInventorySpy.mockReturnValue(throwError(() => new Error(errorMessage)));
-        fillForm();
+        await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();

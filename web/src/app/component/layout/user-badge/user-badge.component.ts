@@ -1,18 +1,19 @@
-import { ChangeDetectionStrategy, Component, signal, WritableSignal} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
-import {Router, RouterLink} from '@angular/router';
-import { PopoverComponent } from "../../popover/popover.component";
 
 @Component({
   selector: 'app-user-badge',
-  imports: [PopoverComponent, RouterLink],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatMenuModule],
   templateUrl: './user-badge.component.html',
   styleUrl: './user-badge.component.scss',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserBadgeComponent {
-  isMenuOpen: WritableSignal<boolean> = signal(false);
-
   constructor(
     private readonly authenticationService: AuthenticationService,
   ) {
@@ -20,11 +21,6 @@ export class UserBadgeComponent {
 
   getUsername() {
     return this.authenticationService.getUsername()
-  }
-
-
-  toggleMenu() {
-    this.isMenuOpen.set(!this.isMenuOpen());
   }
 
   logout() {
