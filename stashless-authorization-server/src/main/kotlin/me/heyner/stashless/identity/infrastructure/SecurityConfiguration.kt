@@ -12,6 +12,7 @@ import org.springframework.http.MediaType
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
@@ -42,8 +43,33 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
       .build()
   }
 
+  /**
+   * The SPA's calls to /users carry the access token this server issued (no session), and a user
+   * can only read or change their own account. Signing up is open.
+   */
   @Bean
   @Order(2)
+  fun usersSecurityFilterChain(http: HttpSecurity): SecurityFilterChain =
+    http
+      .securityMatcher("/users/**")
+      .authorizeHttpRequests { authorize ->
+        authorize
+          .requestMatchers(HttpMethod.POST, "/users")
+          .permitAll()
+          .requestMatchers("/users/{username}")
+          .hasVariable("username")
+          .equalTo { it.name }
+          .anyRequest()
+          .denyAll()
+      }
+      .cors(Customizer.withDefaults())
+      .csrf { it.disable() }
+      .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+      .oauth2ResourceServer { it.jwt(Customizer.withDefaults()) }
+      .build()
+
+  @Bean
+  @Order(3)
   fun defaultSecurityFilterChain(
     http: HttpSecurity,
     // The SPA: the registered client's redirect URI.
@@ -55,10 +81,6 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
     http
       .authorizeHttpRequests { authorize ->
         authorize
-          .requestMatchers(HttpMethod.POST, "/users")
-          .permitAll()
-          .requestMatchers(HttpMethod.POST, "/users/login")
-          .permitAll()
           .requestMatchers("/signup")
           .permitAll()
           // Otherwise error responses (e.g. 400 on invalid signup) become a redirect to /login.

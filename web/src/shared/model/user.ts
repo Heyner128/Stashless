@@ -10,3 +10,10 @@ export type NewUser = {
   password: string;
   matchingPassword: string;
 };
+export type UpdateUser = {
+  username: string;
+  email: string;
+  oldPassword?: string;
+  newPassword?: string;
+  newMatchingPassword?: string;
+};

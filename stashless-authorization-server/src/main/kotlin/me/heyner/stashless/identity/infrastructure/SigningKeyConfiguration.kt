@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration
+import org.springframework.security.oauth2.jwt.JwtDecoder
 
 /**
  * The key that signs the tokens. Without one Spring generates a new key at every start, which
@@ -29,6 +31,11 @@ class SigningKeyConfiguration {
   @Bean
   fun jwkSource(@Value("\${JWT_SIGNING_KEY:}") signingKey: String): JWKSource<SecurityContext> =
     ImmutableJWKSet(JWKSet(rsaKey(signingKey)))
+
+  /** Checks the tokens sent back to this server's own /users endpoints. */
+  @Bean
+  fun jwtDecoder(jwkSource: JWKSource<SecurityContext>): JwtDecoder =
+    OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource)
 
   companion object {
     private val log = LoggerFactory.getLogger(SigningKeyConfiguration::class.java)

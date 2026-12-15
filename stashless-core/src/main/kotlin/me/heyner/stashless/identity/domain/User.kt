@@ -56,22 +56,18 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
     email?.let { this.email = it }
   }
 
-  fun replaceAuthorities(authorities: Set<Authority>) {
-    this.authorities = HashSet(authorities)
-  }
-
   /**
    * Changes the password after verifying the current one.
    *
-   * @throws IllegalArgumentException if [currentRawPassword] does not match
+   * @throws WrongPasswordException if [currentRawPassword] does not match
    */
   fun changePassword(
     currentRawPassword: String?,
     newRawPassword: String,
     encoder: PasswordEncoder,
   ) {
-    require(currentRawPassword != null && encoder.matches(currentRawPassword, password)) {
-      "Invalid password"
+    if (currentRawPassword == null || !encoder.matches(currentRawPassword, password)) {
+      throw WrongPasswordException()
     }
     password = encoder.encode(newRawPassword)!!
   }

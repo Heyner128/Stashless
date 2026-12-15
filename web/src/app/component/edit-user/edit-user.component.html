@@ -1,22 +1,53 @@
+<div class="page-header">
+    <h1 i18n>Profile</h1>
+</div>
+<div class="profile">
+    <form class="box profile__section" [formGroup]="accountForm" (ngSubmit)="saveAccount()" aria-labelledby="account-title">
+        <h2 class="profile__title" id="account-title" i18n>Account</h2>
+        <div class="profile__body">
+            <div class="field">
+                <span class="profile__label" i18n>Username</span>
+                <span class="profile__value">{{ username() }}</span>
+            </div>
+            <div class="field">
+                <label for="email" i18n>Email</label>
+                <mat-form-field>
+                    <input matInput type="email" id="email" formControlName="email" autocomplete="email" required>
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="profile__footer">
+            <span class="profile__status" [class.profile__status--error]="account().error" role="status">{{ account().message }}</span>
+            <button matButton="filled" type="submit" [disabled]="accountForm.pristine || account().saving" i18n>Save email</button>
+        </div>
+    </form>
 
-<form class="edit-user-form" ngNativeValidate>
-    <h2 i18n>Edit user profile</h2>
-    <div class="edit-user-form__input">
-        <label i18n>Email</label>
-        <input />
-    </div>
-    <div class="edit-user-form__input">
-        <label i18n>Username</label>
-        <input />
-    </div>
-    <div class="edit-user-form__input">
-        <label i18n>Password</label>
-        <input />
-    </div>
-    <div class="edit-user-form__input">
-        <label i18n>Password confirmation</label>
-        <input />
-    </div>
-    <span class="edit-user-form__status"></span>
-    <button class="edit-user-form__save" type="submit" i18n>Save</button>
-</form>
+    <form class="box profile__section" [formGroup]="passwordForm" (ngSubmit)="changePassword()" aria-labelledby="password-title">
+        <h2 class="profile__title" id="password-title" i18n>Password</h2>
+        <div class="profile__body">
+            <div class="field">
+                <label for="old-password" i18n>Current password</label>
+                <mat-form-field>
+                    <input matInput type="password" id="old-password" formControlName="oldPassword" autocomplete="current-password" required>
+                </mat-form-field>
+            </div>
+            <div class="field">
+                <label for="new-password" i18n>New password</label>
+                <mat-form-field>
+                    <input matInput type="password" id="new-password" formControlName="newPassword" autocomplete="new-password" required>
+                </mat-form-field>
+                <span class="profile__hint" i18n>At least 8 characters, with an uppercase letter, a lowercase letter, a digit and one of &#64;$!%*?&amp;.</span>
+            </div>
+            <div class="field">
+                <label for="new-matching-password" i18n>Confirm new password</label>
+                <mat-form-field>
+                    <input matInput type="password" id="new-matching-password" formControlName="newMatchingPassword" autocomplete="new-password" required>
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="profile__footer">
+            <span class="profile__status" [class.profile__status--error]="password().error" role="status">{{ password().message }}</span>
+            <button matButton="outlined" type="submit" [disabled]="password().saving" i18n>Change password</button>
+        </div>
+    </form>
+</div>

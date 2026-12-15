@@ -2,7 +2,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import {afterNextRender, inject, Injectable, PLATFORM_ID} from '@angular/core';
 import { environment } from '../../environments/environment';
 import {catchError, map, Observable, of, switchMap, tap} from 'rxjs';
-import { User, NewUser } from '../model/user';
+import { User, NewUser, UpdateUser } from '../model/user';
 import {OAuthService} from "angular-oauth2-oidc";
 import {fromPromise} from "rxjs/internal/observable/innerFrom";
 import {isPlatformBrowser} from "@angular/common";
@@ -75,8 +75,12 @@ export class AuthenticationService {
     return href?.startsWith(base) && href !== base ? `/${href.slice(base.length)}` : undefined;
   }
 
+  /**
+   * Ends the auth server's session too, so the next visit asks for the password again. Its logout
+   * URL comes from the discovery document, which a reloaded page hasn't loaded yet.
+   */
   logout(): void {
-    this.oauthService.logOut()
+    this.oauthService.loadDiscoveryDocument().finally(() => this.oauthService.logOut());
   }
 
   getAccessToken(): string {
@@ -116,5 +120,9 @@ export class AuthenticationService {
           response => response.body as User
         )
       );
+  }
+
+  updateUser(user: UpdateUser): Observable<User> {
+    return this.httpClient.put<User>(`${environment.authUrl}/users/${this.getUsername()}`, user);
   }
 }

@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditUserComponent } from './edit-user.component';
-import {provideHttpClient, withXhr} from "@angular/common/http";
-import {provideOAuthClient} from "angular-oauth2-oidc";
-import { of } from 'rxjs';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideOAuthClient } from 'angular-oauth2-oidc';
+import { of, throwError } from 'rxjs';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
 import { User } from '../../../shared/model/user';
 
@@ -16,33 +16,67 @@ const MOCK_USER: User = {
 describe('EditUserComponent', () => {
   let component: EditUserComponent;
   let fixture: ComponentFixture<EditUserComponent>;
+  let authentication: AuthenticationService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EditUserComponent],
-      providers: [
-        provideOAuthClient(),
-        provideHttpClient(withXhr())
-      ]
-    })
-    .compileComponents();
+      providers: [provideOAuthClient(), provideHttpClient(withXhr())],
+    }).compileComponents();
 
+    authentication = TestBed.inject(AuthenticationService);
     // Otherwise ngOnInit calls the real auth server.
-    vi.spyOn(TestBed.inject(AuthenticationService), 'getCurrentUser').mockReturnValue(of(MOCK_USER));
+    vi.spyOn(authentication, 'getCurrentUser').mockReturnValue(of(MOCK_USER));
 
     fixture = TestBed.createComponent(EditUserComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    fixture.autoDetectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should show the current user', () => {
+    expect(component.accountForm.value).toEqual({ email: MOCK_USER.email });
+    expect(fixture.nativeElement.textContent).toContain(MOCK_USER.username);
   });
 
-  it('should fill the form with the current user', () => {
-    expect(component.editUserForm.value).toMatchObject({
-      email: MOCK_USER.email,
-      username: MOCK_USER.username,
-    });
+  it('should save the email', () => {
+    const update = vi.spyOn(authentication, 'updateUser').mockReturnValue(of({ ...MOCK_USER, email: 'new@test.com' }));
+    component.accountForm.setValue({ email: 'new@test.com' });
+
+    component.saveAccount();
+
+    expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: 'new@test.com' });
+    expect(component.account()).toEqual({ message: 'Email saved.' });
+    expect(component.accountForm.pristine).toBe(true);
+  });
+
+  it('should change the password and clear the fields', () => {
+    const update = vi.spyOn(authentication, 'updateUser').mockReturnValue(of(MOCK_USER));
+    const passwords = { oldPassword: 'Old@pass1', newPassword: 'New@pass1', newMatchingPassword: 'New@pass1' };
+    component.passwordForm.setValue(passwords);
+
+    component.changePassword();
+
+    expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: MOCK_USER.email, ...passwords });
+    expect(component.password().message).toBe('Password changed.');
+    expect(component.passwordForm.getRawValue().oldPassword).toBe('');
+  });
+
+  it('should not send mismatched new passwords', () => {
+    const update = vi.spyOn(authentication, 'updateUser');
+    component.passwordForm.setValue({ oldPassword: 'Old@pass1', newPassword: 'New@pass1', newMatchingPassword: 'Other@pass1' });
+
+    component.changePassword();
+
+    expect(update).not.toHaveBeenCalled();
+    expect(component.password().error).toBe(true);
+  });
+
+  it("should show the server's message when the change is rejected", () => {
+    vi.spyOn(authentication, 'updateUser').mockReturnValue(throwError(() => new Error('The current password isn’t correct.')));
+    component.passwordForm.setValue({ oldPassword: 'wrong', newPassword: 'New@pass1', newMatchingPassword: 'New@pass1' });
+
+    component.changePassword();
+
+    expect(component.password()).toEqual({ message: 'The current password isn’t correct.', error: true });
   });
 });

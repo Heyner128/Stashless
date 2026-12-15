@@ -38,13 +38,22 @@ class UserService(
       throw ExistingEntityException("error.user.exists", registerUserDto.email)
     }
 
+  /**
+   * @throws ExistingEntityException if the new email or username is taken
+   * @throws me.heyner.stashless.identity.domain.WrongPasswordException if a new password is given
+   *   without the right current one
+   */
   fun updateUser(username: String, userDto: UpdateUserDto): UserDto {
     val user = findUser(username)
     user.updateProfile(userDto.username, userDto.email)
-    userDto.authorities?.let { user.replaceAuthorities(it) }
     userDto.newPassword?.let { user.changePassword(userDto.oldPassword, it, passwordEncoder) }
 
-    val savedUser = userRepository.save(user)
+    val savedUser =
+      try {
+        userRepository.save(user)
+      } catch (e: DataIntegrityViolationException) {
+        throw ExistingEntityException("error.user.exists", userDto.email)
+      }
     logger.info("Updated user: {}", user)
     return userMapper.toDto(savedUser)
   }

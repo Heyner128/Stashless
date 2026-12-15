@@ -1,39 +1,71 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {AuthenticationService} from "../../../shared/service/authentication.service";
-import {rxResource} from "@angular/core/rxjs-interop";
-import {User} from "../../../shared/model/user";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { AuthenticationService } from '../../../shared/service/authentication.service';
+import { UpdateUser, User } from '../../../shared/model/user';
 
+type Status = { message?: string; error?: boolean; saving?: boolean };
+
+/** The signed-in user's profile: their email, and a password change that needs the current one. */
 @Component({
   selector: 'app-edit-user',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule],
   templateUrl: './edit-user.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './edit-user.component.scss'
+  styleUrl: './edit-user.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditUserComponent implements OnInit {
+  private readonly authenticationService = inject(AuthenticationService);
 
-  editUserForm: FormGroup = new FormGroup({
-    email: new FormControl(''),
-    username: new FormControl(''),
-    password: new FormControl(''),
-    passwordConfirm: new FormControl(''),
+  readonly username = signal('');
+  readonly account = signal<Status>({});
+  readonly password = signal<Status>({});
+
+  readonly accountForm = new FormGroup({
+    email: new FormControl('', { nonNullable: true }),
   });
 
-  statusMessage?: string;
-
-  constructor(
-      private readonly authenticationService: AuthenticationService,
-  ) {}
+  readonly passwordForm = new FormGroup({
+    oldPassword: new FormControl('', { nonNullable: true }),
+    newPassword: new FormControl('', { nonNullable: true }),
+    newMatchingPassword: new FormControl('', { nonNullable: true }),
+  });
 
   ngOnInit(): void {
-    this.authenticationService
-      .getCurrentUser()
-      .subscribe((user: User) => {
-        this.editUserForm.patchValue({
-          email: user.email,
-          username: user.username,
-        })
-      })
+    this.authenticationService.getCurrentUser().subscribe((user) => this.show(user));
+  }
+
+  saveAccount() {
+    this.save(this.account, {}, $localize`Email saved.`, (user) => this.show(user));
+  }
+
+  changePassword() {
+    const passwords = this.passwordForm.getRawValue();
+    if (passwords.newPassword !== passwords.newMatchingPassword) {
+      this.password.set({ message: $localize`The new passwords don’t match.`, error: true });
+      return;
+    }
+    this.save(this.password, passwords, $localize`Password changed.`, () => this.passwordForm.reset());
+  }
+
+  private show(user: User) {
+    this.username.set(user.username);
+    this.accountForm.reset({ email: user.email });
+  }
+
+  private save(status: typeof this.account, extra: Partial<UpdateUser>, done: string, then: (user: User) => void) {
+    status.set({ saving: true });
+    this.authenticationService.updateUser({
+      username: this.username(),
+      email: this.accountForm.getRawValue().email,
+      ...extra,
+    }).subscribe({
+      next: (user) => {
+        then(user);
+        status.set({ message: done });
+      },
+      error: (error: Error) => status.set({ message: error.message, error: true }),
+    });
   }
 }
