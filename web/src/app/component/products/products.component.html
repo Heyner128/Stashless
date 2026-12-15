@@ -1,9 +1,8 @@
 <div class="products__header page-header">
     <div class="products__header-description">
         <h1 i18n>Products</h1>
-        <h2 i18n>Create and manage products</h2>
     </div>
-    <a matButton="outlined" routerLink="/products/create" i18n>New Product</a>
+    <a matButton="filled" routerLink="/products/create" i18n>New Product</a>
 </div>
 <div class="box">
     <table mat-table class="products__table" [dataSource]="products() ?? []">

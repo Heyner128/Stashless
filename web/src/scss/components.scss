@@ -10,14 +10,14 @@
     border-width: 1px;
     padding: calc(0.5 * var(--size-xxsmall));
     border-radius: var(--size-xxsmall);
-    background-color: var(--color-white);
-    border-color: var(--color-black);
+    background-color: var(--color-canvas);
+    border-color: var(--color-ink);
     overflow: hidden;
 
     &:focus, &:focus-within, &:focus-visible  {
         outline-width: 2px;
         outline-style: solid;
-        outline-color: color-mix(in srgb, $color-secondary 50%, transparent);
+        outline-color: $color-link;
         outline-offset: 2px;
     }
 

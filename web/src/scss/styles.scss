@@ -35,10 +35,10 @@
 }
 
 
-html, body { 
+html, body {
     height: 100%;
-    background-color: var(--color-background);
-    font-family: 'Red Hat Display', serif;
+    background-color: var(--color-canvas);
+    font-family: $font-text;
 }
 
 // Theme chosen in the user menu (data-theme, set from localStorage by index.html); without one,
@@ -50,8 +50,7 @@ html, body {
     color-scheme: dark;
 }
 
-// Dark-only tweaks: the browser's link blue is unreadable on the dark background, and the
-// wordmark is a black SVG.
+// Dark-only rules: use this mixin, not a bare media query, so the user's choice wins.
 @mixin dark {
     :where(:root[data-theme='dark']) & {
         @content;
@@ -63,14 +62,7 @@ html, body {
     }
 }
 :where(a) {
-    @include dark {
-        color: var(--color-secondary-light);
-    }
-}
-.header__logo-text {
-    @include dark {
-        filter: invert(0.9);
-    }
+    color: var(--color-link);
 }
 
 // GitHub's type scale: 14px body, 20px page titles, 16px section titles.
@@ -79,10 +71,11 @@ body {
     overflow-x: hidden;
     font-size: var(--size-small);
     line-height: 1.5;
-    color: var(--color-black);
+    color: var(--color-ink);
 }
 
 h1 {
+    font-family: $font-display;
     font-size: var(--size-large);
     font-weight: 600;
     line-height: 1.25;
@@ -105,12 +98,11 @@ h2 {
     gap: var(--size-xxsmall) var(--size-medium);
     padding-bottom: var(--size-xxsmall);
     margin-bottom: var(--size-medium);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
 
     h2 {
         font-size: var(--size-small);
         font-weight: 400;
-        color: var(--color-grey-dark);
+        color: var(--color-ink-muted);
         margin: var(--size-xxsmall) 0 0;
     }
 }
@@ -120,18 +112,28 @@ h2 {
     margin-top: var(--size-medium);
 }
 
-// GitHub's Box: bordered, rounded container for lists; scrolls sideways if a table still doesn't fit.
+// Box: bordered, rounded container for lists; scrolls sideways if a table still doesn't fit. Its
+// table gets the grey header row.
 .box {
-    border: 1px solid color-mix(in srgb, var(--color-black) 15%, transparent);
-    border-radius: 6px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
     overflow-x: auto;
-    background-color: var(--color-white);
+    background-color: var(--color-canvas);
+
+    .mat-mdc-header-row {
+        background-color: var(--color-canvas-subtle);
+    }
+}
+
+// Quantities line up in columns.
+table, .numeric {
+    font-variant-numeric: tabular-nums;
 }
 
 
 
 input, textarea {
-    font-family: 'Red Hat Display', serif;
+    font-family: $font-text;
 }
 
 textarea {

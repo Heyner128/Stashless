@@ -2,7 +2,7 @@
 
 // The menu panel renders in an overlay outside this component, hence no encapsulation.
 .user-badge__button[aria-expanded='true'] {
-    background-color: color-mix(in srgb, $color-black 10%, transparent);
+    background-color: color-mix(in srgb, $color-ink 8%, transparent);
 }
 
 .user-badge__menu.mat-mdc-menu-panel {
@@ -29,13 +29,13 @@
         right: 30px;
         width: 8px;
         height: 8px;
-        background: $color-white;
+        background: $color-canvas-overlay;
         transform: rotate(45deg);
     }
 }
 
 .user-badge__menu-title {
-    font-weight: bold;
+    font-weight: 600;
     text-align: center;
     padding: var(--size-medium);
     font-size: var(--size-medium);
@@ -52,7 +52,7 @@
     align-items: center;
     gap: var(--size-xxsmall);
     padding: var(--size-xxsmall) var(--size-xxsmall) var(--size-xxsmall) var(--size-medium);
-    border-bottom: 1px solid color-mix(in srgb, $color-black 12%, transparent);
+    border-bottom: 1px solid $color-border;
 }
 
 .user-sheet__name {
@@ -69,5 +69,5 @@
     margin: var(--size-xxsmall) var(--size-xxsmall) var(--size-xxsmall);
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-grey-dark);
+    color: var(--color-ink-muted);
 }

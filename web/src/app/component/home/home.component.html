@@ -1,24 +1,21 @@
-<mat-card appearance="outlined" class="card">
-  <div class="card__content">
-    <div class="card__header">
-        <h3 class="card__title" i18n>Inventories</h3>
-    </div>
-    <div class="card__body">
-        <p i18n>Manage multiple inventories to track stocks across stores</p>
-        <a matButton="filled" class="card__button" routerLink="/inventories" i18n>Explore inventories</a>
-    </div>
-  </div>
-  <img src="inventories.webp" alt="Inventories" i18n-alt class="card__image" />
-</mat-card>
-<mat-card appearance="outlined" class="card">
-  <div class="card__content">
-    <div class="card__header">
-        <h3 class="card__title" i18n>Products</h3>
-    </div>
-    <div class="card__body">
-        <p i18n>Create products with options and variants to manage quantities and discounts</p>
-        <a matButton="filled" class="card__button" routerLink="/products" i18n>Explore products</a>
-    </div>
-  </div>
-  <img src="products.webp" alt="Products" i18n-alt class="card__image" />
-</mat-card>
+<div class="page-header">
+    <h1 i18n>Home</h1>
+</div>
+<nav class="box home__list" aria-label="Home" i18n-aria-label>
+    <a class="home__row" routerLink="/inventories">
+        <mat-icon class="home__icon">source_environment</mat-icon>
+        <span class="home__text">
+            <span class="home__title" i18n>Inventories</span>
+            <span class="home__description" i18n>Manage multiple inventories to track stocks across stores</span>
+        </span>
+        <mat-icon class="home__chevron">chevron_right</mat-icon>
+    </a>
+    <a class="home__row" routerLink="/products">
+        <mat-icon class="home__icon">pallet</mat-icon>
+        <span class="home__text">
+            <span class="home__title" i18n>Products</span>
+            <span class="home__description" i18n>Create products with options and variants to manage quantities and discounts</span>
+        </span>
+        <mat-icon class="home__chevron">chevron_right</mat-icon>
+    </a>
+</nav>

@@ -10,9 +10,9 @@
 .signup-form {
     @include mat.card-overrides((
         outlined-outline-width: 1px,
-        outlined-outline-color: color-mix(in srgb, $color-black 15%, transparent),
+        outlined-outline-color: $color-border,
         outlined-container-shape: $radius,
-        outlined-container-color: $color-white,
+        outlined-container-color: $color-canvas,
         outlined-container-elevation: none,
     ));
     // GitHub's sign-in box: 340px wide, 16px padding, hairline border.
@@ -28,8 +28,9 @@
 
 .signup-form :is(h1, h2, h3) {
     margin-bottom: var(--size-medium);
+    font-family: $font-display;
     font-size: var(--size-xlarge);
-    font-weight: 300;
+    font-weight: 600;
     text-align: center;
 }
 
@@ -46,7 +47,7 @@
 }
 
 .signup-form__status {
-    color: var(--color-error-dark);
+    color: var(--color-danger);
     font-weight: bold;
     font-size: var(--size-small);
 }

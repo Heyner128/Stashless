@@ -1,67 +1,51 @@
-@use "sass:color";
-
-$base-green: rgb(102, 153, 102);
-$secondary-base: rgb(122, 122, 173);
-$success-base: rgb(76, 175, 80);
-$error-base: rgb(211, 47, 47);
-$warning-base: rgb(255, 193, 7);
-$info-base: rgb(2, 136, 209);
-
-// Light and dark value of every colour. styles.scss declares them as --color-* custom properties
-// with light-dark(), and the $color-* variables below read those, so everything follows the
-// browser's colour scheme. In dark mode "black" is the text colour and "white" the surface.
-// Mix colours with color-mix(), not Sass colour functions: $color-* are var() references.
+// Colours of the Stashless design system (light, dark). styles.scss declares them as --color-*
+// custom properties with light-dark(), and the $color-* variables below read those, so everything
+// follows the colour scheme. Mix colours with color-mix(), not Sass colour functions.
 $palette: (
-  primary: ($base-green, color.adjust($base-green, $lightness: 10%)),
-  primary-light: (color.adjust($base-green, $lightness: 15%), color.adjust($base-green, $lightness: 25%)),
-  primary-dark: (color.adjust($base-green, $lightness: -15%), color.adjust($base-green, $lightness: 20%)),
-  secondary: ($secondary-base, color.adjust($secondary-base, $lightness: 12%)),
-  secondary-light: (color.adjust($secondary-base, $lightness: 15%), color.adjust($secondary-base, $lightness: 25%)),
-  secondary-dark: (color.adjust($secondary-base, $lightness: -15%), color.adjust($secondary-base, $lightness: 22%)),
-  grey-light: (rgb(224, 224, 224), rgb(66, 66, 70)),
-  "grey": (rgb(158, 158, 158), rgb(130, 130, 136)),
-  grey-dark: (rgb(117, 117, 117), rgb(170, 170, 176)),
-  success: ($success-base, $success-base),
-  success-light: (color.adjust($success-base, $lightness: 15%), color.adjust($success-base, $lightness: 15%)),
-  success-dark: (color.adjust($success-base, $lightness: -10%), color.adjust($success-base, $lightness: 10%)),
-  error: ($error-base, color.adjust($error-base, $lightness: 15%)),
-  error-light: (color.adjust($error-base, $lightness: 15%), color.adjust($error-base, $lightness: 25%)),
-  error-dark: (color.adjust($error-base, $lightness: -10%), color.adjust($error-base, $lightness: 22%)),
-  warning: ($warning-base, $warning-base),
-  warning-light: (color.adjust($warning-base, $lightness: 15%), color.adjust($warning-base, $lightness: 15%)),
-  warning-dark: (color.adjust($warning-base, $lightness: -10%), color.adjust($warning-base, $lightness: 10%)),
-  info: ($info-base, color.adjust($info-base, $lightness: 10%)),
-  info-light: (color.adjust($info-base, $lightness: 15%), color.adjust($info-base, $lightness: 25%)),
-  info-dark: (color.adjust($info-base, $lightness: -10%), color.adjust($info-base, $lightness: 20%)),
-  background: (rgb(250, 250, 250), rgb(20, 20, 23)),
-  "black": (black, rgb(230, 230, 233)),
-  "white": (white, rgb(36, 36, 41)),
+  canvas: (#ffffff, #141417),                // page background
+  canvas-subtle: (#f6f8fa, #1c1c20),         // table and box headers, side panels, secondary buttons
+  canvas-overlay: (#ffffff, #26262b),        // menus, popovers, dialogs (with $shadow-overlay)
+  ink: (#1f2328, #e6e6e9),                   // text
+  ink-muted: (#59636e, #9ea3ab),             // secondary text, column headers, hints
+  border: (#d1d9e0, #3d3f45),                // every 1px rule; borders, not shadows
+  brand: (#669966, #669966),                 // the logo green, logo only
+  primary: (#2f6b3a, #3a8048),               // the one primary button per screen
+  on-primary: (#ffffff, #ffffff),
+  link: (#276232, #7cc48a),                  // links and focus rings
+  selected: (#c2410c, #f0883e),              // current tab / selected item marker
+  danger: (#b42318, #f47067),                // out of stock, errors, destructive actions
+  danger-subtle: (#feecec, #3a1d1d),
+  warning: (#8a4b00, #e3a13b),               // low stock
+  warning-subtle: (#fff4e0, #33270f),
+  success: (#2f6b3a, #7cc48a),               // stock in
+  success-subtle: (#eef6ef, #1b2e1f),
+  success-border: (#a7d3ae, #2f5a37),
 );
 
+$color-canvas: var(--color-canvas);
+$color-canvas-subtle: var(--color-canvas-subtle);
+$color-canvas-overlay: var(--color-canvas-overlay);
+$color-ink: var(--color-ink);
+$color-ink-muted: var(--color-ink-muted);
+$color-border: var(--color-border);
+$color-brand: var(--color-brand);
 $color-primary: var(--color-primary);
-$color-primary-light: var(--color-primary-light);
-$color-primary-dark: var(--color-primary-dark);
-$color-secondary: var(--color-secondary);
-$color-secondary-light: var(--color-secondary-light);
-$color-secondary-dark: var(--color-secondary-dark);
-$color-grey-light: var(--color-grey-light);
-$color-grey: var(--color-grey);
-$color-grey-dark: var(--color-grey-dark);
-$color-success: var(--color-success);
-$color-success-light: var(--color-success-light);
-$color-success-dark: var(--color-success-dark);
-$color-error: var(--color-error);
-$color-error-light: var(--color-error-light);
-$color-error-dark: var(--color-error-dark);
+$color-on-primary: var(--color-on-primary);
+$color-link: var(--color-link);
+$color-selected: var(--color-selected);
+$color-danger: var(--color-danger);
+$color-danger-subtle: var(--color-danger-subtle);
 $color-warning: var(--color-warning);
-$color-warning-light: var(--color-warning-light);
-$color-warning-dark: var(--color-warning-dark);
-$color-info: var(--color-info);
-$color-info-light: var(--color-info-light);
-$color-info-dark: var(--color-info-dark);
-$color-background: var(--color-background);
-$color-black: var(--color-black);
-$color-white: var(--color-white);
+$color-warning-subtle: var(--color-warning-subtle);
+$color-success: var(--color-success);
+$color-success-subtle: var(--color-success-subtle);
+$color-success-border: var(--color-success-border);
+
+$shadow-overlay: 0 8px 24px light-dark(rgba(31, 35, 40, 0.12), rgba(0, 0, 0, 0.5));
+
+$font-display: 'Red Hat Display', system-ui, sans-serif;
+$font-text: 'Red Hat Text', system-ui, sans-serif;
+$font-mono: 'Red Hat Mono', ui-monospace, monospace;
 
 // Sizes follow GitHub's (Primer): 14px text, 32px controls, 6px radius, and its breakpoints.
 $radius: 6px;

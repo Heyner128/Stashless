@@ -1,13 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BreakpointObserver } from '@angular/cdk/layout';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { map } from 'rxjs';
 import { UserBadgeComponent } from './user-badge/user-badge.component';
 
 @Component({
@@ -28,16 +25,9 @@ import { UserBadgeComponent } from './user-badge/user-badge.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LayoutComponent {
-  // Side navigation is docked on wide screens and an overlay (toggled by the menu button) on narrow ones.
-  mobile = toSignal(
-    inject(BreakpointObserver).observe('(max-width: 768px)').pipe(map((state) => state.matches)),
-    { initialValue: false },
-  );
-  private readonly sideNav = viewChild.required<MatSidenav>('sideNav');
-
-  closeOnMobile() {
-    if (this.mobile()) {
-      this.sideNav().close();
-    }
-  }
+  readonly links = [
+    { path: '/', label: $localize`Home`, icon: 'home' },
+    { path: '/inventories', label: $localize`Inventories`, icon: 'source_environment' },
+    { path: '/products', label: $localize`Products`, icon: 'pallet' },
+  ];
 }

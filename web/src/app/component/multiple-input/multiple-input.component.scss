@@ -4,7 +4,7 @@
 app-multiple-input {
     position: relative;
     display: grid;
-    border: solid 1px color-mix(in srgb, $color-black 50%, transparent);
+    border: solid 1px $color-border;
     border-radius: $radius;
     padding: 5px 12px;
     min-height: 20px;
@@ -15,7 +15,7 @@ app-multiple-input {
     "values values";
 
     &:focus-visible, &:focus-within {
-        outline: 2px solid var(--color-black);
+        outline: 2px solid var(--color-ink);
         outline-offset: -2px;
     }
 
@@ -40,7 +40,7 @@ app-multiple-input {
         margin: 0;
 
         &::placeholder {
-            color: var(--color-grey-dark);
+            color: var(--color-ink-muted);
             opacity: 1;
         }
     }
@@ -53,10 +53,10 @@ app-multiple-input {
         padding: 0;
         display: flex;
         align-items: center;
-        color: color-mix(in srgb, $color-black 30%, $color-white);
+        color: $color-ink-muted;
 
         &:hover {
-            color: var(--color-black);
+            color: var(--color-ink);
         }
 
         .mat-icon {

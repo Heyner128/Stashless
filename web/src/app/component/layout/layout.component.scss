@@ -6,21 +6,19 @@
     height: 100vh;
 }
 
+// Top bar: mark + name, the sections, the user menu (design system's TopBar).
 .header {
     position: sticky;
     top: 0;
-    justify-content: space-between;
-    padding: 0 var(--size-medium);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+    gap: var(--size-large);
+    padding: 0 var(--size-xlarge);
+    border-bottom: 1px solid $color-border;
     z-index: 2;
-}
 
-.header nav {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: var(--size-small);
-    height: 100%;
+    @media (max-width: $breakpoint-md) {
+        gap: var(--size-xxsmall);
+        padding: 0 var(--size-medium);
+    }
 }
 
 .header__menu {
@@ -33,31 +31,54 @@
     }
 }
 
-.header__logo-container {
-    display: flex;
-    align-items: center;
-    gap: var(--size-xxsmall);
-    height: 100%;
-}
-
 .header__logo {
     display: flex;
     gap: var(--size-xxsmall);
     align-items: center;
+    color: $color-ink;
+    text-decoration: none;
 }
 
 .header__logo-icon {
-    height: 32px;
+    height: 24px;
     width: auto;
 }
 
 .header__logo-text {
-    height: 20px;
-    width: auto;
+    font-family: $font-display;
+    font-size: var(--size-medium);
+    font-weight: 700;
+}
 
-    @media (max-width: $breakpoint-sm) {
+.header__nav {
+    display: flex;
+    gap: var(--size-large);
+    font-size: var(--size-small);
+
+    a {
+        color: $color-ink-muted;
+        text-decoration: none;
+
+        &:hover {
+            color: $color-ink;
+        }
+    }
+
+    .header__link--active {
+        color: $color-ink;
+        font-weight: 600;
+    }
+
+    @media (max-width: $breakpoint-md) {
         display: none;
     }
+}
+
+.header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--size-small);
+    margin-left: auto;
 }
 
 .main-container {
@@ -65,7 +86,7 @@
 }
 
 .nav {
-    border-right: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+    border-right: 1px solid $color-border;
 }
 
 .nav mat-nav-list {
@@ -76,12 +97,18 @@
     margin-bottom: 2px;
 }
 
-// GitHub's content gutters: 16px on phones, 24px on tablets, 32px on desktops.
+// Content gutters: 16px on phones, 24px on tablets, 32px on desktops; at most 1280px wide.
 .content {
     display: flex;
     flex-direction: column;
     padding: var(--size-medium);
     box-sizing: border-box;
+
+    > * {
+        width: 100%;
+        max-width: 1216px;
+        margin-inline: auto;
+    }
 
     @media (min-width: $breakpoint-md) {
         padding: var(--size-xlarge);

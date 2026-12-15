@@ -1,59 +1,48 @@
-@use '@angular/material' as mat;
 @use 'variables' as *;
 
-:host {
-    align-self: center;
+// A plain list of the app's sections, one row each (no marketing cards).
+.home__list {
+    max-width: 720px;
 }
 
-.card {
-    @include mat.card-overrides((
-        outlined-outline-color: color-mix(in srgb, $color-grey 30%, transparent),
-    ));
-    align-self: center;
-    padding: var(--size-medium);
-    flex-direction: row;
-    justify-content: space-between;
-    gap: var(--size-medium);
-    width: min(640px, 100%);
-    box-sizing: border-box;
-    margin-bottom: var(--size-medium);
-}
-
-.card__content {
-    align-self: stretch;
-    flex: 1;
+.home__row {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow-wrap: break-word;
-}
+    align-items: center;
+    gap: var(--size-small);
+    padding: var(--size-small) var(--size-medium);
+    color: $color-ink;
+    text-decoration: none;
 
-.card__body {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    align-items: flex-start;
-    overflow-wrap: break-word;
-}
-
-.card__title {
-    margin: 0;
-    font-size: var(--size-medium);
-    font-weight: bold;
-}
-
-.card p {
-    margin: var(--size-xxsmall) 0 var(--size-medium);
-    color: var(--color-grey-dark);
-}
-
-.card img {
-    width: 144px;
-    height: 96px;
-    object-fit: cover;
-    border-radius: $radius;
-
-    @media (max-width: $breakpoint-sm) {
-        display: none;
+    & + & {
+        border-top: 1px solid $color-border;
     }
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+}
+
+.home__icon {
+    flex: none;
+    color: $color-ink-muted;
+}
+
+.home__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.home__title {
+    font-weight: 600;
+}
+
+.home__description {
+    color: $color-ink-muted;
+}
+
+.home__chevron {
+    flex: none;
+    color: $color-ink-muted;
 }

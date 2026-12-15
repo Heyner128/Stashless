@@ -42,7 +42,7 @@
                         (keyup.enter)="addToOptionsList()"
                     >
                 </mat-form-field>
-                <button matButton="filled" class="options-form__add" type="button" aria-label="add option" i18n-aria-label (click)="addToOptionsList()">
+                <button matButton="outlined" class="options-form__add" type="button" aria-label="add option" i18n-aria-label (click)="addToOptionsList()">
                     <mat-icon>add</mat-icon>
                 </button>
             </div>
@@ -62,7 +62,7 @@
         <span class="product-form__status">{{statusMessage()}}</span>
     }
     <div class="product-form__actions">
-        <button matButton="filled" class="product-form__delete button-danger" type="button" (click)="delete()" i18n>Delete</button>
+        <button matButton="outlined" class="product-form__delete button-danger" type="button" (click)="delete()" i18n>Delete</button>
         <button matButton="filled" class="product-form__submit" type="submit" i18n>Update</button>
     </div>
 </form>

@@ -13,7 +13,7 @@ app-select {
 
     .mat-mdc-form-field.mat-focused .mdc-text-field--outlined,
     .mat-mdc-form-field:focus-within .mdc-text-field--outlined {
-        outline: 2px solid color-mix(in srgb, $color-secondary 50%, transparent);
+        outline: 2px solid $color-link;
         outline-offset: 2px;
     }
 
@@ -21,11 +21,11 @@ app-select {
     @include mat.form-field-overrides((container-vertical-padding: 4px));
 
     .mat-mdc-select-disabled {
-        color: $color-grey-light;
+        color: $color-canvas-subtle;
     }
 
     .mdc-text-field--disabled {
-        background-color: $color-grey-light;
+        background-color: $color-canvas-subtle;
     }
 }
 

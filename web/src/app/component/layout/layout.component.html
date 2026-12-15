@@ -1,33 +1,31 @@
 <mat-toolbar class="header">
-    <div class="header__logo-container">
-        <button matIconButton type="button" class="header__menu" aria-label="menu" i18n-aria-label (click)="sideNav.toggle()">
-            <mat-icon>menu</mat-icon>
-        </button>
-        <a class="header__logo" routerLink="/">
-            <img class="header__logo-icon" src="logo-image.svg" alt="Logo icon" i18n-alt />
-            <img class="header__logo-text" src="logo-text.svg" alt="Logo text" i18n-alt />
-        </a>
-    </div>
-    <nav aria-label="header-actions" i18n-aria-label>
+    <button matIconButton type="button" class="header__menu" aria-label="menu" i18n-aria-label (click)="sideNav.toggle()">
+        <mat-icon>menu</mat-icon>
+    </button>
+    <a class="header__logo" routerLink="/">
+        <img class="header__logo-icon" src="logo-image.svg" alt="" />
+        <span class="header__logo-text">Stashless</span>
+    </a>
+    <!-- Sections as text links on wide screens; phones get the same links in the side menu. -->
+    <nav class="header__nav" aria-label="main-navigation" i18n-aria-label>
+        @for (link of links; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="header__link--active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: link.path === '/'}">{{ link.label }}</a>
+        }
+    </nav>
+    <nav class="header__actions" aria-label="header-actions" i18n-aria-label>
         <!-- <app-search /> -->
         <app-user-badge />
     </nav>
 </mat-toolbar>
-<mat-sidenav-container class="main-container" [hasBackdrop]="mobile()">
-    <mat-sidenav class="nav" [autoFocus]="false" [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" #sideNav>
+<mat-sidenav-container class="main-container" hasBackdrop>
+    <mat-sidenav class="nav" [autoFocus]="false" mode="over" #sideNav>
         <mat-nav-list aria-label="main-navigation" i18n-aria-label>
-            <a mat-list-item routerLink="/" routerLinkActive [routerLinkActiveOptions]="{exact: true}" #home="routerLinkActive" [activated]="home.isActive" (click)="closeOnMobile()">
-                <mat-icon matListItemIcon>home</mat-icon>
-                <span matListItemTitle i18n>Home</span>
-            </a>
-            <a mat-list-item routerLink="/inventories" routerLinkActive #inventories="routerLinkActive" [activated]="inventories.isActive" (click)="closeOnMobile()">
-                <mat-icon matListItemIcon>source_environment</mat-icon>
-                <span matListItemTitle i18n>Inventories</span>
-            </a>
-            <a mat-list-item routerLink="/products" routerLinkActive #products="routerLinkActive" [activated]="products.isActive" (click)="closeOnMobile()">
-                <mat-icon matListItemIcon>pallet</mat-icon>
-                <span matListItemTitle i18n>Products</span>
-            </a>
+            @for (link of links; track link.path) {
+                <a mat-list-item [routerLink]="link.path" routerLinkActive #active="routerLinkActive" [routerLinkActiveOptions]="{exact: link.path === '/'}" [activated]="active.isActive" (click)="sideNav.close()">
+                    <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+                    <span matListItemTitle>{{ link.label }}</span>
+                </a>
+            }
         </mat-nav-list>
     </mat-sidenav>
     <mat-sidenav-content class="content">

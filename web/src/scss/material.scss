@@ -1,58 +1,59 @@
-// Angular Material theme. The overrides make the stock components reproduce Stashless' own look
-// (colours, radii, heights and type from variables.scss), so pages built from Material components
-// look like they did before. Separate global entry (angular.json).
+// Angular Material theme. The overrides make the stock components follow the Stashless design
+// system (colours, radii, heights and type from variables.scss): borders instead of shadows, one
+// green primary, 32px controls, 6px radius. Separate global entry (angular.json).
 @use '@angular/material' as mat;
 @use 'variables' as *;
 
-$font: 'Red Hat Display', serif;
+$font: $font-text;
 
 html {
   @include mat.theme((
-    color: (theme-type: color-scheme, primary: mat.$violet-palette),
+    color: (theme-type: color-scheme, primary: mat.$green-palette),
     typography: $font,
     density: 0,
   ));
   // Exact brand colours instead of the generated palette.
   @include mat.theme-overrides((
-    primary: $color-secondary,
-    on-primary: $color-white,
-    error: $color-error,
-    surface: $color-white,
-    on-surface: $color-black,
-    on-surface-variant: $color-black,
-    outline: color-mix(in srgb, $color-black 50%, transparent),
-    background: $color-background,
+    primary: $color-primary,
+    on-primary: $color-on-primary,
+    error: $color-danger,
+    surface: $color-canvas,
+    surface-container: $color-canvas-overlay,
+    on-surface: $color-ink,
+    on-surface-variant: $color-ink-muted,
+    outline: $color-border,
+    background: $color-canvas,
   ));
 
-  // Buttons: 0.25rem radius, compact 0.5rem padding, darken on hover.
+  // Buttons: filled = the one primary action; outlined = secondary (grey fill, hairline border).
   @include mat.button-overrides((
     filled-container-shape: $radius,
     filled-container-height: $control-height,
     filled-horizontal-padding: 12px,
     filled-label-text-size: $size-small,
-    filled-label-text-weight: 500,
+    filled-label-text-weight: 600,
     filled-label-text-tracking: normal,
-    filled-container-color: $color-secondary,
-    filled-state-layer-color: $color-black,
+    filled-container-color: $color-primary,
+    filled-state-layer-color: $color-ink,
     filled-hover-state-layer-opacity: 0.08,
     outlined-container-shape: $radius,
     outlined-container-height: $control-height,
     outlined-horizontal-padding: 12px,
     outlined-label-text-size: $size-small,
-    outlined-label-text-weight: 500,
+    outlined-label-text-weight: 600,
     outlined-label-text-tracking: normal,
-    outlined-label-text-color: $color-secondary,
-    outlined-outline-color: $color-secondary,
-    outlined-state-layer-color: $color-grey,
-    outlined-hover-state-layer-opacity: 0.2,
+    outlined-label-text-color: $color-ink,
+    outlined-outline-color: $color-border,
+    outlined-state-layer-color: $color-ink,
+    outlined-hover-state-layer-opacity: 0.06,
     text-container-shape: $radius,
     text-horizontal-padding: 0,
     text-with-icon-horizontal-padding: 0,
     text-icon-offset: 0,
     text-label-text-size: $size-small,
-    text-label-text-weight: 500,
+    text-label-text-weight: 600,
     text-label-text-tracking: normal,
-    text-label-text-color: $color-secondary,
+    text-label-text-color: $color-link,
     text-hover-state-layer-opacity: 0,
     text-focus-state-layer-opacity: 0,
     filled-touch-target-display: none,
@@ -63,8 +64,8 @@ html {
     container-shape: $radius,
     state-layer-size: $control-height,
     icon-size: 20px,
-    icon-color: $color-black,
-    state-layer-color: $color-black,
+    icon-color: $color-ink,
+    state-layer-color: $color-ink,
     hover-state-layer-opacity: 0.1,
     focus-state-layer-opacity: 0.1,
     touch-target-display: none,
@@ -73,50 +74,51 @@ html {
   // Inputs and selects: outlined, 32px tall, 14px text, label rendered above (not floating).
   @include mat.form-field-overrides((
     outlined-container-shape: $radius,
-    outlined-outline-color: color-mix(in srgb, $color-black 50%, transparent),
-    outlined-hover-outline-color: color-mix(in srgb, $color-black 50%, transparent),
+    outlined-outline-color: $color-border,
+    outlined-hover-outline-color: $color-border,
     outlined-focus-outline-color: transparent,
     outlined-focus-outline-width: 1px,
-    outlined-input-text-color: $color-black,
-    outlined-input-text-placeholder-color: $color-grey,
-    outlined-caret-color: $color-black,
+    outlined-input-text-color: $color-ink,
+    outlined-input-text-placeholder-color: $color-ink-muted,
+    outlined-caret-color: $color-ink,
     container-height: $control-height,
     container-vertical-padding: 5px,
     container-text-size: $size-small,
     container-text-line-height: 20px,
     container-text-tracking: normal,
     container-text-font: $font,
-    enabled-select-arrow-color: $color-black,
-    focus-select-arrow-color: $color-black,
+    enabled-select-arrow-color: $color-ink,
+    focus-select-arrow-color: $color-ink,
   ));
   @include mat.select-overrides((
-    panel-background-color: $color-white,
-    container-elevation-shadow: 0 2px 4px rgba(0, 0, 0, 0.1),
+    panel-background-color: $color-canvas-overlay,
+    container-elevation-shadow: $shadow-overlay,
     trigger-text-size: $size-small,
     trigger-text-tracking: normal,
-    placeholder-text-color: $color-grey,
-    enabled-trigger-text-color: $color-black,
+    placeholder-text-color: $color-ink-muted,
+    enabled-trigger-text-color: $color-ink,
   ));
   @include mat.option-overrides((
     label-text-size: $size-small,
     label-text-tracking: normal,
-    label-text-color: $color-black,
-    selected-state-label-text-color: $color-black,
-    selected-state-layer-color: color-mix(in srgb, $color-secondary 35%, $color-white),
-    hover-state-layer-color: color-mix(in srgb, $color-secondary 25%, $color-white),
-    focus-state-layer-color: color-mix(in srgb, $color-secondary 25%, $color-white),
+    label-text-color: $color-ink,
+    selected-state-label-text-color: $color-ink,
+    selected-state-layer-color: color-mix(in srgb, $color-primary 16%, transparent),
+    hover-state-layer-color: color-mix(in srgb, $color-ink 6%, transparent),
+    focus-state-layer-color: color-mix(in srgb, $color-ink 6%, transparent),
   ));
 
-  // Chips: grey pills with white text (option values).
+  // Chips (option values): small bordered tags, not pills.
   @include mat.chips-overrides((
     container-height: 24px,
-    container-shape-radius: 12px,
-    elevated-container-color: $color-grey,
-    outline-width: 0,
-    label-text-color: $color-white,
-    label-text-size: 12px,
+    container-shape-radius: $radius,
+    elevated-container-color: $color-canvas-subtle,
+    outline-width: 1px,
+    outline-color: $color-border,
+    label-text-color: $color-ink,
+    label-text-size: 13px,
     label-text-tracking: normal,
-    with-trailing-icon-trailing-icon-color: $color-white,
+    with-trailing-icon-trailing-icon-color: $color-ink-muted,
     trailing-action-opacity: 1,
     hover-state-layer-opacity: 0,
     focus-state-layer-opacity: 0,
@@ -125,78 +127,79 @@ html {
 
   // Cards: hairline border, 6px radius, no shadow (GitHub's boxes).
   @include mat.card-overrides((
-    outlined-container-color: $color-white,
-    outlined-outline-color: color-mix(in srgb, $color-black 10%, $color-white),
+    outlined-container-color: $color-canvas,
+    outlined-outline-color: $color-border,
     outlined-container-shape: $radius,
     outlined-container-elevation: none,
   ));
 
-  // Tables: 14px text, 40px rows, hairline dividers (list pages wrap them in a bordered box).
+  // Tables: grey 36px header row in 13px muted text, 40px rows, hairline dividers (list pages wrap
+  // them in a bordered .box).
   @include mat.table-overrides((
     background-color: transparent,
     row-item-outline-width: 1px,
-    row-item-outline-color: color-mix(in srgb, $color-black 12%, transparent),
-    header-container-height: 40px,
+    row-item-outline-color: $color-border,
+    header-container-height: 36px,
     row-item-container-height: 40px,
-    header-headline-size: $size-small,
+    header-headline-size: 13px,
     header-headline-weight: 600,
     header-headline-tracking: normal,
-    header-headline-color: $color-black,
+    header-headline-color: $color-ink-muted,
     row-item-label-text-size: $size-small,
     row-item-label-text-tracking: normal,
-    row-item-label-text-color: $color-black,
+    row-item-label-text-color: $color-ink,
   ));
 
-  // Menus (user badge): white panel, 0.25rem radius, soft shadow.
+  // Menus (user badge): overlay panel, 6px radius, the one shadow the system has.
   @include mat.menu-overrides((
-    container-color: $color-white,
+    container-color: $color-canvas-overlay,
     container-shape: $radius,
-    container-elevation-shadow: 0 8px 24px rgba(0, 0, 0, 0.12),
+    container-elevation-shadow: $shadow-overlay,
     item-label-text-size: $size-small,
     item-label-text-tracking: normal,
-    item-label-text-color: $color-black,
-    item-icon-color: $color-black,
+    item-label-text-color: $color-ink,
+    item-icon-color: $color-ink,
     item-icon-size: 16px,
     item-spacing: $size-xxsmall,
     item-leading-spacing: $size-small,
     item-with-icon-leading-spacing: $size-small,
-    item-hover-state-layer-color: color-mix(in srgb, $color-black 10%, transparent),
+    item-hover-state-layer-color: color-mix(in srgb, $color-ink 8%, transparent),
   ));
 
-  // App shell: 64px header (56px on phones), 256px side navigation with 32px items.
+  // App shell: 56px top bar; the side navigation is only used on phones.
   @include mat.toolbar-overrides((
-    container-background-color: $color-white,
-    container-text-color: $color-black,
-    standard-height: 64px,
+    container-background-color: $color-canvas,
+    container-text-color: $color-ink,
+    standard-height: 56px,
     mobile-height: 56px,
   ));
   @include mat.sidenav-overrides((
     container-width: calc(8 * #{$size-xxlarge}),
     container-shape: 0,
-    container-background-color: color-mix(in srgb, $color-black 5%, $color-background),
-    container-text-color: $color-black,
+    container-background-color: $color-canvas,
+    container-text-color: $color-ink,
     container-elevation-shadow: none,
-    content-background-color: $color-background,
-    content-text-color: $color-black,
+    content-background-color: $color-canvas,
+    content-text-color: $color-ink,
   ));
   @include mat.list-overrides((
     list-item-container-shape: $radius,
     list-item-one-line-container-height: $control-height,
     list-item-label-text-size: $size-small,
     list-item-label-text-tracking: normal,
-    list-item-label-text-color: $color-black,
-    list-item-hover-label-text-color: $color-black,
-    list-item-focus-label-text-color: $color-black,
-    list-item-leading-icon-color: $color-black,
-    list-item-hover-leading-icon-color: $color-black,
+    list-item-label-text-color: $color-ink,
+    list-item-hover-label-text-color: $color-ink,
+    list-item-focus-label-text-color: $color-ink,
+    list-item-leading-icon-color: $color-ink,
+    list-item-hover-leading-icon-color: $color-ink,
     list-item-leading-icon-size: 16px,
     list-item-leading-icon-start-space: $size-xxsmall,
     list-item-leading-icon-end-space: $size-xxsmall,
-    list-item-hover-state-layer-color: $color-black,
+    list-item-hover-state-layer-color: $color-ink,
     list-item-hover-state-layer-opacity: 0.06,
-    list-item-focus-state-layer-color: $color-black,
+    list-item-focus-state-layer-color: $color-ink,
     list-item-focus-state-layer-opacity: 0.06,
-    active-indicator-color: color-mix(in srgb, $color-black 10%, $color-background),
+    active-indicator-color: color-mix(in srgb, $color-ink 8%, transparent),
     active-indicator-shape: $radius,
   ));
 }
@@ -214,20 +217,25 @@ html {
 
 // Button variants (Material buttons + one of these classes).
 .button-danger {
-  @include mat.button-overrides((filled-container-color: $color-error));
+  @include mat.button-overrides((outlined-label-text-color: $color-danger, filled-container-color: $color-danger));
 }
 .button-text-danger {
-  @include mat.button-overrides((text-label-text-color: $color-error));
+  @include mat.button-overrides((text-label-text-color: $color-danger));
 }
 .button-text-secondary:hover {
-  @include mat.button-overrides((text-label-text-color: $color-secondary-dark));
+  @include mat.button-overrides((text-label-text-color: $color-link));
 }
 .button-text-danger:hover {
-  @include mat.button-overrides((text-label-text-color: $color-error-dark));
+  @include mat.button-overrides((text-label-text-color: $color-danger));
 }
 
-// Form fields keep Stashless' focus ring (2px, 50% secondary, 2px away) instead of Material's
-// thicker outline, and the compact 0.875rem side padding.
+// Secondary (outlined) buttons have the grey fill of the design system's secondary button.
+.mat-mdc-outlined-button:not(:disabled) {
+  background-color: $color-canvas-subtle;
+}
+
+// Form fields use the design system's focus ring (2px link green) instead of Material's thicker
+// outline, and 12px side padding.
 .mat-mdc-form-field {
   width: 100%;
 
@@ -237,7 +245,7 @@ html {
   }
 
   &.mat-focused .mdc-text-field--outlined {
-    outline: 2px solid color-mix(in srgb, $color-secondary 50%, transparent);
+    outline: 2px solid $color-link;
     outline-offset: 2px;
     border-radius: $radius;
   }

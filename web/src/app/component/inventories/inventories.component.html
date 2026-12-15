@@ -1,9 +1,8 @@
 <div class="inventories__header page-header">
     <div class="inventories__header-description">
         <h1 i18n>Inventories</h1>
-        <h2 i18n>Create and manage inventories</h2>
     </div>
-    <a matButton="outlined" routerLink="/inventories/create" i18n>New Inventory</a>
+    <a matButton="filled" routerLink="/inventories/create" i18n>New Inventory</a>
 </div>
 <div class="box">
     <table mat-table class="inventories__table" [dataSource]="inventories() ?? []">

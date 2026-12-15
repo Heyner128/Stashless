@@ -28,7 +28,7 @@ test.describe('theme chosen in the user menu', () => {
     await expect(page).toHaveURL('/');
 
     const body = page.locator('body');
-    await expect(body).toHaveCSS('background-color', 'rgb(250, 250, 250)');
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await page.getByRole('button', { name: 'User menu' }).click();
     await page.getByRole('menuitem', { name: 'Theme' }).click();
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();
