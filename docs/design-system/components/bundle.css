@@ -1,0 +1,50 @@
+/* Stashless components. Reads the tokens.css custom properties. */
+.ss{font-family:"Red Hat Text",system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--ink);background:var(--canvas);font-variant-numeric:tabular-nums}
+.ss *{box-sizing:border-box}
+.ss a{color:var(--link)}
+.ss :focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.ss-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ss-muted{color:var(--ink-muted)}
+.ss-small{font-size:13px;line-height:18px}
+.ss-title{font-family:"Red Hat Display",system-ui,sans-serif;font-size:20px;line-height:28px;font-weight:600;margin:0}
+.ss-btn{height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--canvas-subtle);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ss-btn-primary{background:var(--primary);color:var(--on-primary);border-color:rgba(31,35,40,.15)}
+.ss-btn-danger{background:var(--canvas);color:var(--danger)}
+.ss-btn-lg{height:40px;padding:0 16px}
+.ss-btn:disabled{opacity:.5;cursor:default}
+.ss-field{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.ss-input{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--canvas);color:var(--ink);font:inherit;font-weight:400}
+.ss-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.ss-tab{padding:8px 12px;border:none;background:none;font:inherit;color:var(--ink-muted);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.ss-tab[aria-pressed=true],.ss-tab[aria-current=page]{color:var(--ink);font-weight:600;border-bottom-color:var(--selected)}
+.ss-tab span{color:var(--ink-muted);font-weight:400}
+.ss-box{border:1px solid var(--border);border-radius:6px;background:var(--canvas);overflow-x:auto}
+.ss-table{border-collapse:collapse;width:100%}
+.ss-table th,.ss-table td{height:56px;padding:0 16px;border-top:1px solid var(--border);text-align:left;font-weight:400}
+.ss-table thead th{height:36px;border-top:none;background:var(--canvas-subtle);color:var(--ink-muted);font-size:13px;font-weight:600}
+.ss-table .n{text-align:right}
+.ss-item{display:flex;align-items:center;gap:12px}
+.ss-thumb{width:36px;height:36px;border-radius:6px;flex:none;border:1px solid var(--border)}
+.ss-qty{font-weight:600}
+.ss-qty.low{color:var(--warning)}
+.ss-qty.out{color:var(--danger)}
+.ss-qty.ok{font-weight:400}
+.ss-grid{border-collapse:collapse;width:100%;table-layout:fixed}
+.ss-grid th,.ss-grid td{border:1px solid var(--border);height:52px;padding:0;text-align:right;font-size:16px}
+.ss-grid thead th{height:36px;padding:0 16px;background:var(--canvas-subtle);color:var(--ink-muted);font-size:13px;font-weight:600}
+.ss-grid tbody th{background:var(--canvas-subtle);text-align:left;padding:0 16px;font-size:14px;font-weight:600;width:56px}
+.ss-cell{display:block;width:100%;height:52px;padding:0 16px;border:none;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+.ss-cell:hover{background:var(--canvas-subtle)}
+.ss-cell.is-open{background:var(--warning-subtle);box-shadow:inset 0 0 0 2px var(--selected)}
+.ss-pop{width:280px;background:var(--canvas-overlay);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-overlay);padding:12px;display:flex;flex-direction:column;gap:10px}
+.ss-stepper{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.ss-stepper button{width:40px;height:40px;border:none;background:var(--canvas-subtle);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.ss-stepper output{min-width:56px;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--border);border-right:1px solid var(--border);font-family:"Red Hat Mono",monospace;font-size:16px}
+.ss-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--success-border);border-radius:6px;background:var(--success-subtle)}
+.ss-bar{display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;border-bottom:1px solid var(--border);background:var(--canvas)}
+.ss-brand{display:flex;align-items:center;gap:8px;font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-size:16px}
+.ss-bar nav{display:flex;gap:20px}
+.ss-bar nav a{color:var(--ink-muted);text-decoration:none}
+.ss-bar nav a[aria-current=page]{color:var(--ink);font-weight:600}
+.ss-avatar{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--canvas);color:var(--ink);font:inherit;font-size:12px;font-weight:600}
+.ss-code{font-family:"Red Hat Mono",monospace;font-size:12px;color:var(--ink-muted)}

@@ -1,0 +1,39 @@
+/* Generated from tokens.json: the design system tokens as CSS custom properties. */
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#ffffff, #141417);
+  --canvas-subtle: light-dark(#f6f8fa, #1c1c20);
+  --canvas-overlay: light-dark(#ffffff, #26262b);
+  --ink: light-dark(#1f2328, #e6e6e9);
+  --ink-muted: light-dark(#59636e, #9ea3ab);
+  --border: light-dark(#d1d9e0, #3d3f45);
+  --brand: light-dark(#669966, #669966);
+  --primary: light-dark(#2f6b3a, #3a8048);
+  --on-primary: light-dark(#ffffff, #ffffff);
+  --link: light-dark(#276232, #7cc48a);
+  --selected: light-dark(#c2410c, #f0883e);
+  --danger: light-dark(#b42318, #f47067);
+  --danger-subtle: light-dark(#feecec, #3a1d1d);
+  --warning: light-dark(#8a4b00, #e3a13b);
+  --warning-subtle: light-dark(#fff4e0, #33270f);
+  --success: light-dark(#2f6b3a, #7cc48a);
+  --success-subtle: light-dark(#eef6ef, #1b2e1f);
+  --success-border: light-dark(#a7d3ae, #2f5a37);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 6px;
+  --radius-sm: 2px;
+  --radius-full: 50%;
+  --control: 32px;
+  --control-lg: 40px;
+  --row: 56px;
+  --row-compact: 36px;
+  --thumb: 36px;
+  --header: 56px;
+  --content-max: 880px;
+  --shadow-overlay: light-dark(0 8px 24px rgba(31,35,40,0.12), 0 8px 24px rgba(0,0,0,0.5));
+}

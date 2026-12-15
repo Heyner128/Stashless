@@ -41,7 +41,7 @@ different quantities.
 
 ## Run your own
 
-Stashless runs anywhere Docker does. Create a `.env` file at the repository
+Stashless is free and open source (MIT) and runs anywhere Docker does. Create a `.env` file at the repository
 root:
 
 ```ENV
@@ -79,4 +79,5 @@ cd web && npm run e2e           # end-to-end tests
 ```
 
 Built with Kotlin and Spring Boot, Angular and PostgreSQL. How it fits together is in
-[docs/architecture.md](docs/architecture.md).
+[docs/architecture.md](docs/architecture.md), what comes next in [docs/roadmap.md](docs/roadmap.md), and how
+screens should look in the [design system](docs/design-system/README.md).

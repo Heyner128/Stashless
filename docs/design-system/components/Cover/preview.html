@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 -->
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--canvas)}
+.c{position:relative;width:960px;height:288px;overflow:hidden;background:var(--canvas)}
+svg{position:absolute;left:480px;top:0}
+.t{rx:var(--radius);ry:var(--radius)}
+.primary{fill:var(--primary)}.brand{fill:var(--brand)}.ink{fill:var(--ink)}.tint{fill:var(--warning-subtle)}.sub{fill:var(--canvas-subtle)}
+.rule{stroke:var(--border);stroke-width:1;fill:none}
+.sel{fill:none;stroke:var(--selected);stroke-width:4}
+.name{position:absolute;left:40px;bottom:72px;margin:0;font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-size:80px;line-height:.92;color:var(--ink)}
+.tag{position:absolute;left:40px;bottom:40px;margin:0;max-width:440px;font-family:"Red Hat Text",system-ui,sans-serif;font-size:14px;color:var(--ink-muted)}
+</style></head><body>
+<div class="c">
+<svg width="480" height="288" viewBox="0 0 480 288" aria-hidden="true">
+<!-- blocks: primary, brand, ink, warning-subtle on canvas-subtle cells; all sides multiples of space-8 (32) minus space-2 (8) gutters, corners = radius (6px)
+     arrangement: the variant grid itself: a flush 4 x 3 grid of cells bleeding off the right edge, two cells merged two-wide like a header row
+     pattern row: geometric, modular, dense UI. Chosen because the product's signature screen is a size x colour grid of SKUs
+     steps: pitch 104 (= 3 x space-8 + space-2), gutter 8 (space-2), radius token, one cell ringed in selected like the open cell -->
+<rect class="t sub" x="24" y="24" width="96" height="72"/>
+<rect class="t primary" x="128" y="24" width="200" height="72"/>
+<rect class="t brand" x="336" y="24" width="96" height="72"/>
+<rect class="t sub" x="440" y="24" width="96" height="72"/>
+<rect class="t sub" x="24" y="104" width="96" height="72"/>
+<rect class="t ink" x="128" y="104" width="96" height="72"/>
+<rect class="t tint" x="232" y="104" width="96" height="72"/>
+<rect class="t primary" x="336" y="104" width="200" height="72"/>
+<rect class="t brand" x="24" y="184" width="200" height="80"/>
+<rect class="t sub" x="232" y="184" width="96" height="80"/>
+<rect class="t sub" x="336" y="184" width="96" height="80"/>
+<rect class="t ink" x="440" y="184" width="96" height="80"/>
+<rect class="t sel" x="234" y="106" width="92" height="68"/>
+</svg>
+<h1 class="name">Stashless</h1>
+<p class="tag">Stock you can count on. Plain, dense screens for small shops.</p>
+</div>
+</body></html>
