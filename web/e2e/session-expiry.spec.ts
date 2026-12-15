@@ -1,4 +1,4 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from './fixtures';
 
 async function signUpAndLogIn(page: Page) {
   const username = `expiry${Date.now()}${test.info().workerIndex}`;
@@ -34,7 +34,7 @@ test('an expired access token sends the user to log in again, then back to the p
 test('a token the API rejects sends the user to log in again, then back to the page', async ({ page, context }) => {
   const { username, password } = await signUpAndLogIn(page);
   await page.evaluate(() => sessionStorage.setItem('access_token', 'not-a-jwt'));
-  await context.clearCookies(); // the auth server's session is gone too: the login page must show
+  await context.clearCookies({ name: 'JSESSIONID' }); // the auth server's session is gone too: the login page must show
   await productsLink(page).click();
   await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
   await page.getByLabel('Username').fill(username);

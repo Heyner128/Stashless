@@ -60,3 +60,25 @@
 .login-form__submit {
     width: 100%;
 }
+
+.login-form__demo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    margin-top: var(--size-medium);
+    padding-top: var(--size-medium);
+    border-top: 1px solid $color-border;
+}
+
+.login-form__note {
+    margin: 0;
+    color: $color-ink-muted;
+    font-size: 13px;
+    text-align: center;
+}
+
+.login-form__opening {
+    margin: var(--size-large) 0;
+    color: $color-ink-muted;
+    text-align: center;
+}

@@ -1,4 +1,4 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from './fixtures';
 
 async function signUpAndLogIn(page: Page, prefix: string) {
   const username = `${prefix}${Date.now()}`;

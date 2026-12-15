@@ -1,18 +1,21 @@
 {
   "locale": "es",
   "translations": {
+    "3453994874878566560": "Abriendo la demo…",
     "8720148938985197540": "Inicia sesión en Stashless",
     "5248717555542428023": "Usuario",
     "1431416938026210429": "Contraseña",
     "8053922837420011901": "¿No tienes cuenta? {$START_LINK}regístrate{$CLOSE_LINK}",
     "2454050363478003966": "Iniciar sesión",
+    "3925688700701869625": "Probar la demo",
+    "5913915459552764806": "No hace falta una cuenta. Las cuentas de demostración y sus datos se eliminan 7 días después de crearse.",
+    "256885076341376070": "Usuario o contraseña incorrectos.",
     "7074086840483765331": "Crea una cuenta de Stashless",
     "4768749765465246664": "Correo electrónico",
     "8547747030242972664": "Confirmar contraseña",
     "5018804994794983050": "Registrarse",
     "6451269955734195952": "Las contraseñas no coinciden",
-    "2657043015926552641": "Error desconocido",
-    "256885076341376070": "Usuario o contraseña incorrectos.",
-    "3256848539137261489": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo."
+    "3256848539137261489": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "2657043015926552641": "Error desconocido"
   }
 }

@@ -61,6 +61,18 @@ describe('LayoutComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it("should warn demo accounts when they are deleted, and only them", () => {
+        expect(harness.routeNativeElement?.querySelector('.demo-banner')).toBeFalsy();
+
+        vi.spyOn(authenticationService, "demoExpiresAt").mockReturnValue(new Date('2027-01-08T12:00:00Z'));
+        const fixture = TestBed.createComponent(LayoutComponent);
+        fixture.detectChanges();
+        const banner: HTMLElement = fixture.nativeElement.querySelector('.demo-banner');
+
+        expect(banner.textContent).toContain("demo account");
+        expect(banner.textContent).toContain("January 8, 2027");
+    });
+
     it('should go to / when clicking on the logo', async () => {
         const logo = harness.routeNativeElement!.querySelector('a.header__logo') as HTMLAnchorElement;
         expect(logo).toBeTruthy();

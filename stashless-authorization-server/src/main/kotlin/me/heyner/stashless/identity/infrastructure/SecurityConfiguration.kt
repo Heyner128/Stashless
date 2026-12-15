@@ -1,5 +1,6 @@
 package me.heyner.stashless.identity.infrastructure
 
+import me.heyner.stashless.identity.infrastructure.demo.DemoCookies
 import me.heyner.stashless.shared.infrastructure.SUPPORTED_LANGUAGES
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationRunner
@@ -14,8 +15,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository
+import org.springframework.security.oauth2.server.authorization.oidc.web.authentication.OidcLogoutAuthenticationSuccessHandler
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher
 
 @Configuration
@@ -31,7 +34,16 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
       .cors(Customizer.withDefaults())
       .oauth2AuthorizationServer { authorizationServer ->
         http.securityMatcher(authorizationServer.endpointsMatcher)
-        authorizationServer.oidc(Customizer.withDefaults())
+        authorizationServer.oidc { oidc ->
+          // Back on the login page after logging out, the demo doesn't open by itself.
+          val logoutSuccess = OidcLogoutAuthenticationSuccessHandler()
+          oidc.logoutEndpoint {
+            it.logoutResponseHandler { request, response, authentication ->
+              DemoCookies.disableAutoDemo(request, response)
+              logoutSuccess.onAuthenticationSuccess(request, response, authentication)
+            }
+          }
+        }
       }
       .authorizeHttpRequests { it.anyRequest().authenticated() }
       .exceptionHandling {
@@ -81,7 +93,7 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
     http
       .authorizeHttpRequests { authorize ->
         authorize
-          .requestMatchers("/signup")
+          .requestMatchers("/signup", "/demo")
           .permitAll()
           // Otherwise error responses (e.g. 400 on invalid signup) become a redirect to /login.
           .requestMatchers("/error")
@@ -97,7 +109,18 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
       .csrf { it.disable() }
       // Without a saved authorize request (login page opened directly, or the session was lost,
       // e.g. by a restart) go to the SPA, which starts the OIDC flow; "/" here is a 404.
-      .formLogin { it.loginPage("/login").defaultSuccessUrl(frontendUrl).permitAll() }
+      .formLogin {
+        val success =
+          SavedRequestAwareAuthenticationSuccessHandler().apply { setDefaultTargetUrl(frontendUrl) }
+        it
+          .loginPage("/login")
+          // A real account was used here: the login page stops opening the demo by itself.
+          .successHandler { request, response, authentication ->
+            DemoCookies.disableAutoDemo(request, response)
+            success.onAuthenticationSuccess(request, response, authentication)
+          }
+          .permitAll()
+      }
       .build()
 
   /** Upserts the clients declared under spring.security.oauth2.authorizationserver.client. */

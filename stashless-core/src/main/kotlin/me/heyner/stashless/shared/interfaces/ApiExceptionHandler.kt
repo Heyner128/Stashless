@@ -1,5 +1,6 @@
 package me.heyner.stashless.shared.interfaces
 
+import me.heyner.stashless.identity.domain.DemoAccountException
 import me.heyner.stashless.identity.domain.WrongPasswordException
 import me.heyner.stashless.shared.domain.EntityInUseException
 import me.heyner.stashless.shared.domain.EntityNotFoundException
@@ -36,6 +37,9 @@ class ApiExceptionHandler(private val messageSource: MessageSource) {
   @ExceptionHandler(DataIntegrityViolationException::class)
   fun integrityViolation(e: DataIntegrityViolationException): ProblemDetail =
     problem(HttpStatus.CONFLICT, "error.conflict")
+
+  @ExceptionHandler(DemoAccountException::class)
+  fun demoAccount(e: DemoAccountException): ProblemDetail = problem(HttpStatus.FORBIDDEN, e)
 
   @ExceptionHandler(WrongPasswordException::class)
   fun wrongPassword(e: WrongPasswordException): ProblemDetail = problem(HttpStatus.BAD_REQUEST, e)

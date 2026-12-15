@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
@@ -10,7 +11,7 @@ type Status = { message?: string; error?: boolean; saving?: boolean };
 /** The signed-in user's profile: their email, and a password change that needs the current one. */
 @Component({
   selector: 'app-edit-user',
-  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule, DatePipe],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +19,8 @@ type Status = { message?: string; error?: boolean; saving?: boolean };
 export class EditUserComponent implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
 
+  /** Demo accounts can't be changed: the page only says when it's deleted. */
+  readonly demoExpiresAt = this.authenticationService.demoExpiresAt();
   readonly username = signal('');
   readonly account = signal<Status>({});
   readonly password = signal<Status>({});
@@ -34,6 +37,10 @@ export class EditUserComponent implements OnInit {
 
   ngOnInit(): void {
     this.authenticationService.getCurrentUser().subscribe((user) => this.show(user));
+  }
+
+  signup() {
+    this.authenticationService.signupInstead();
   }
 
   saveAccount() {

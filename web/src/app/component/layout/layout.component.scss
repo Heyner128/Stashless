@@ -117,3 +117,30 @@
         padding: var(--size-xxlarge);
     }
 }
+
+// Demo accounts: a plain warning bar above every page, not dismissible.
+.demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-xsmall) var(--size-small);
+    margin-bottom: var(--size-medium);
+    padding: var(--size-xsmall) var(--size-small);
+    border: 1px solid color-mix(in srgb, $color-warning 40%, transparent);
+    border-radius: $radius;
+    background-color: $color-warning-subtle;
+    color: $color-ink;
+}
+
+.demo-banner__icon {
+    color: $color-warning;
+}
+
+.demo-banner span {
+    flex: 1;
+    min-width: 12em;
+}
+
+.demo-banner__signup {
+    margin-left: auto;
+}

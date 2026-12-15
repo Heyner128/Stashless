@@ -12,6 +12,10 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import java.security.SecureRandom
+import java.time.Duration
+import java.time.Instant
+import java.util.Base64
 import me.heyner.stashless.shared.domain.effectiveClass
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -51,7 +55,21 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
   @Enumerated(EnumType.STRING)
   private var authorities: MutableSet<Authority> = hashSetOf(Authority.USER)
 
+  /** When this demo account and its data are deleted; `null` for real accounts. */
+  var demoExpiresAt: Instant? = null
+    protected set
+
+  /** SHA-256 of the token in the demo visitor's cookie, which signs them back in. */
+  @field:JsonIgnore
+  var demoTokenHash: String? = null
+    protected set
+
+  val isDemo: Boolean
+    get() = demoExpiresAt != null
+
+  /** @throws DemoAccountException for a demo account, which can't be changed */
   fun updateProfile(username: String?, email: String?) {
+    if (isDemo) throw DemoAccountException()
     username?.let { this.username = it }
     email?.let { this.email = it }
   }
@@ -66,6 +84,7 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
     newRawPassword: String,
     encoder: PasswordEncoder,
   ) {
+    if (isDemo) throw DemoAccountException()
     if (currentRawPassword == null || !encoder.matches(currentRawPassword, password)) {
       throw WrongPasswordException()
     }
@@ -78,6 +97,28 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
 
   override fun getAuthorities(): Collection<GrantedAuthority> = authorities.map {
     SimpleGrantedAuthority(it.toString())
+  }
+
+  companion object {
+    /** How long a demo account lives. */
+    val DEMO_LIFETIME: Duration = Duration.ofDays(7)
+
+    private val random = SecureRandom()
+
+    /** A random string of letters and digits, e.g. for names and throwaway passwords. */
+    fun randomString(bytes: Int): String =
+      Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(ByteArray(bytes).also(random::nextBytes))
+
+    /** A demo account: a random name, a password nobody knows, deleted after [DEMO_LIFETIME]. */
+    fun demo(tokenHash: String, now: Instant, encoder: PasswordEncoder): User {
+      val username = "demo-" + randomString(6).lowercase().replace(Regex("[^a-z0-9]"), "x")
+      return User("$username@demo.invalid", username, randomString(24), encoder).apply {
+        demoTokenHash = tokenHash
+        demoExpiresAt = now.plus(DEMO_LIFETIME)
+      }
+    }
   }
 
   final override fun equals(other: Any?): Boolean =

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('sign up, log in through OIDC and create a product', async ({ page }) => {
   const username = `e2e${Date.now()}`;

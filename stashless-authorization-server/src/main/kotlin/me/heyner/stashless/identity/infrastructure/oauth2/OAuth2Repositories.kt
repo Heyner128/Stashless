@@ -9,6 +9,8 @@ interface ClientRepository : JpaRepository<Client, String> {
 interface AuthorizationRepository : JpaRepository<Authorization, String> {
   fun findByState(state: String): Authorization?
 
+  fun deleteByPrincipalNameIn(principalNames: Collection<String>)
+
   fun findByAuthorizationCodeValue(authorizationCode: String): Authorization?
 
   fun findByAccessTokenValue(accessToken: String): Authorization?
@@ -33,4 +35,6 @@ interface AuthorizationRepository : JpaRepository<Authorization, String> {
 }
 
 interface AuthorizationConsentRepository :
-  JpaRepository<AuthorizationConsent, AuthorizationConsent.Key>
+  JpaRepository<AuthorizationConsent, AuthorizationConsent.Key> {
+  fun deleteByPrincipalNameIn(principalNames: Collection<String>)
+}

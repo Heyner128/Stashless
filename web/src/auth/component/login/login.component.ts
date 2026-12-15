@@ -1,10 +1,14 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
-import { ChangeDetectionStrategy, Component, inject, signal, WritableSignal } from '@angular/core';
-import { FormGroup, FormControl, ReactiveFormsModule} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import {environment} from "../../../environments/environment";
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+
+/** Where the auth server sends a signed-in demo visitor next (the authorize request, or the app). */
+type DemoResponse = { redirect: string } | null;
 
 @Component({
   selector: 'app-login',
@@ -13,24 +17,50 @@ import {environment} from "../../../environments/environment";
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+  private readonly httpClient = inject(HttpClient);
+  private readonly failedLogin = inject(ActivatedRoute).snapshot.queryParamMap.has('error');
 
   loginForm = new FormGroup({
     username: new FormControl(''),
-    password: new FormControl('')
-  })
+    password: new FormControl(''),
+  });
 
   protected readonly environment = environment;
 
-  // Spring Security sends a failed login back to /login?error.
-  statusMessage: WritableSignal<string | undefined> = signal(
-    inject(ActivatedRoute).snapshot.queryParamMap.has('error')
-      ? $localize`Wrong username or password.`
-      : undefined,
-  )
+  /** Until the server says whether this visitor goes straight to the demo, the form stays hidden. */
+  readonly openingDemo = signal(!this.failedLogin);
 
-  constructor(
-  ) {
+  // Spring Security sends a failed login back to /login?error.
+  readonly statusMessage = signal<string | undefined>(
+    this.failedLogin ? $localize`Wrong username or password.` : undefined,
+  );
+
+  /** A first visit opens the demo by itself; after logging out, or in with an account, it doesn't. */
+  ngOnInit(): void {
+    if (this.openingDemo()) this.demo(true);
   }
 
+  tryDemo() {
+    this.openingDemo.set(true);
+    this.demo(false);
+  }
+
+  private demo(auto: boolean) {
+    this.httpClient
+      .post<DemoResponse>(`${environment.authUrl}/demo`, null, { params: auto ? { auto } : {} })
+      .subscribe({
+        next: (response) => {
+          if (response?.redirect) {
+            window.location.assign(response.redirect);
+          } else {
+            this.openingDemo.set(false);
+          }
+        },
+        error: (error: Error) => {
+          this.statusMessage.set(error.message);
+          this.openingDemo.set(false);
+        },
+      });
+  }
 }

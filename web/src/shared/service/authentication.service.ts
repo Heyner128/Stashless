@@ -19,6 +19,8 @@ type UserInfo = {
   nonce: string;
   jti: string;
   sid: string;
+  /** Set for demo accounts: when the account is deleted (ISO-8601). */
+  demo_expires_at?: string;
 }
 
 @Injectable({
@@ -40,6 +42,25 @@ export class AuthenticationService {
 
   getUsername(): string | undefined {
     return (this.oauthService.getIdentityClaims() as UserInfo)?.sub;
+  }
+
+  /** When the signed-in demo account is deleted; `undefined` for real accounts. */
+  demoExpiresAt(): Date | undefined {
+    try {
+      const expiresAt = (this.oauthService.getIdentityClaims() as UserInfo | null)?.demo_expires_at;
+      return expiresAt ? new Date(expiresAt) : undefined;
+    } catch {
+      return undefined; // No token storage when rendering on the server.
+    }
+  }
+
+  /**
+   * Leaves the demo for the signup page. Only the app's tokens are dropped: logging in with the
+   * new account replaces the auth server's demo session.
+   */
+  signupInstead(): void {
+    this.oauthService.logOut(true);
+    window.location.assign(`${environment.authUrl}/signup`);
   }
 
   isAuthenticated(): boolean {

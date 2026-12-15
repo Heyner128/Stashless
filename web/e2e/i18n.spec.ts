@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // The login pages and the messages from the backends follow the browser's language (Accept-Language),
 // falling back to English for a language Stashless doesn't speak.

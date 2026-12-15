@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the profile page changes the email and the password', async ({ page }) => {
   const username = `profile${Date.now()}`;

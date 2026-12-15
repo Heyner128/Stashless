@@ -79,4 +79,19 @@ describe('EditUserComponent', () => {
 
     expect(component.password()).toEqual({ message: 'The current password isn’t correct.', error: true });
   });
+
+  it('should show a demo account read-only', () => {
+    vi.spyOn(authentication, 'demoExpiresAt').mockReturnValue(new Date('2027-01-08T12:00:00Z'));
+    const demoFixture = TestBed.createComponent(EditUserComponent);
+    demoFixture.autoDetectChanges();
+    const element: HTMLElement = demoFixture.nativeElement;
+
+    expect(element.textContent).toContain('January 8, 2027');
+    expect(element.querySelector('#email')).toBeNull();
+    expect(element.querySelector('#old-password')).toBeNull();
+
+    const signup = vi.spyOn(authentication, 'signupInstead').mockImplementation(() => undefined);
+    element.querySelector<HTMLButtonElement>('button')!.click();
+    expect(signup).toHaveBeenCalled();
+  });
 });

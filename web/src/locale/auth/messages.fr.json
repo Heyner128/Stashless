@@ -1,11 +1,14 @@
 {
   "locale": "fr",
   "translations": {
+    "3453994874878566560": "Ouverture de la démo…",
     "8720148938985197540": "Connexion à Stashless",
     "5248717555542428023": "Nom d’utilisateur",
     "1431416938026210429": "Mot de passe",
     "8053922837420011901": "Pas encore de compte ? {$START_LINK}inscrivez-vous{$CLOSE_LINK}",
     "2454050363478003966": "Se connecter",
+    "3925688700701869625": "Essayer la démo",
+    "5913915459552764806": "Aucun compte nécessaire. Les comptes de démonstration et leurs données sont supprimés 7 jours après leur création.",
     "256885076341376070": "Nom d’utilisateur ou mot de passe incorrect.",
     "7074086840483765331": "Créer un compte Stashless",
     "4768749765465246664": "E-mail",

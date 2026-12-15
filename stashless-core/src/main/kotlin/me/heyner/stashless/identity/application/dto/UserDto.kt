@@ -16,4 +16,7 @@ class UserDto {
   @field:Size(min = 1) var authorities: Set<Authority>? = null
 
   @field:JsonProperty(access = JsonProperty.Access.WRITE_ONLY) var password: String? = null
+
+  /** Set for demo accounts: when the account and its data are deleted. */
+  var demoExpiresAt: java.time.Instant? = null
 }

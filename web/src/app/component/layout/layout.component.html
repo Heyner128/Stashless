@@ -29,6 +29,13 @@
         </mat-nav-list>
     </mat-sidenav>
     <mat-sidenav-content class="content">
+        @if (demoExpiresAt; as expiresAt) {
+            <div class="demo-banner" role="status">
+                <mat-icon class="demo-banner__icon" aria-hidden="true">schedule</mat-icon>
+                <span i18n>You’re using a demo account. It and everything in it will be deleted on {{ expiresAt | date: 'longDate' }}.</span>
+                <button matButton type="button" class="demo-banner__signup" (click)="signup()" i18n>Sign up to keep your data</button>
+            </div>
+        }
         <router-outlet></router-outlet>
     </mat-sidenav-content>
 </mat-sidenav-container>
