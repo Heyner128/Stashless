@@ -6,6 +6,7 @@ import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { xsrfToken } from '../../../shared/util/xsrf-token';
 
 /** Where the auth server sends a signed-in demo visitor next (the authorize request, or the app). */
 type DemoResponse = { redirect: string } | null;
@@ -27,6 +28,7 @@ export class LoginComponent implements OnInit {
   });
 
   protected readonly environment = environment;
+  protected readonly xsrfToken = xsrfToken;
 
   /** Until the server says whether this visitor goes straight to the demo, the form stays hidden. */
   readonly openingDemo = signal(!this.failedLogin);
@@ -48,7 +50,10 @@ export class LoginComponent implements OnInit {
 
   private demo(auto: boolean) {
     this.httpClient
-      .post<DemoResponse>(`${environment.authUrl}/demo`, null, { params: auto ? { auto } : {} })
+      .post<DemoResponse>(`${environment.authUrl}/demo`, null, {
+        params: auto ? { auto } : {},
+        headers: { 'X-XSRF-TOKEN': xsrfToken() },
+      })
       .subscribe({
         next: (response) => {
           if (response?.redirect) {

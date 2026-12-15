@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 
 @Configuration
@@ -15,14 +16,19 @@ class SecurityConfiguration {
   fun defaultSecurityFilterChain(http: HttpSecurity): SecurityFilterChain {
     http
       .cors(Customizer.withDefaults())
+      // Stateless: every request carries a bearer token, never a cookie, so there's nothing for a
+      // cross-site request to ride on (Spring's guidance for token-only APIs).
       .csrf { it.disable() }
+      .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
       .authorizeHttpRequests { auth ->
         auth
           .requestMatchers(null as HttpMethod?, "/users/{username}/**")
           .hasVariable("username")
           .equalTo { it.name }
-          .anyRequest()
+          .requestMatchers("/error")
           .permitAll()
+          .anyRequest()
+          .denyAll()
       }
       .oauth2ResourceServer { it.jwt(Customizer.withDefaults()) }
 

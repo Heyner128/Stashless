@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-        - "15432:5432"
+        - "127.0.0.1:15432:5432"
     volumes:
       # postgres:18 keeps data under /var/lib/postgresql/18/docker. The 17 data in
       # /var/stashless/db is migrated once by conf/upgrade-postgres-18.sh (deploy workflow).

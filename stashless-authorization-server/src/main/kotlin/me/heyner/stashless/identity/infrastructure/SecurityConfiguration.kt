@@ -19,6 +19,8 @@ import org.springframework.security.oauth2.server.authorization.oidc.web.authent
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher
 
 @Configuration
@@ -105,8 +107,19 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
           .authenticated()
       }
       .cors(Customizer.withDefaults())
-      // TODO configure csrf
-      .csrf { it.disable() }
+      // The login pages post with the session cookie (/login, /demo), so they need a CSRF token.
+      // It's kept in an XSRF-TOKEN cookie the pages read and send back (as the _csrf field of the
+      // login form, or the X-XSRF-TOKEN header). Plain tokens, not BREACH-masked ones: the pages
+      // take them from the cookie, never from a response body.
+      .csrf {
+        it
+          .csrfTokenRepository(
+            CookieCsrfTokenRepository.withHttpOnlyFalse().apply {
+              setCookieCustomizer { cookie -> cookie.sameSite("Strict") }
+            }
+          )
+          .csrfTokenRequestHandler(CsrfTokenRequestAttributeHandler())
+      }
       // Without a saved authorize request (login page opened directly, or the session was lost,
       // e.g. by a restart) go to the SPA, which starts the OIDC flow; "/" here is a 404.
       .formLogin {

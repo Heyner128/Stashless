@@ -1,11 +1,26 @@
+# Public through the proxy: expose only what the health checks need.
 management:
   endpoints:
-    jmx:
-      exposure:
-        include: '*'
     web:
       exposure:
-        include: '*'
+        include: health
+  endpoint:
+    health:
+      show-details: never
+server:
+  # Only the proxy (Caddy) reaches the apps: trust its X-Forwarded-* headers, so HTTPS behind
+  # Cloudflare is seen as HTTPS (secure cookies, HSTS, https redirects).
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+    include-binding-errors: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
 spring:
   config:
     import: optional:file:../.env[.properties]
@@ -34,9 +49,13 @@ spring:
       enabled: false
 
 
+# API docs only in development (application-core-dev.yml turns them on).
 springdoc:
-  show-actuator: true
   packages-to-scan: me.heyner.stashless
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 cors:
   allowed-origins:
     - ${FRONTEND_URL:http://localhost:4000}

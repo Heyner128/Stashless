@@ -20,6 +20,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.core.context.SecurityContext
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.test.web.servlet.MockMvc
@@ -54,7 +55,7 @@ class DemoIntegrationTests {
   private fun demo(vararg cookies: Cookie, auto: Boolean = true): MvcResult =
     mvc
       .perform(
-        post("/demo").apply {
+        post("/demo").with(csrf()).apply {
           if (auto) param("auto", "true")
           if (cookies.isNotEmpty()) cookie(*cookies)
         }
@@ -123,6 +124,12 @@ class DemoIntegrationTests {
     assertEquals(3, productRepository.count())
     assertEquals(3, productRepository.findByUserId(kept.id!!).size)
     assertEquals(2, inventoryRepository.count())
+  }
+
+  @Test
+  fun `the demo needs a CSRF token, as it signs in with the session cookie`() {
+    mvc.perform(post("/demo").param("auto", "true")).andExpect(status().isForbidden())
+    assertEquals(0, userRepository.count())
   }
 
   @Test

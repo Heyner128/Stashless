@@ -6,6 +6,7 @@ import me.heyner.stashless.shared.infrastructure.SUPPORTED_LANGUAGES
 import org.springframework.core.io.ClassPathResource
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.security.web.csrf.CsrfToken
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -26,9 +27,11 @@ class WebLoginController(private val localeResolver: LocaleResolver) {
     return "redirect:/$language${request.servletPath}$query"
   }
 
+  /** Also issues the XSRF-TOKEN cookie (tokens are created lazily) that the page posts back. */
   @GetMapping("/{language}/login", "/{language}/signup")
-  fun page(@PathVariable language: String, response: HttpServletResponse) {
+  fun page(@PathVariable language: String, csrfToken: CsrfToken, response: HttpServletResponse) {
     if (language !in SUPPORTED_LANGUAGES) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+    csrfToken.token
     val htmlFile = ClassPathResource("static/$language/login.html")
     response.contentType = MediaType.TEXT_HTML_VALUE
     htmlFile.inputStream.use { input -> response.outputStream.use { input.transferTo(it) } }
