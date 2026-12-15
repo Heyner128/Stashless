@@ -13,7 +13,7 @@
         <app-user-badge />
     </nav>
 </mat-toolbar>
-<mat-sidenav-container class="main-container" [hasBackdrop]="false">
+<mat-sidenav-container class="main-container" [hasBackdrop]="mobile()">
     <mat-sidenav class="nav" [autoFocus]="false" [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" #sideNav>
         <mat-nav-list aria-label="main-navigation" i18n-aria-label>
             <a mat-list-item routerLink="/" routerLinkActive [routerLinkActiveOptions]="{exact: true}" #home="routerLinkActive" [activated]="home.isActive" (click)="closeOnMobile()">

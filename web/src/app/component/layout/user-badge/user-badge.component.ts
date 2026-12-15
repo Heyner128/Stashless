@@ -1,5 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, ViewEncapsulation, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatListModule } from '@angular/material/list';
+import { map } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,7 +14,7 @@ import { AuthenticationService } from '../../../../shared/service/authentication
 
 @Component({
   selector: 'app-user-badge',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [RouterLink, MatButtonModule, MatDialogModule, MatDividerModule, MatIconModule, MatListModule, MatMenuModule],
   templateUrl: './user-badge.component.html',
   styleUrl: './user-badge.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -16,6 +22,14 @@ import { AuthenticationService } from '../../../../shared/service/authentication
 })
 export class UserBadgeComponent {
   private readonly root = inject(DOCUMENT).documentElement;
+  private readonly dialog = inject(MatDialog);
+  private readonly sheet = viewChild.required<TemplateRef<unknown>>('sheet');
+
+  /** GitHub's phone breakpoint: below it the menu is a full-width sheet. */
+  readonly phone = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 544px)').pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
 
   readonly themes: { value: Theme; label: string; icon: string }[] = [
     { value: 'system', label: $localize`System`, icon: 'brightness_auto' },
@@ -34,7 +48,18 @@ export class UserBadgeComponent {
     return this.authenticationService.getUsername()
   }
 
+  openSheet() {
+    this.dialog.open(this.sheet(), {
+      panelClass: 'user-sheet',
+      position: { top: '0' },
+      width: '100vw',
+      maxWidth: '100vw',
+      ariaLabel: $localize`User menu`,
+    });
+  }
+
   logout() {
+    this.dialog.closeAll();
     this.authenticationService.logout();
   }
 

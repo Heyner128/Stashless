@@ -1,6 +1,13 @@
-<button matIconButton class="user-badge__button" type="button" aria-label="User menu" i18n-aria-label [matMenuTriggerFor]="menu">
-    <mat-icon>account_circle</mat-icon>
-</button>
+<!-- Like GitHub: a floating menu on wider screens, a full-width sheet with a close button on phones. -->
+@if (phone()) {
+    <button matIconButton class="user-badge__button" type="button" aria-label="User menu" i18n-aria-label (click)="openSheet()">
+        <mat-icon>account_circle</mat-icon>
+    </button>
+} @else {
+    <button matIconButton class="user-badge__button" type="button" aria-label="User menu" i18n-aria-label [matMenuTriggerFor]="menu">
+        <mat-icon>account_circle</mat-icon>
+    </button>
+}
 
 <mat-menu #menu xPosition="before" class="user-badge__menu">
     <div class="user-badge__menu-title">
@@ -28,3 +35,36 @@
         </button>
     }
 </mat-menu>
+
+<ng-template #sheet>
+    <div class="user-sheet__header">
+        <mat-icon>account_circle</mat-icon>
+        <span class="user-sheet__name">{{getUsername()}}</span>
+        <button matIconButton type="button" aria-label="Close" i18n-aria-label mat-dialog-close>
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <mat-nav-list>
+        <a mat-list-item routerLink="/user" mat-dialog-close>
+            <mat-icon matListItemIcon>account_circle</mat-icon>
+            <span matListItemTitle i18n>Profile</span>
+        </a>
+    </mat-nav-list>
+    <mat-divider />
+    <mat-action-list role="radiogroup" aria-labelledby="user-sheet-theme">
+        <h2 class="user-sheet__section" id="user-sheet-theme" i18n>Theme</h2>
+        @for (option of themes; track option.value) {
+            <button mat-list-item type="button" role="radio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
+                <mat-icon matListItemIcon>{{ theme() === option.value ? 'check' : option.icon }}</mat-icon>
+                <span matListItemTitle>{{ option.label }}</span>
+            </button>
+        }
+    </mat-action-list>
+    <mat-divider />
+    <mat-action-list>
+        <button mat-list-item type="button" (click)="logout()">
+            <mat-icon matListItemIcon>exit_to_app</mat-icon>
+            <span matListItemTitle i18n>Logout</span>
+        </button>
+    </mat-action-list>
+</ng-template>

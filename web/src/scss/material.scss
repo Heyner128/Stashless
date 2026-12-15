@@ -206,6 +206,12 @@ html {
   overflow: visible;
 }
 
+// Menu icons: Material sizes their box from the token but leaves the glyph at 24px, which then
+// spills out of the 16px box and is clipped.
+.mat-mdc-menu-item .mat-icon {
+  font-size: var(--mat-menu-item-icon-size);
+}
+
 // Button variants (Material buttons + one of these classes).
 .button-danger {
   @include mat.button-overrides((filled-container-color: $color-error));
