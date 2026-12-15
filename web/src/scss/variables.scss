@@ -63,6 +63,13 @@ $color-background: var(--color-background);
 $color-black: var(--color-black);
 $color-white: var(--color-white);
 
+// Sizes follow GitHub's (Primer): 14px text, 32px controls, 6px radius, and its breakpoints.
+$radius: 6px;
+$control-height: 32px;
+$breakpoint-sm: 544px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1012px;
+
 $size-xxsmall: 0.5rem;
 $size-xsmall: 0.75rem;
 $size-small: 0.875rem;

@@ -8,22 +8,20 @@
 .card {
     @include mat.card-overrides((
         outlined-outline-color: color-mix(in srgb, $color-grey 30%, transparent),
-        outlined-container-elevation: 0 2px 4px rgba(0, 0, 0, 0.1),
     ));
     align-self: center;
     padding: var(--size-medium);
     flex-direction: row;
     justify-content: space-between;
     gap: var(--size-medium);
-    width: min(calc(20 * var(--size-xxlarge)), 100%);
-    min-height: calc(4 * var(--size-xxlarge));
+    width: min(640px, 100%);
     box-sizing: border-box;
-    margin-bottom: var(--size-xxlarge);
+    margin-bottom: var(--size-medium);
 }
 
 .card__content {
     align-self: stretch;
-    width: 70%;
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -44,8 +42,18 @@
     font-weight: bold;
 }
 
+.card p {
+    margin: var(--size-xxsmall) 0 var(--size-medium);
+    color: var(--color-grey-dark);
+}
+
 .card img {
-    width: calc(6 * var(--size-xxlarge));
-    height: calc(4 * var(--size-xxlarge));
-    border-radius: var(--size-small);
+    width: 144px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: $radius;
+
+    @media (max-width: $breakpoint-sm) {
+        display: none;
+    }
 }

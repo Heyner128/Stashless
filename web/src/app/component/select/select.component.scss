@@ -17,8 +17,8 @@ app-select {
         outline-offset: 2px;
     }
 
-    // mat-select's 24px trigger: 12px + 24px + 12px = the 48px of the text inputs.
-    @include mat.form-field-overrides((container-vertical-padding: 12px));
+    // mat-select's 24px trigger: 4px + 24px + 4px = the 32px of the text inputs.
+    @include mat.form-field-overrides((container-vertical-padding: 4px));
 
     .mat-mdc-select-disabled {
         color: $color-grey-light;

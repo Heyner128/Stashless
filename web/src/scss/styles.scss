@@ -73,21 +73,59 @@ html, body {
     }
 }
 
+// GitHub's type scale: 14px body, 20px page titles, 16px section titles.
 body {
     margin: 0;
     overflow-x: hidden;
+    font-size: var(--size-small);
+    line-height: 1.5;
+    color: var(--color-black);
 }
 
 h1 {
-    font-size: var(--size-xlarge);
-    font-weight: 500;
-    margin-block: var(--size-xsmall);
+    font-size: var(--size-large);
+    font-weight: 600;
+    line-height: 1.25;
+    margin-block: 0;
 }
 
 h2 {
     font-size: var(--size-medium);
-    font-weight: bold;
-    margin-block: var(--size-xsmall);
+    font-weight: 600;
+    line-height: 1.25;
+    margin-block: 0 var(--size-xxsmall);
+}
+
+// Page title row: title (+ subtitle) and actions, wrapping under each other on narrow screens.
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--size-xxsmall) var(--size-medium);
+    padding-bottom: var(--size-xxsmall);
+    margin-bottom: var(--size-medium);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+
+    h2 {
+        font-size: var(--size-small);
+        font-weight: 400;
+        color: var(--color-grey-dark);
+        margin: var(--size-xxsmall) 0 0;
+    }
+}
+
+// Section title at the top of a card (e.g. "Options").
+.mat-mdc-card > h2:first-child {
+    margin-top: var(--size-medium);
+}
+
+// GitHub's Box: bordered, rounded container for lists; scrolls sideways if a table still doesn't fit.
+.box {
+    border: 1px solid color-mix(in srgb, var(--color-black) 15%, transparent);
+    border-radius: 6px;
+    overflow-x: auto;
+    background-color: var(--color-white);
 }
 
 

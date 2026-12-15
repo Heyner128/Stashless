@@ -10,8 +10,8 @@
     position: sticky;
     top: 0;
     justify-content: space-between;
-    padding: var(--size-xxsmall) var(--size-large);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 0 var(--size-medium);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
     z-index: 2;
 }
 
@@ -25,13 +25,7 @@
 
 .header__menu {
     display: none;
-    width: calc(2 * var(--size-medium) + 4px);
-    height: 100%;
-    border-radius: var(--size-xsmall);
-
-    --mat-icon-button-state-layer-size: 100%;
-
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-md) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -47,22 +41,21 @@
 }
 
 .header__logo {
-    height: calc(4 * var(--size-medium));
     display: flex;
-    gap: var(--size-small);
+    gap: var(--size-xxsmall);
     align-items: center;
 }
 
 .header__logo-icon {
-    height: 50%;
+    height: 32px;
     width: auto;
 }
 
 .header__logo-text {
-    height: 40%;
+    height: 20px;
     width: auto;
 
-    @media screen and (max-width: 768px) {
+    @media (max-width: $breakpoint-sm) {
         display: none;
     }
 }
@@ -71,17 +64,29 @@
     flex: 1;
 }
 
+.nav {
+    border-right: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
+}
+
 .nav mat-nav-list {
-    padding: var(--size-small) var(--size-medium);
+    padding: var(--size-medium) var(--size-xxsmall);
 }
 
 .nav .mat-mdc-list-item {
-    margin-bottom: 0;
+    margin-bottom: 2px;
 }
 
+// GitHub's content gutters: 16px on phones, 24px on tablets, 32px on desktops.
 .content {
     display: flex;
     flex-direction: column;
-    padding: var(--size-large) var(--size-xxlarge);
+    padding: var(--size-medium);
     box-sizing: border-box;
+
+    @media (min-width: $breakpoint-md) {
+        padding: var(--size-xlarge);
+    }
+    @media (min-width: $breakpoint-lg) {
+        padding: var(--size-xxlarge);
+    }
 }

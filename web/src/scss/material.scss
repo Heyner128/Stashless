@@ -26,31 +26,31 @@ html {
 
   // Buttons: 0.25rem radius, compact 0.5rem padding, darken on hover.
   @include mat.button-overrides((
-    filled-container-shape: calc(0.5 * #{$size-xxsmall}),
-    filled-container-height: 32px,
-    filled-horizontal-padding: $size-xxsmall,
+    filled-container-shape: $radius,
+    filled-container-height: $control-height,
+    filled-horizontal-padding: 12px,
     filled-label-text-size: $size-small,
-    filled-label-text-weight: 400,
+    filled-label-text-weight: 500,
     filled-label-text-tracking: normal,
     filled-container-color: $color-secondary,
     filled-state-layer-color: $color-black,
     filled-hover-state-layer-opacity: 0.08,
-    outlined-container-shape: calc(0.5 * #{$size-xxsmall}),
-    outlined-container-height: 36px,
-    outlined-horizontal-padding: $size-xxsmall,
+    outlined-container-shape: $radius,
+    outlined-container-height: $control-height,
+    outlined-horizontal-padding: 12px,
     outlined-label-text-size: $size-small,
-    outlined-label-text-weight: 400,
+    outlined-label-text-weight: 500,
     outlined-label-text-tracking: normal,
     outlined-label-text-color: $color-secondary,
     outlined-outline-color: $color-secondary,
     outlined-state-layer-color: $color-grey,
     outlined-hover-state-layer-opacity: 0.2,
-    text-container-shape: calc(0.5 * #{$size-xxsmall}),
+    text-container-shape: $radius,
     text-horizontal-padding: 0,
     text-with-icon-horizontal-padding: 0,
     text-icon-offset: 0,
     text-label-text-size: $size-small,
-    text-label-text-weight: 700,
+    text-label-text-weight: 500,
     text-label-text-tracking: normal,
     text-label-text-color: $color-secondary,
     text-hover-state-layer-opacity: 0,
@@ -60,8 +60,9 @@ html {
     text-touch-target-display: none,
   ));
   @include mat.icon-button-overrides((
-    container-shape: calc(0.5 * #{$size-xxsmall}),
-    state-layer-size: calc(1.5 * #{$size-xxlarge}),
+    container-shape: $radius,
+    state-layer-size: $control-height,
+    icon-size: 20px,
     icon-color: $color-black,
     state-layer-color: $color-black,
     hover-state-layer-opacity: 0.1,
@@ -69,9 +70,9 @@ html {
     touch-target-display: none,
   ));
 
-  // Inputs and selects: outlined, 0.5rem radius, 48px tall, label rendered above (not floating).
+  // Inputs and selects: outlined, 32px tall, 14px text, label rendered above (not floating).
   @include mat.form-field-overrides((
-    outlined-container-shape: $size-xxsmall,
+    outlined-container-shape: $radius,
     outlined-outline-color: color-mix(in srgb, $color-black 50%, transparent),
     outlined-hover-outline-color: color-mix(in srgb, $color-black 50%, transparent),
     outlined-focus-outline-color: transparent,
@@ -79,10 +80,10 @@ html {
     outlined-input-text-color: $color-black,
     outlined-input-text-placeholder-color: $color-grey,
     outlined-caret-color: $color-black,
-    container-height: calc(3 * #{$size-medium}),
-    container-vertical-padding: $size-small,
+    container-height: $control-height,
+    container-vertical-padding: 5px,
     container-text-size: $size-small,
-    container-text-line-height: 1.2,
+    container-text-line-height: 20px,
     container-text-tracking: normal,
     container-text-font: $font,
     enabled-select-arrow-color: $color-black,
@@ -108,12 +109,12 @@ html {
 
   // Chips: grey pills with white text (option values).
   @include mat.chips-overrides((
-    container-height: 26px,
-    container-shape-radius: $size-xxsmall,
+    container-height: 24px,
+    container-shape-radius: 12px,
     elevated-container-color: $color-grey,
     outline-width: 0,
     label-text-color: $color-white,
-    label-text-size: $size-small,
+    label-text-size: 12px,
     label-text-tracking: normal,
     with-trailing-icon-trailing-icon-color: $color-white,
     trailing-action-opacity: 1,
@@ -122,25 +123,26 @@ html {
     touch-target-display: none,
   ));
 
-  // Cards: white, hairline border, soft shadow, 0.875rem radius.
+  // Cards: hairline border, 6px radius, no shadow (GitHub's boxes).
   @include mat.card-overrides((
     outlined-container-color: $color-white,
     outlined-outline-color: color-mix(in srgb, $color-black 10%, $color-white),
-    outlined-container-shape: $size-small,
-    outlined-container-elevation: 0 1px 1px rgba(0, 0, 0, 0.1),
+    outlined-container-shape: $radius,
+    outlined-container-elevation: none,
   ));
 
-  // Tables: transparent, no row dividers, regular body text.
+  // Tables: 14px text, 40px rows, hairline dividers (list pages wrap them in a bordered box).
   @include mat.table-overrides((
     background-color: transparent,
-    row-item-outline-width: 0,
-    header-container-height: 45px,
-    row-item-container-height: 45px,
-    header-headline-size: $size-medium,
-    header-headline-weight: 700,
+    row-item-outline-width: 1px,
+    row-item-outline-color: color-mix(in srgb, $color-black 12%, transparent),
+    header-container-height: 40px,
+    row-item-container-height: 40px,
+    header-headline-size: $size-small,
+    header-headline-weight: 600,
     header-headline-tracking: normal,
     header-headline-color: $color-black,
-    row-item-label-text-size: $size-medium,
+    row-item-label-text-size: $size-small,
     row-item-label-text-tracking: normal,
     row-item-label-text-color: $color-black,
   ));
@@ -148,25 +150,25 @@ html {
   // Menus (user badge): white panel, 0.25rem radius, soft shadow.
   @include mat.menu-overrides((
     container-color: $color-white,
-    container-shape: calc(0.5 * #{$size-xxsmall}),
-    container-elevation-shadow: 0 2px 4px rgba(0, 0, 0, 0.1),
+    container-shape: $radius,
+    container-elevation-shadow: 0 8px 24px rgba(0, 0, 0, 0.12),
     item-label-text-size: $size-small,
     item-label-text-tracking: normal,
     item-label-text-color: $color-black,
     item-icon-color: $color-black,
-    item-icon-size: $size-xlarge,
+    item-icon-size: 16px,
     item-spacing: $size-xxsmall,
     item-leading-spacing: $size-small,
     item-with-icon-leading-spacing: $size-small,
     item-hover-state-layer-color: color-mix(in srgb, $color-black 10%, transparent),
   ));
 
-  // App shell: white 80px header, grey side navigation.
+  // App shell: 64px header (56px on phones), 256px side navigation with 32px items.
   @include mat.toolbar-overrides((
     container-background-color: $color-white,
     container-text-color: $color-black,
-    standard-height: calc(4 * #{$size-medium} + 2 * #{$size-xxsmall}),
-    mobile-height: calc(4 * #{$size-medium} + 2 * #{$size-xxsmall}),
+    standard-height: 64px,
+    mobile-height: 56px,
   ));
   @include mat.sidenav-overrides((
     container-width: calc(8 * #{$size-xxlarge}),
@@ -178,24 +180,24 @@ html {
     content-text-color: $color-black,
   ));
   @include mat.list-overrides((
-    list-item-container-shape: $size-xsmall,
-    list-item-one-line-container-height: calc(2 * #{$size-medium} + 1.5 * #{$size-large}),
-    list-item-label-text-size: $size-medium,
+    list-item-container-shape: $radius,
+    list-item-one-line-container-height: $control-height,
+    list-item-label-text-size: $size-small,
     list-item-label-text-tracking: normal,
     list-item-label-text-color: $color-black,
     list-item-hover-label-text-color: $color-black,
     list-item-focus-label-text-color: $color-black,
     list-item-leading-icon-color: $color-black,
     list-item-hover-leading-icon-color: $color-black,
-    list-item-leading-icon-size: calc(1.5 * #{$size-large}),
-    list-item-leading-icon-start-space: $size-medium,
-    list-item-leading-icon-end-space: $size-xxlarge,
+    list-item-leading-icon-size: 16px,
+    list-item-leading-icon-start-space: $size-xxsmall,
+    list-item-leading-icon-end-space: $size-xxsmall,
     list-item-hover-state-layer-color: $color-black,
-    list-item-hover-state-layer-opacity: 0.15,
+    list-item-hover-state-layer-opacity: 0.06,
     list-item-focus-state-layer-color: $color-black,
-    list-item-focus-state-layer-opacity: 0.15,
-    active-indicator-color: color-mix(in srgb, $color-black 15%, $color-background),
-    active-indicator-shape: $size-xsmall,
+    list-item-focus-state-layer-opacity: 0.06,
+    active-indicator-color: color-mix(in srgb, $color-black 10%, $color-background),
+    active-indicator-shape: $radius,
   ));
 }
 
@@ -224,14 +226,14 @@ html {
   width: 100%;
 
   .mdc-text-field--outlined {
-    padding-left: $size-small;
-    padding-right: $size-small;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   &.mat-focused .mdc-text-field--outlined {
     outline: 2px solid color-mix(in srgb, $color-secondary 50%, transparent);
     outline-offset: 2px;
-    border-radius: $size-xxsmall;
+    border-radius: $radius;
   }
 }
 
@@ -240,11 +242,11 @@ html {
   display: flex;
   flex-direction: column;
   gap: $size-xxsmall;
-  margin: $size-large 0;
+  margin: $size-medium 0;
 
   > label {
     font-size: $size-small;
-    font-weight: bold;
+    font-weight: 600;
   }
 }
 .field {

@@ -9,25 +9,35 @@
 
 .login-form {
     @include mat.card-overrides((
-        outlined-outline-width: 3px,
-        outlined-outline-color: color-mix(in srgb, $color-grey 50%, transparent),
-        outlined-container-shape: var(--size-xxsmall),
-        outlined-container-color: transparent,
+        outlined-outline-width: 1px,
+        outlined-outline-color: color-mix(in srgb, $color-black 15%, transparent),
+        outlined-container-shape: $radius,
+        outlined-container-color: $color-white,
         outlined-container-elevation: none,
     ));
-    margin-top: calc(2 * var(--size-xxlarge));
-    padding: var(--size-xxlarge);
+    // GitHub's sign-in box: 340px wide, 16px padding, hairline border.
+    box-sizing: border-box;
+    width: min(340px, calc(100% - 2 * var(--size-medium)));
+    margin-top: var(--size-xxlarge);
+    padding: var(--size-medium);
+
+    @media (max-width: $breakpoint-sm) {
+        margin-top: var(--size-medium);
+    }
 }
 
 .login-form :is(h1, h2, h3) {
-    margin-bottom: calc(2 * var(--size-large));
+    margin-bottom: var(--size-medium);
+    font-size: var(--size-xlarge);
+    font-weight: 300;
+    text-align: center;
 }
 
 .login-form form {
     display: flex;
     align-items: center;
     flex-direction: column;
-    gap: var(--size-large);
+    gap: var(--size-medium);
 }
 
 .login-form__input {
@@ -37,11 +47,15 @@
 
 .login-form__signup {
     text-decoration: underline;
-    color: blue;
 }
 
 .login-form__status {
     color: var(--color-error-dark);
     font-weight: bold;
     font-size: var(--size-small);
+}
+
+// Full-width submit, as on GitHub's sign-in box.
+.login-form__submit {
+    width: 100%;
 }

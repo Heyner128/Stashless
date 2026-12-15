@@ -1,18 +1,27 @@
-@use 'sass:color';
 @use 'variables' as *;
-
-.inventories__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
 
 .inventories__table {
     width: 100%;
 
     th, td {
-        text-align: center;
-        padding: var(--size-xsmall) var(--size-small);
+        text-align: left;
+        padding: var(--size-xxsmall) var(--size-medium);
+    }
+
+    td.mat-column-name {
+        font-weight: 600;
+    }
+
+    // Like GitHub's lists, narrow screens keep only the main columns.
+    @media (max-width: $breakpoint-md) {
+        .mat-column-description, .mat-column-updatedAt {
+            display: none;
+        }
+    }
+    @media (max-width: $breakpoint-sm) {
+        .mat-column-brand {
+            display: none;
+        }
     }
 }
 
@@ -21,9 +30,14 @@
 }
 
 .inventories__table-row:hover {
-    background-color: color-mix(in srgb, $color-black 10%, $color-white);
+    background-color: color-mix(in srgb, $color-black 4%, $color-white);
 }
 
 .inventories__table-row--merged td {
     text-align: center;
+    color: var(--color-grey-dark);
+}
+
+.inventories__table-row:last-of-type td {
+    border-bottom: none;
 }
