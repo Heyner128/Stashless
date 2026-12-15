@@ -56,24 +56,11 @@
             type="number"
             [id]="id + '-costPrice'"
             name="costPrice"
+            step="0.01"
+            min="0"
             [defaultValue]="item().costPrice"
             (change)="onCostPriceChange($event)"
             (input)="onCostPriceChange($event)"
-            required
-        >
-    </mat-form-field>
-</div>
-<div class="field">
-    <label [for]="id + '-amountAvailable'" i18n>Amount Available</label>
-    <mat-form-field>
-        <input
-            matInput
-            type="number"
-            [id]="id + '-amountAvailable'"
-            name="amountAvailable"
-            [defaultValue]="item().amountAvailable"
-            (change)="onAmountAvailableChange($event)"
-            (input)="onAmountAvailableChange($event)"
             required
         >
     </mat-form-field>

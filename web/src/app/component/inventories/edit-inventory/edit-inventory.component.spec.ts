@@ -59,7 +59,6 @@ const MOCK_OPTIONS: Option[] = [{
 const MOCK_INVENTORY_ITEM: NewItem = {
     name: "Item 1",
     productUuid: MOCK_PRODUCT.id,
-    amountAvailable: 10,
     costPrice: 100,
     marginPercentage: 20,
     quantity: 1,
@@ -87,7 +86,6 @@ describe('EditInventoryComponent', () => {
     let deleteButton: HTMLButtonElement | null;
 
     let itemNameInput: HTMLInputElement | null;
-    let itemAmountAvailableInput: HTMLInputElement | null;
     let itemCostPriceInput: HTMLInputElement | null;
     let itemMarginPercentageInput: HTMLInputElement | null;
     let itemQuantityInput: HTMLInputElement | null;
@@ -143,7 +141,6 @@ describe('EditInventoryComponent', () => {
                 uuid: "sku-123",
                 productUuid: MOCK_PRODUCT.id,
                 name: MOCK_INVENTORY_ITEM.name,
-                amountAvailable: MOCK_INVENTORY_ITEM.amountAvailable,
                 costPrice: MOCK_INVENTORY_ITEM.costPrice,
                 marginPercentage: MOCK_INVENTORY_ITEM.marginPercentage,
                 options: MOCK_INVENTORY_ITEM.options,
@@ -173,7 +170,6 @@ describe('EditInventoryComponent', () => {
 
     function searchForItemInputs() {
         itemNameInput = harness.routeNativeElement!.querySelector("app-item-form input[name='name']");
-        itemAmountAvailableInput = harness.routeNativeElement!.querySelector("app-item-form input[name='amountAvailable']");
         itemCostPriceInput = harness.routeNativeElement!.querySelector("app-item-form input[name='costPrice']");
         itemMarginPercentageInput = harness.routeNativeElement!.querySelector("app-item-form input[name='marginPercentage']");
         itemQuantityInput = harness.routeNativeElement!.querySelector("app-item-form input[name='quantity']");
@@ -196,7 +192,6 @@ describe('EditInventoryComponent', () => {
         InputTesting.insertText(nameInput!, MOCK_INVENTORY.name);
         InputTesting.insertText(descriptionInput!, MOCK_INVENTORY.description);
         InputTesting.insertText(itemNameInput!, MOCK_INVENTORY_ITEM.name);
-        InputTesting.insertText(itemAmountAvailableInput!, MOCK_INVENTORY_ITEM.amountAvailable.toString());
         InputTesting.insertText(itemCostPriceInput!, MOCK_INVENTORY_ITEM.costPrice.toString());
         InputTesting.insertText(itemMarginPercentageInput!, MOCK_INVENTORY_ITEM.marginPercentage.toString());
         InputTesting.insertText(itemQuantityInput!, MOCK_INVENTORY_ITEM.quantity.toString());
@@ -212,7 +207,6 @@ describe('EditInventoryComponent', () => {
         expect(nameInput?.value).toBe(MOCK_INVENTORY.name);
         expect(descriptionInput?.value).toBe(MOCK_INVENTORY.description);
         expect(itemNameInput?.value).toBe(MOCK_INVENTORY_ITEM.name);
-        expect(itemAmountAvailableInput?.value).toBe(MOCK_INVENTORY_ITEM.amountAvailable.toString());
         expect(itemCostPriceInput?.value).toBe(MOCK_INVENTORY_ITEM.costPrice.toString());
         expect(itemMarginPercentageInput?.value).toBe(MOCK_INVENTORY_ITEM.marginPercentage.toString());
         expect(itemQuantityInput?.value).toBe(MOCK_INVENTORY_ITEM.quantity.toString());

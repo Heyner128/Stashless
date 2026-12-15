@@ -1,0 +1,105 @@
+databaseChangeLog:
+  # Stock history: every quantity change is a movement. sku_id has no foreign key, so the history
+  # outlives a removed item (sku_name keeps its name).
+  - changeSet:
+      id: stock-movements
+      author: heyner
+      changes:
+        - createTable:
+            tableName: stock_movement
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: stock_movement_pkey
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: inventory_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_stock_movement_inventory
+                    referencedTableName: inventory
+                    referencedColumnNames: id
+              - column:
+                  name: sku_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sku_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity_change
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity_after
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: stock_movement
+            indexName: idx_stock_movement_inventory_created
+            columns:
+              - column:
+                  name: inventory_id
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: stock_movement
+            indexName: idx_stock_movement_sku_created
+            columns:
+              - column:
+                  name: sku_id
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: stock_movement
+            indexName: idx_stock_movement_user
+            columns:
+              - column:
+                  name: user_id
+  # Existing quantities become a "Starting stock" movement, so every SKU's history adds up.
+  - changeSet:
+      id: stock-movements-starting-stock
+      author: heyner
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO stock_movement
+                (id, user_id, inventory_id, sku_id, sku_name, quantity_change, quantity_after,
+                 reason, created_by, created_at)
+              SELECT gen_random_uuid(), i.user_id, i.id, it.sku_id, s.name, it.quantity, it.quantity,
+                     'STARTING', u.username, COALESCE(i.created_at, now())
+              FROM inventory_items it
+              JOIN inventory i ON i.id = it.inventory_id
+              JOIN sku s ON s.id = it.sku_id
+              JOIN application_user u ON u.id = i.user_id
+              WHERE it.quantity <> 0

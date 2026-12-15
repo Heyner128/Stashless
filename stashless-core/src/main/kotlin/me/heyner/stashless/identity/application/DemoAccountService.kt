@@ -3,6 +3,7 @@ package me.heyner.stashless.identity.application
 import jakarta.persistence.EntityManager
 import java.math.BigDecimal
 import java.security.MessageDigest
+import java.time.Duration
 import java.time.Instant
 import java.util.HexFormat
 import me.heyner.stashless.catalog.domain.Option
@@ -15,6 +16,9 @@ import me.heyner.stashless.identity.domain.User
 import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.inventory.domain.Inventory
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.MovementReason
+import me.heyner.stashless.inventory.domain.StockMovement
+import me.heyner.stashless.inventory.domain.StockMovementRepository
 import org.slf4j.LoggerFactory
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -32,6 +36,7 @@ class DemoAccountService(
   private val optionRepository: OptionRepository,
   private val skuRepository: SKURepository,
   private val inventoryRepository: InventoryRepository,
+  private val movementRepository: StockMovementRepository,
   private val passwordEncoder: PasswordEncoder,
   private val entityManager: EntityManager,
 ) {
@@ -51,7 +56,7 @@ class DemoAccountService(
       }
     val newToken = User.randomString(32)
     val user = userRepository.save(User.demo(hash(newToken), now, passwordEncoder))
-    addSampleData(user.id!!)
+    addSampleData(user, now)
     logger.info("Created demo account {}", user.username)
     return Demo(user, newToken)
   }
@@ -69,6 +74,7 @@ class DemoAccountService(
     val products = "SELECT product_id FROM product WHERE user_id IN (:ids)"
     // The foreign keys don't cascade: children first.
     listOf(
+        "DELETE FROM stock_movement WHERE user_id IN (:ids)",
         "DELETE FROM inventory_items WHERE inventory_id IN " +
           "(SELECT id FROM inventory WHERE user_id IN (:ids))",
         "DELETE FROM inventory WHERE user_id IN (:ids)",
@@ -86,7 +92,8 @@ class DemoAccountService(
     return expired.map { it.username }
   }
 
-  private fun addSampleData(userId: Long) {
+  private fun addSampleData(user: User, now: Instant) {
+    val userId = user.id!!
     val shirt =
       productRepository.save(
         Product(userId, "Classic T-shirt", "Organic cotton crew neck", "Northwind")
@@ -120,21 +127,64 @@ class DemoAccountService(
       productRepository.save(Product(userId, "Dot grid notebook", "A5, 120 pages", "Paperhouse"))
     val notebookSku = skuRepository.save(SKU(notebook.id!!, "NOTEBOOK-A5", BigDecimal("2.80"), 200))
 
-    inventoryRepository.save(
-      Inventory(userId, "Warehouse", "Main stock").apply {
-        shirts.forEachIndexed { i, sku -> stock(sku.id!!, 40 + i * 12) }
-        mugs.forEach { stock(it.id!!, 60) }
-        stock(notebookSku.id!!, 150)
+    val warehouse = inventoryRepository.save(Inventory(userId, "Warehouse", "Main stock"))
+    val shop = inventoryRepository.save(Inventory(userId, "Shop", "Front of store"))
+    val stock =
+      listOf(
+        shirts.mapIndexed { i, sku -> Triple(warehouse, sku, 40 + i * 12) },
+        mugs.map { Triple(warehouse, it, 60) },
+        listOf(
+          Triple(warehouse, notebookSku, 150),
+          Triple(shop, shirts[1], 6),
+          Triple(shop, shirts[3], 3),
+          Triple(shop, mugs[0], 12),
+          Triple(shop, notebookSku, 0),
+        ),
+      )
+    movementRepository.saveAll(
+      stock.flatten().flatMapIndexed { i, (inventory, sku, quantity) ->
+        sampleHistory(inventory, sku, quantity, user.username, now, i)
       }
     )
-    inventoryRepository.save(
-      Inventory(userId, "Shop", "Front of store").apply {
-        stock(shirts[1].id!!, 6)
-        stock(shirts[3].id!!, 3)
-        stock(mugs[0].id!!, 12)
-        stock(notebookSku.id!!, 0)
+  }
+
+  /**
+   * About four weeks of movements for one item: a delivery, then a few counts down that end at
+   * [quantity]. Varied by [seed] so the items don't all look alike.
+   */
+  private fun sampleHistory(
+    inventory: Inventory,
+    sku: SKU,
+    quantity: Int,
+    by: String,
+    now: Instant,
+    seed: Int,
+  ): List<StockMovement> {
+    val drops = listOf(3 + seed % 4, 2 + seed % 3, 4 + seed % 5)
+    val hours = seed * 3L
+    var onHand = quantity + drops.sum()
+    val received =
+      inventory.stock(
+        sku.id!!,
+        sku.name,
+        onHand,
+        MovementReason.RECEIVED,
+        by,
+        now.minus(Duration.ofDays(28)).plus(Duration.ofHours(hours)),
+      )
+    val adjusted =
+      drops.zip(listOf(20L, 12L, 5L)).mapNotNull { (drop, daysAgo) ->
+        onHand -= drop
+        inventory.stock(
+          sku.id!!,
+          sku.name,
+          onHand,
+          MovementReason.ADJUSTED,
+          by,
+          now.minus(Duration.ofDays(daysAgo)).plus(Duration.ofHours(hours)),
+        )
       }
-    )
+    return listOfNotNull(received) + adjusted
   }
 
   companion object {

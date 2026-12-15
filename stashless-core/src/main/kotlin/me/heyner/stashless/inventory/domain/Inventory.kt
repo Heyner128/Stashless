@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.MapKeyColumn
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import java.time.Instant
 import java.util.Collections
 import java.util.Date
 import java.util.UUID
@@ -72,9 +73,22 @@ class Inventory(ownerId: Long, name: String, description: String?) {
 
   fun skuIds(): Set<UUID> = Collections.unmodifiableSet(_items.keys)
 
-  /** Adds the SKU or sets its quantity if already stocked. */
-  fun stock(skuId: UUID, quantity: Int) {
+  /**
+   * Adds the SKU or sets its quantity, the only way to change one: the change is returned as a
+   * movement for the caller to save, or `null` when the quantity stays the same.
+   */
+  fun stock(
+    skuId: UUID,
+    skuName: String,
+    quantity: Int,
+    reason: MovementReason,
+    by: String,
+    at: Instant = Instant.now(),
+  ): StockMovement? {
+    require(quantity >= 0) { "A quantity can't be negative" }
+    val change = quantity - (_items[skuId] ?: 0)
     _items[skuId] = quantity
+    return if (change == 0) null else movement(skuId, skuName, change, quantity, reason, by, at)
   }
 
   /**
@@ -88,11 +102,36 @@ class Inventory(ownerId: Long, name: String, description: String?) {
   /**
    * Removes the SKU from this inventory.
    *
+   * @return the [MovementReason.REMOVED] movement, or `null` if none was left
    * @throws EntityNotFoundException if the SKU is not stocked here
    */
-  fun unstock(skuId: UUID) {
-    _items.remove(skuId) ?: throw EntityNotFoundException("error.inventory.itemNotFound")
+  fun unstock(skuId: UUID, skuName: String, by: String): StockMovement? {
+    val quantity =
+      _items.remove(skuId) ?: throw EntityNotFoundException("error.inventory.itemNotFound")
+    return if (quantity == 0) null
+    else movement(skuId, skuName, -quantity, 0, MovementReason.REMOVED, by, Instant.now())
   }
+
+  private fun movement(
+    skuId: UUID,
+    skuName: String,
+    change: Int,
+    quantityAfter: Int,
+    reason: MovementReason,
+    by: String,
+    at: Instant,
+  ) =
+    StockMovement(
+      userId,
+      checkNotNull(id) { "Save the inventory before changing its stock" },
+      skuId,
+      skuName,
+      change,
+      quantityAfter,
+      reason,
+      by,
+      at,
+    )
 
   final override fun equals(other: Any?): Boolean =
     this === other ||

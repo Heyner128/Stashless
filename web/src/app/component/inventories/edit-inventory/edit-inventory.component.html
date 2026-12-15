@@ -4,6 +4,9 @@
             <mat-icon>arrow_back</mat-icon>
         </a>
         <h1>{{title}}</h1>
+        @if (inventoryId) {
+            <a matButton="outlined" class="inventory-form__history" [routerLink]="['/inventories', inventoryId, 'history']" i18n>History</a>
+        }
     </div>
     <mat-card appearance="outlined" class="inventory-form__fields">
         <div class="field">
@@ -25,6 +28,9 @@
             <app-item-form
                 [(item)]="inventoryItems()[$index]"
             />
+            @if (item.uuid) {
+                <a class="inventory-form__item-history" [routerLink]="['/inventories', inventoryId, 'history']" [queryParams]="{ sku: item.uuid }" i18n>History of this item</a>
+            }
         }
         <div class="inventory-form__items-buttons">
             <button matButton class="inventory-form__add-item button-text-secondary" type="button" (click)="addItem()">

@@ -1,3 +1,4 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { InventoriesService } from './inventories.service';
@@ -62,7 +63,6 @@ const MOCK_INVENTORY_ITEMS: Item[] = [
         productUuid: MOCK_PRODUCT_UUID,
         name: "SKU 1",
         costPrice: 100,
-        amountAvailable: 50,
         marginPercentage: 20,
         options: {
             option1: "value1",
@@ -75,7 +75,6 @@ const MOCK_INVENTORY_ITEMS: Item[] = [
         productUuid: MOCK_PRODUCT_UUID,
         name: "SKU 2",
         costPrice: 200,
-        amountAvailable: 30,
         marginPercentage: 25,
         options: {
             option1: "value2",
@@ -255,7 +254,6 @@ describe('InventoriesService', () => {
             productUuid: MOCK_PRODUCT_UUID,
             name: MOCK_INVENTORY_ITEMS[0].name,
             costPrice: MOCK_INVENTORY_ITEMS[0].costPrice,
-            amountAvailable: MOCK_INVENTORY_ITEMS[0].amountAvailable,
             marginPercentage: MOCK_INVENTORY_ITEMS[0].marginPercentage,
             options: MOCK_INVENTORY_ITEMS[0].options,
             quantity: MOCK_INVENTORY_ITEMS[0].quantity
@@ -263,7 +261,6 @@ describe('InventoriesService', () => {
         service.createInventoryItem(MOCK_INVENTORIES[0].id, newItem).subscribe((item: Item) => {
             expect(item.name).toEqual(newItem.name);
             expect(item.costPrice).toEqual(newItem.costPrice);
-            expect(item.amountAvailable).toEqual(newItem.amountAvailable);
             expect(item.marginPercentage).toEqual(newItem.marginPercentage);
             expect(item.options).toEqual(newItem.options);
             expect(item.quantity).toEqual(newItem.quantity);
@@ -280,7 +277,6 @@ describe('InventoriesService', () => {
             productUuid: MOCK_PRODUCT_UUID,
             name: MOCK_INVENTORY_ITEMS[0].name,
             costPrice: MOCK_INVENTORY_ITEMS[0].costPrice,
-            amountAvailable: MOCK_INVENTORY_ITEMS[0].amountAvailable,
             marginPercentage: MOCK_INVENTORY_ITEMS[0].marginPercentage,
             options: MOCK_INVENTORY_ITEMS[0].options,
             quantity: MOCK_INVENTORY_ITEMS[0].quantity,
@@ -319,5 +315,16 @@ describe('InventoriesService', () => {
             }
         });
         apiTesting.expectUnsuccessfulApiResponse();
+    });
+
+    it("should ask for one item's movements, one page at a time", () => {
+        const page = { items: [], page: 2, totalPages: 3 };
+        service.getMovements(MOCK_INVENTORIES[0].id, { sku: "sku-1", page: 2 }).subscribe((result) => {
+            expect(result).toEqual(page);
+        });
+        const request = TestBed.inject(HttpTestingController).expectOne((req) => req.url.endsWith(`/inventory/${MOCK_INVENTORIES[0].id}/movements`));
+        expect(request.request.params.get("sku")).toBe("sku-1");
+        expect(request.request.params.get("page")).toBe("2");
+        request.flush(page);
     });
 });

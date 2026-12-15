@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { map, Observable, switchMap } from 'rxjs';
 import type { Inventory } from '../model/inventory';
 import { Item, NewItem } from '../model/item';
+import type { MovementPage } from '../model/movement';
 
 @Injectable({
   providedIn: "root",
@@ -98,6 +99,16 @@ export class InventoriesService {
       }
     ).pipe(
       map(() => ({})),
+    );
+  }
+
+  /** The inventory's stock history, newest first; only one item's when `sku` is given. */
+  getMovements(inventoryUuid: string, query: { sku?: string; page?: number } = {}): Observable<MovementPage> {
+    const params: Record<string, string | number> = { page: query.page ?? 0 };
+    if (query.sku) params['sku'] = query.sku;
+    return this.httpClient.get<MovementPage>(
+      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/movements`,
+      { params },
     );
   }
 

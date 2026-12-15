@@ -28,6 +28,11 @@ export const routes: Routes = [
           import('./component/inventories/edit-inventory/edit-inventory.component').then((m) => m.EditInventoryComponent),
       },
       {
+        path: 'inventories/:id/history',
+        loadComponent: () =>
+          import('./component/inventories/inventory-history/inventory-history.component').then((m) => m.InventoryHistoryComponent),
+      },
+      {
         path: 'products',
         loadComponent: () => import('./component/products/products.component').then((m) => m.ProductsComponent),
       },

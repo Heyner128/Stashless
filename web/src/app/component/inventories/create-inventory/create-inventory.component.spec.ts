@@ -56,7 +56,6 @@ const MOCK_OPTIONS: Option[] = [{
 const MOCK_INVENTORY_ITEM: NewItem = {
     productUuid: MOCK_PRODUCT.id,
     name: "Item 1",
-    amountAvailable: 10,
     costPrice: 100,
     marginPercentage: 20,
     quantity: 1,
@@ -80,7 +79,6 @@ describe('CreateInventoryComponent', () => {
     let submitButton: HTMLButtonElement | null;
 
     let itemNameInput: HTMLInputElement | null;
-    let itemAmountAvailableInput: HTMLInputElement | null;
     let itemCostPriceInput: HTMLInputElement | null;
     let itemMarginPercentageInput: HTMLInputElement | null;
     let itemQuantityInput: HTMLInputElement | null;
@@ -149,7 +147,6 @@ describe('CreateInventoryComponent', () => {
 
     function searchForItemInputs() {
         itemNameInput = harness.routeNativeElement!.querySelector("app-item-form input[name='name']");
-        itemAmountAvailableInput = harness.routeNativeElement!.querySelector("app-item-form input[name='amountAvailable']");
         itemCostPriceInput = harness.routeNativeElement!.querySelector("app-item-form input[name='costPrice']");
         itemMarginPercentageInput = harness.routeNativeElement!.querySelector("app-item-form input[name='marginPercentage']");
         itemQuantityInput = harness.routeNativeElement!.querySelector("app-item-form input[name='quantity']");
@@ -168,7 +165,6 @@ describe('CreateInventoryComponent', () => {
         InputTesting.insertText(nameInput!, MOCK_INVENTORY.name);
         InputTesting.insertText(descriptionInput!, MOCK_INVENTORY.description);
         InputTesting.insertText(itemNameInput!, MOCK_INVENTORY_ITEM.name);
-        InputTesting.insertText(itemAmountAvailableInput!, MOCK_INVENTORY_ITEM.amountAvailable.toString());
         InputTesting.insertText(itemCostPriceInput!, MOCK_INVENTORY_ITEM.costPrice.toString());
         InputTesting.insertText(itemMarginPercentageInput!, MOCK_INVENTORY_ITEM.marginPercentage.toString());
         InputTesting.insertText(itemQuantityInput!, MOCK_INVENTORY_ITEM.quantity.toString());

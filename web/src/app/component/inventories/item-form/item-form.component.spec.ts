@@ -41,7 +41,6 @@ const MOCK_OPTIONS: Option[] = [{
 const MOCK_INVENTORY_ITEM: NewItem = {
     productUuid: MOCK_PRODUCT.id,
     name: "Item 1",
-    amountAvailable: 10,
     costPrice: 100,
     marginPercentage: 20,
     quantity: 1,

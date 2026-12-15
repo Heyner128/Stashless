@@ -16,8 +16,11 @@ import me.heyner.stashless.inventory.application.dto.InventoryInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemOutputDto
 import me.heyner.stashless.inventory.application.dto.InventoryOutputDto
+import me.heyner.stashless.inventory.application.dto.MovementPageDto
 import me.heyner.stashless.inventory.domain.Inventory
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.MovementReason
+import me.heyner.stashless.inventory.domain.StockMovementRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -45,6 +48,7 @@ class InventoryIntegrationTests {
   @Autowired lateinit var mvc: MockMvc
 
   @Autowired lateinit var inventoryRepository: InventoryRepository
+  @Autowired lateinit var movementRepository: StockMovementRepository
 
   @Autowired lateinit var productRepository: ProductRepository
 
@@ -60,6 +64,7 @@ class InventoryIntegrationTests {
 
   @BeforeEach
   fun setup() {
+    movementRepository.deleteAll()
     inventoryRepository.deleteAll()
     skuRepository.deleteAll()
     optionRepository.deleteAll()
@@ -361,5 +366,111 @@ class InventoryIntegrationTests {
     val inventory = inventoryRepository.save(Inventory(userService.idOf("test"), "Private", null))
 
     mvc.perform(get("/users/other/inventory/${inventory.id}")).andExpect(status().isNotFound())
+  }
+
+  private fun movements(inventoryId: UUID?, query: String = ""): MovementPageDto =
+    objectMapper.readValue(
+      mvc
+        .perform(get("/users/test/inventory/$inventoryId/movements$query"))
+        .andExpect(status().isOk())
+        .andReturn()
+        .response
+        .contentAsString,
+      MovementPageDto::class.java,
+    )
+
+  private fun putItem(inventoryId: UUID?, itemId: UUID?, item: InventoryItemInputDto) {
+    mvc
+      .perform(
+        put("/users/test/inventory/$inventoryId/item/$itemId")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content(objectMapper.writeValueAsString(item))
+      )
+      .andExpect(status().isOk())
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun everyQuantityChangeIsAMovement() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    val item = addItem(inventory.id, itemInput(product, option))
+    putItem(inventory.id, item.uuid, itemInput(product, option).apply { quantity = 5 })
+    putItem(inventory.id, item.uuid, itemInput(product, option).apply { quantity = 5 })
+    mvc
+      .perform(delete("/users/test/inventory/${inventory.id}/item/${item.uuid}"))
+      .andExpect(status().isNoContent())
+
+    val history = movements(inventory.id).items
+    assertEquals(
+      listOf(
+        Triple(MovementReason.REMOVED, -5, 0),
+        Triple(MovementReason.ADJUSTED, -94, 5),
+        Triple(MovementReason.RECEIVED, 99, 99),
+      ),
+      history.map { Triple(it.reason, it.change, it.quantityAfter) },
+    )
+    assertTrue(history.all { it.skuName == "Shirt" && it.createdBy == "test" })
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun historyIsPagedAndFilteredByItem() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    val first = addItem(inventory.id, itemInput(product, option))
+    addItem(inventory.id, itemInput(product, option).apply { name = "Other shirt" })
+
+    assertEquals(2, movements(inventory.id).items.size)
+    val onePerPage = movements(inventory.id, "?size=1&page=1")
+    assertEquals(1, onePerPage.items.size)
+    assertEquals(2, onePerPage.totalPages)
+    val filtered = movements(inventory.id, "?sku=${first.uuid}").items
+    assertEquals(listOf(first.uuid), filtered.map { it.skuId })
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun latestMovementMatchesTheStockedQuantity() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    val item = addItem(inventory.id, itemInput(product, option))
+    listOf(40, 70, 0, 12).forEach {
+      putItem(inventory.id, item.uuid, itemInput(product, option).apply { quantity = it })
+    }
+
+    val history = movements(inventory.id).items
+    assertEquals(12, history.first().quantityAfter)
+    assertEquals(12, history.sumOf { it.change })
+    assertEquals(12, items(inventory.id).single().quantity)
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun deletingAnInventoryDeletesItsHistory() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    addItem(inventory.id, itemInput(product, option))
+
+    mvc.perform(delete("/users/test/inventory/${inventory.id}")).andExpect(status().isNoContent())
+
+    assertEquals(0, movementRepository.count())
+  }
+
+  @Test
+  @WithMockUser(username = "other")
+  fun cannotReadAnotherUsersHistory() {
+    val inventory = inventoryRepository.save(Inventory(userService.idOf("test"), "Private", null))
+
+    mvc
+      .perform(get("/users/other/inventory/${inventory.id}/movements"))
+      .andExpect(status().isNotFound())
+    mvc
+      .perform(get("/users/test/inventory/${inventory.id}/movements"))
+      .andExpect(status().isForbidden())
   }
 }

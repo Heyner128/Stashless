@@ -1,0 +1,84 @@
+@use 'variables' as *;
+
+.history__title {
+    display: flex;
+    gap: var(--size-xxsmall);
+    align-items: center;
+    min-width: 0;
+
+    h1 {
+        overflow-wrap: anywhere;
+    }
+}
+
+.history__back {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--color-ink);
+}
+
+.history__filter {
+    width: 220px;
+    max-width: 100%;
+}
+
+.history__table {
+    width: 100%;
+
+    th, td {
+        text-align: left;
+        padding: var(--size-xxsmall) var(--size-medium);
+    }
+
+    th.history__number, td.history__number {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Like the other lists, narrow screens keep only the main columns.
+    @media (max-width: $breakpoint-md) {
+        .mat-column-createdBy {
+            display: none;
+        }
+    }
+    @media (max-width: $breakpoint-sm) {
+        .mat-column-reason {
+            display: none;
+        }
+
+        th, td {
+            padding: var(--size-xxsmall);
+        }
+
+        th:first-child, td:first-child {
+            padding-left: var(--size-xsmall);
+        }
+    }
+}
+
+.history__change--in {
+    color: $color-success;
+    font-weight: 600;
+}
+
+.history__change--out {
+    color: $color-danger;
+    font-weight: 600;
+}
+
+.history__row:last-of-type td {
+    border-bottom: none;
+}
+
+.history__row--empty td {
+    text-align: center;
+    color: var(--color-ink-muted);
+}
+
+.history__pages {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-xxsmall);
+    margin-top: var(--size-medium);
+}

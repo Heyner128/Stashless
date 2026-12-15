@@ -9,6 +9,7 @@ import me.heyner.stashless.inventory.application.dto.InventoryInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemOutputDto
 import me.heyner.stashless.inventory.application.dto.InventoryOutputDto
+import me.heyner.stashless.inventory.application.dto.MovementPageDto
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -80,6 +82,16 @@ class InventoryController(private val inventoryService: InventoryService) {
     @RequestBody @Valid inventoryItemInputDto: InventoryItemInputDto,
   ): InventoryItemOutputDto =
     inventoryService.updateInventoryItem(username, inventoryUuid, itemUuid, inventoryItemInputDto)
+
+  /** The inventory's stock history, newest first; `sku` keeps one item's. */
+  @GetMapping("/{inventoryUuid}/movements")
+  fun getMovements(
+    @PathVariable username: String,
+    @PathVariable inventoryUuid: UUID,
+    @RequestParam(required = false) sku: UUID?,
+    @RequestParam(defaultValue = "0") page: Int,
+    @RequestParam(defaultValue = "50") size: Int,
+  ): MovementPageDto = inventoryService.getMovements(username, inventoryUuid, sku, page, size)
 
   @DeleteMapping("/{inventoryUuid}/item/{itemUuid}")
   @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -65,7 +65,6 @@ export class EditInventoryComponent implements OnInit {
               return {
                 uuid: item.uuid,
                 name: item.name,
-                amountAvailable: item.amountAvailable,
                 costPrice: item.costPrice,
                 marginPercentage: item.marginPercentage,
                 quantity: item.quantity,

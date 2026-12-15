@@ -8,6 +8,7 @@ import me.heyner.stashless.identity.application.DemoAccountService
 import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.identity.infrastructure.demo.DemoCookies
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.StockMovementRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -41,10 +42,12 @@ class DemoIntegrationTests {
   @Autowired lateinit var optionRepository: OptionRepository
   @Autowired lateinit var skuRepository: SKURepository
   @Autowired lateinit var inventoryRepository: InventoryRepository
+  @Autowired lateinit var movementRepository: StockMovementRepository
   @Autowired lateinit var jdbc: JdbcTemplate
 
   @BeforeEach
   fun setUp() {
+    movementRepository.deleteAll()
     inventoryRepository.deleteAll()
     skuRepository.deleteAll()
     optionRepository.deleteAll()
@@ -81,6 +84,21 @@ class DemoIntegrationTests {
     assertEquals(3, productRepository.findByUserId(user.id!!).size)
     assertEquals(2, inventoryRepository.findByUserId(user.id!!).size)
     assertNotNull(result.response.getCookie(DemoCookies.DEMO)?.value)
+  }
+
+  @Test
+  fun `a demo's sample history ends at the stocked quantities`() {
+    val user = userRepository.findByUsername(signedInUser(demo())!!)!!
+    val history = movementRepository.findAll()
+    assertTrue(history.size > 20)
+    assertTrue(history.all { it.userId == user.id && it.createdBy == user.username })
+    inventoryRepository.findByUserId(user.id!!).forEach { inventory ->
+      inventory.items.forEach { (skuId, quantity) ->
+        val own = history.filter { it.inventoryId == inventory.id && it.skuId == skuId }
+        assertEquals(quantity, own.maxBy { it.createdAt }.quantityAfter)
+        assertEquals(quantity, own.sumOf { it.change })
+      }
+    }
   }
 
   @Test
@@ -124,6 +142,7 @@ class DemoIntegrationTests {
     assertEquals(3, productRepository.count())
     assertEquals(3, productRepository.findByUserId(kept.id!!).size)
     assertEquals(2, inventoryRepository.count())
+    assertTrue(movementRepository.findAll().all { it.userId == kept.id })
   }
 
   @Test

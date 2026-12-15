@@ -82,7 +82,7 @@ flowchart TB
 |---|---|---|
 | **identity** | `User` (+ `Authority`) | Accounts, passwords, profiles, demo accounts |
 | **catalog** | `Product`, `Option`, `SKU` | What a user sells: products, their options and values, and the SKUs (one value per option, a cost price and a margin) |
-| **inventory** | `Inventory` | Where stock is: each inventory maps SKU ids to quantities |
+| **inventory** | `Inventory` (+ `StockMovement`) | Where stock is: each inventory maps SKU ids to quantities, and every change to one is recorded as a movement |
 | **shared** | none | Domain exceptions, the problem-details error handler, CORS, localization and security configuration |
 
 Aggregates reference each other **by id, not by object**:
@@ -91,6 +91,8 @@ Aggregates reference each other **by id, not by object**:
 - An inventory's items are keyed by SKU id.
 
 So each aggregate loads and saves on its own, and no JPA relationship crosses a context boundary.
+
+**Stock only changes through a movement.** `Inventory.stock` and `unstock` are the only ways to change a quantity, and each returns a `StockMovement` (what changed, the quantity after, the reason, who and when) that the service saves. Movements never change. They keep the SKU's id without a foreign key and a copy of its name, so a removed item's history stays; deleting an inventory deletes its history. The history is served newest first, paged, at `GET /users/{username}/inventory/{id}/movements`.
 
 Rules between contexts:
 - Use cases cross contexts only through the other context's **repository or application service**.

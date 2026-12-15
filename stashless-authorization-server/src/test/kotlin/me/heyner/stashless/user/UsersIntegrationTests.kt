@@ -7,6 +7,7 @@ import me.heyner.stashless.identity.application.dto.RegisterUserDto
 import me.heyner.stashless.identity.application.dto.UpdateUserDto
 import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.StockMovementRepository
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.BeforeEach
@@ -32,6 +33,7 @@ class UsersIntegrationTests {
 
   @Autowired lateinit var mvc: MockMvc
   @Autowired lateinit var inventoryRepository: InventoryRepository
+  @Autowired lateinit var movementRepository: StockMovementRepository
   @Autowired lateinit var skuRepository: SKURepository
   @Autowired lateinit var optionRepository: OptionRepository
   @Autowired lateinit var productRepository: ProductRepository
@@ -42,6 +44,7 @@ class UsersIntegrationTests {
 
   @BeforeEach
   fun setUp() {
+    movementRepository.deleteAll()
     inventoryRepository.deleteAll()
 
     skuRepository.deleteAll()

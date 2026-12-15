@@ -78,14 +78,6 @@ export class ItemFormComponent {
     }))
   }
 
-  onAmountAvailableChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.item.update((item) => ({
-      ...item,
-      amountAvailable: parseInt(inputElement.value),
-    }));
-  }
-
   onCostPriceChange(event: Event) {
     const inputElement = event.target as HTMLInputElement;
     this.item.update((item) => ({

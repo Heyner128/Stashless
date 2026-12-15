@@ -11,10 +11,15 @@ import me.heyner.stashless.inventory.application.dto.InventoryInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemInputDto
 import me.heyner.stashless.inventory.application.dto.InventoryItemOutputDto
 import me.heyner.stashless.inventory.application.dto.InventoryOutputDto
+import me.heyner.stashless.inventory.application.dto.MovementOutputDto
+import me.heyner.stashless.inventory.application.dto.MovementPageDto
 import me.heyner.stashless.inventory.domain.Inventory
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.MovementReason
+import me.heyner.stashless.inventory.domain.StockMovementRepository
 import me.heyner.stashless.shared.domain.EntityNotFoundException
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -26,6 +31,7 @@ class InventoryService(
   private val skuService: SKUService,
   private val productService: ProductService,
   private val userService: UserService,
+  private val movementRepository: StockMovementRepository,
 ) {
 
   /** A duplicate name surfaces as a `DataIntegrityViolationException` (409) on commit. */
@@ -68,7 +74,9 @@ class InventoryService(
         toSkuInput(itemDto),
       )
     val skuId = sku.id!!
-    inventory.stock(skuId, itemDto.quantity)
+    inventory
+      .stock(skuId, sku.name, itemDto.quantity, MovementReason.RECEIVED, username)
+      ?.let(movementRepository::save)
     logger.info("Item {} added to inventory {}", sku.name, inventory.id)
     return toItemDto(sku, inventory.quantityOf(skuId), skuService.optionNames(listOf(sku)))
   }
@@ -82,15 +90,18 @@ class InventoryService(
     val inventory = findInventory(username, uuid)
     inventory.quantityOf(itemUuid) // membership check before touching the SKU
     val sku = skuService.updateSKU(itemUuid, toSkuInput(itemDto))
-    inventory.stock(itemUuid, itemDto.quantity)
+    inventory
+      .stock(itemUuid, sku.name, itemDto.quantity, MovementReason.ADJUSTED, username)
+      ?.let(movementRepository::save)
     logger.info("Item {} updated in inventory {}", sku.name, inventory.id)
     return toItemDto(sku, inventory.quantityOf(itemUuid), skuService.optionNames(listOf(sku)))
   }
 
-  /** Unstocks the item and deletes its SKU. */
+  /** Unstocks the item, keeping its history, and deletes its SKU. */
   fun deleteInventoryItem(username: String, uuid: UUID, itemUuid: UUID) {
     val inventory = findInventory(username, uuid)
-    inventory.unstock(itemUuid)
+    val skuName = skuRepository.findById(itemUuid).map { it.name }.orElse("")
+    inventory.unstock(itemUuid, skuName, username)?.let(movementRepository::save)
     skuRepository.deleteById(itemUuid)
     logger.info("Item {} removed from inventory {}", itemUuid, inventory.id)
   }
@@ -99,6 +110,7 @@ class InventoryService(
   fun deleteInventory(username: String, uuid: UUID) {
     val inventory = findInventory(username, uuid)
     val skuIds = inventory.skuIds().toSet()
+    movementRepository.deleteByInventoryId(uuid)
     inventoryRepository.delete(inventory)
     skuRepository.deleteAllById(skuIds)
     logger.info("Inventory deleted: {}", uuid)
@@ -111,6 +123,39 @@ class InventoryService(
     val inventories = inventoryRepository.findByUserId(userService.idOf(username))
     logger.info("Getting {} inventories for user {}", inventories.size, username)
     return toDtos(inventories)
+  }
+
+  /** The inventory's movements, newest first; only [skuId]'s when given. */
+  @Transactional(readOnly = true)
+  fun getMovements(
+    username: String,
+    uuid: UUID,
+    skuId: UUID?,
+    page: Int,
+    size: Int,
+  ): MovementPageDto {
+    findInventory(username, uuid)
+    val pageable = PageRequest.of(page.coerceAtLeast(0), size.coerceIn(1, MAX_PAGE_SIZE))
+    val movements =
+      if (skuId == null) movementRepository.findByInventoryIdOrderByCreatedAtDesc(uuid, pageable)
+      else movementRepository.findByInventoryIdAndSkuIdOrderByCreatedAtDesc(uuid, skuId, pageable)
+    return MovementPageDto(
+      items =
+        movements.content.map {
+          MovementOutputDto(
+            id = it.id,
+            skuId = it.skuId,
+            skuName = it.skuName,
+            change = it.change,
+            quantityAfter = it.quantityAfter,
+            reason = it.reason,
+            createdBy = it.createdBy,
+            createdAt = it.createdAt,
+          )
+        },
+      page = movements.number,
+      totalPages = movements.totalPages,
+    )
   }
 
   private fun findInventory(username: String, uuid: UUID): Inventory =
@@ -129,6 +174,7 @@ class InventoryService(
 
   companion object {
     private val logger = LoggerFactory.getLogger(InventoryService::class.java)
+    private const val MAX_PAGE_SIZE = 100
 
     private fun toDto(
       inventory: Inventory,

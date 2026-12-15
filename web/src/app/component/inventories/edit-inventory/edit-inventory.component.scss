@@ -22,6 +22,16 @@
     overflow-wrap: anywhere;
 }
 
+.inventory-form__history {
+    margin-left: auto;
+    flex: none;
+}
+
+.inventory-form__item-history {
+    align-self: flex-end;
+    font-size: var(--size-small);
+}
+
 .inventory-form__header-back {
     display: flex;
     align-items: center;
