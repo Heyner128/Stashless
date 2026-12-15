@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delet
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import tools.jackson.databind.ObjectMapper
 
@@ -248,6 +249,28 @@ class InventoryIntegrationTests {
     mvc
       .perform(delete("/users/test/inventory/${createdInventory.id}"))
       .andExpect(status().isNoContent())
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun errorsAreInTheRequestedLanguage() {
+    val missing = "/users/test/inventory/${UUID.randomUUID()}"
+    mvc
+      .perform(get(missing).header("Accept-Language", "fr-FR,fr;q=0.9"))
+      .andExpect(status().isNotFound())
+      .andExpect(jsonPath("$.detail").value("Inventaire introuvable."))
+    mvc
+      .perform(get(missing).header("Accept-Language", "de"))
+      .andExpect(jsonPath("$.detail").value("Inventory not found."))
+    mvc
+      .perform(
+        post("/users/test/inventory")
+          .header("Accept-Language", "es")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("""{"name": "ab"}""")
+      )
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.detail").value("El nombre debe tener al menos 4 caracteres."))
   }
 
   @Test

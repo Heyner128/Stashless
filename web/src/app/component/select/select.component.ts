@@ -19,7 +19,7 @@ export class SelectComponent {
   defaultValue = input<unknown>();
   valueAttribute = input<string>('');
   labelAttribute = input<string>('');
-  placeholder = input<string>('Select an option');
+  placeholder = input<string>($localize`Select an option`);
   required = input<boolean>(false);
   disabled = input<boolean>(false);
   name = input.required<string>();

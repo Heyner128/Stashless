@@ -83,7 +83,7 @@ class Inventory(ownerId: Long, name: String, description: String?) {
    * @throws EntityNotFoundException if the SKU is not stocked here
    */
   fun quantityOf(skuId: UUID): Int =
-    _items[skuId] ?: throw EntityNotFoundException("Item not found in inventory")
+    _items[skuId] ?: throw EntityNotFoundException("error.inventory.itemNotFound")
 
   /**
    * Removes the SKU from this inventory.
@@ -91,7 +91,7 @@ class Inventory(ownerId: Long, name: String, description: String?) {
    * @throws EntityNotFoundException if the SKU is not stocked here
    */
   fun unstock(skuId: UUID) {
-    _items.remove(skuId) ?: throw EntityNotFoundException("Item not found in inventory")
+    _items.remove(skuId) ?: throw EntityNotFoundException("error.inventory.itemNotFound")
   }
 
   final override fun equals(other: Any?): Boolean =

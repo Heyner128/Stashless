@@ -12,7 +12,7 @@ class InventoryItemInputDto {
 
   var marginPercentage: Int = 0
 
-  @field:NotBlank(message = "The name can't be empty") lateinit var name: String
+  @field:NotBlank(message = "{validation.name.notBlank}") lateinit var name: String
 
   var options: Map<String, String>? = null
 

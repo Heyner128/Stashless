@@ -1,25 +1,25 @@
 <div class="content">
     <mat-card appearance="outlined" class="login-form">
-        <h1>Login to Stashless</h1>
+        <h1 i18n>Login to Stashless</h1>
 
         <form method="post" action="{{environment.authUrl}}/login" ngNativeValidate>
             <div class="field login-form__input">
-                <label for="username">Username</label>
+                <label for="username" i18n>Username</label>
                 <mat-form-field>
                     <input matInput type="text" id="username" name="username" [formControl]="loginForm.controls.username" required>
                 </mat-form-field>
             </div>
             <div class="field login-form__input">
-                <label for="password">Password</label>
+                <label for="password" i18n>Password</label>
                 <mat-form-field>
                     <input matInput type="password" id="password" name="password" [formControl]="loginForm.controls.password" required>
                 </mat-form-field>
             </div>
-            <span>Don't have an account? <a class="login-form__signup" routerLink="/signup">sign up</a></span>
+            <span i18n>Don't have an account? <a class="login-form__signup" routerLink="/signup">sign up</a></span>
             @if (statusMessage()) {
                 <span class="login-form__status">{{statusMessage()}}</span>
             }
-            <button matButton="filled" class="login-form__submit" type="submit">Login</button>
+            <button matButton="filled" class="login-form__submit" type="submit" i18n>Login</button>
         </form>
     </mat-card>
 </div>

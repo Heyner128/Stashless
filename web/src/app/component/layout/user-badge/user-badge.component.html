@@ -1,4 +1,4 @@
-<button matIconButton class="user-badge__button" type="button" aria-label="User menu" [matMenuTriggerFor]="menu">
+<button matIconButton class="user-badge__button" type="button" aria-label="User menu" i18n-aria-label [matMenuTriggerFor]="menu">
     <mat-icon>account_circle</mat-icon>
 </button>
 
@@ -8,10 +8,17 @@
     </div>
     <a mat-menu-item routerLink="/user">
         <mat-icon>account_circle</mat-icon>
-        Profile
+        <span i18n>Profile</span>
     </a>
+    <!-- Each language names itself, so these aren't translated. -->
+    @for (language of otherLanguages; track language.code) {
+        <a mat-menu-item [href]="languageHref(language.code)" [attr.hreflang]="language.code" [attr.lang]="language.code">
+            <mat-icon>translate</mat-icon>
+            <span>{{ language.label }}</span>
+        </a>
+    }
     <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>exit_to_app</mat-icon>
-        Logout
+        <span i18n>Logout</span>
     </button>
 </mat-menu>

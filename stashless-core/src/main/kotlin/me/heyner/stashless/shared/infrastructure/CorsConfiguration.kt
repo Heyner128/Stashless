@@ -17,7 +17,8 @@ class CorsConfiguration {
       SpringCorsConfiguration().apply {
         allowedOrigins = corsProperties.allowedOrigins
         allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
-        allowedHeaders = listOf("Content-Type", "Authorization", "X-Requested-With")
+        allowedHeaders =
+          listOf("Content-Type", "Authorization", "X-Requested-With", "Accept-Language")
         allowCredentials = true
       }
     return UrlBasedCorsConfigurationSource().apply {

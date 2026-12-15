@@ -38,7 +38,7 @@ class SKUService(
 
   /** Unscoped lookup: callers must already have established the caller may access this SKU. */
   fun getSKU(skuUuid: UUID): SKU =
-    skuRepository.findByIdOrNull(skuUuid) ?: throw EntityNotFoundException("SKU not found")
+    skuRepository.findByIdOrNull(skuUuid) ?: throw EntityNotFoundException("error.sku.notFound")
 
   /**
    * Unscoped update (see [getSKU]). Options, when present, replace the current selection.
@@ -78,7 +78,7 @@ class SKUService(
     val current = skuRepository.findByProductId(productUuid)
     val currentIds = current.map { it.id!! }
     if (currentIds.isNotEmpty() && inventoryRepository.existsBySkuIdIn(currentIds)) {
-      throw EntityInUseException("A SKU of this product is stocked in an inventory")
+      throw EntityInUseException("error.product.skuInUse")
     }
     skuRepository.deleteAll(current)
     return toDtos(skuDtos.map { createSKU(product, it) })
@@ -98,7 +98,7 @@ class SKUService(
     choicesByOptionName.forEach { (optionName, value) ->
       val option =
         options.find { it.name == optionName }
-          ?: throw EntityNotFoundException("Option $optionName not found")
+          ?: throw EntityNotFoundException("error.option.notFound", optionName)
       sku.select(option, value)
     }
   }

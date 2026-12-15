@@ -9,8 +9,7 @@ import kotlin.reflect.KClass
 @Constraint(validatedBy = [PasswordMatchesValidator::class])
 @MustBeDocumented
 annotation class PasswordMatches(
-  val message: String =
-    "{me.heyner.stashless.identity.application.validation.PasswordMatches.message}",
+  val message: String = "{validation.passwords.match}",
   val groups: Array<KClass<*>> = [],
   val payload: Array<KClass<out Payload>> = [],
 )

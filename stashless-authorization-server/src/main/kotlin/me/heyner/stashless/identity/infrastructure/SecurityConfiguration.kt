@@ -1,5 +1,6 @@
 package me.heyner.stashless.identity.infrastructure
 
+import me.heyner.stashless.shared.infrastructure.SUPPORTED_LANGUAGES
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
@@ -63,10 +64,8 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
           // Otherwise error responses (e.g. 400 on invalid signup) become a redirect to /login.
           .requestMatchers("/error")
           .permitAll()
-          .requestMatchers(
-            null as HttpMethod?,
-            "/{filename:.*\\.css|.*\\.ico|.*\\.svg|.*\\.webp|.*\\.js|.*\\.js.map|.*\\.css.map|.*\\.woff|.*\\.woff2|.*\\.png}",
-          )
+          // The login pages and their assets, one folder per language.
+          .requestMatchers(*SUPPORTED_LANGUAGES.map { "/$it/**" }.toTypedArray())
           .permitAll()
           .anyRequest()
           .authenticated()

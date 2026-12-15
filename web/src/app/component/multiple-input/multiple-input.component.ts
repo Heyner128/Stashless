@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, InputSignal, model, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, InputSignal, model, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -18,6 +18,12 @@ export class MultiInputComponent {
   currentInput = signal<string>('');
   inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   required = input<boolean>(false);
+  /** "Size values": the chip list's label, and lower-cased its input's placeholder. */
+  valuesLabel = computed(() => $localize`${this.name()}:optionName: values`);
+
+  removeLabel(value: string) {
+    return $localize`remove ${value}:value:`;
+  }
 
   onInput(event: Event) {
     this.currentInput.set((event.target as HTMLInputElement).value);

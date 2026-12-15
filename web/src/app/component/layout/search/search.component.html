@@ -1,4 +1,4 @@
-<button matIconButton type="button" class="header__search-button" aria-label="search" (click)="open()" [hidden]="isSearchOpen()">
+<button matIconButton type="button" class="header__search-button" aria-label="search" i18n-aria-label (click)="open()" [hidden]="isSearchOpen()">
     <mat-icon>search</mat-icon>
 </button>
 <div
@@ -7,8 +7,8 @@
     (@openClose.done)="onAnimationChange($event)"
 >
     <mat-icon>search</mat-icon>
-    <input type="text" placeholder="Search anything" [matAutocomplete]="results" #input/>
+    <input type="text" placeholder="Search anything" i18n-placeholder [matAutocomplete]="results" #input/>
 </div>
 <mat-autocomplete #results>
-    <mat-option disabled>Search results here</mat-option>
+    <mat-option disabled i18n>Search results here</mat-option>
 </mat-autocomplete>

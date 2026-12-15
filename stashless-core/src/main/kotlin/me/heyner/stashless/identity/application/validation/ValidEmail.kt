@@ -9,7 +9,7 @@ import kotlin.reflect.KClass
 @Constraint(validatedBy = [EmailValidator::class])
 @MustBeDocumented
 annotation class ValidEmail(
-  val message: String = "{me.heyner.stashless.identity.application.validation.ValidEmail.message}",
+  val message: String = "{validation.email.invalid}",
   val groups: Array<KClass<*>> = [],
   val payload: Array<KClass<out Payload>> = [],
 )

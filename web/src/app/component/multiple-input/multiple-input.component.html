@@ -11,20 +11,20 @@
 <input
     class="values__input"
     type="text"
-    [placeholder]="name().toLowerCase() + ' values'"
+    [placeholder]="valuesLabel().toLowerCase()"
     [matChipInputFor]="grid"
     (matChipInputTokenEnd)="addValue()"
     (input)="onInput($event)"
     #input
 />
-<button type="button" (click)="addValue()" class="values__add" aria-label="add value">
+<button type="button" (click)="addValue()" class="values__add" aria-label="add value" i18n-aria-label>
     <mat-icon>add</mat-icon>
 </button>
-<mat-chip-grid class="values__list" [class.values__list--empty]="values().length === 0" [attr.aria-label]="name() + ' values'" #grid>
+<mat-chip-grid class="values__list" [class.values__list--empty]="values().length === 0" [attr.aria-label]="valuesLabel()" #grid>
     @for (value of values(); track value) {
         <mat-chip-row class="values__item" (removed)="removeValue(value)">
             {{ value }}
-            <button matChipRemove [attr.aria-label]="'remove ' + value">
+            <button matChipRemove [attr.aria-label]="removeLabel(value)">
                 <mat-icon>close</mat-icon>
             </button>
         </mat-chip-row>

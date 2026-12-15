@@ -16,7 +16,9 @@
             "outputPath": "dist/app",
             "index": "src/app/index.html",
             "browser": "src/app/main.ts",
-            "polyfills": [],
+            "polyfills": [
+              "@angular/localize/init"
+            ],
             "stylePreprocessorOptions": {
               "includePaths": [
                 "src/scss"
@@ -38,7 +40,9 @@
             "outputMode": "server",
             "ssr": {
               "entry": "src/app/server.ts"
-            }
+            },
+            "localize": true,
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -65,12 +69,14 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
                 }
-              ]
+              ],
+              "localize": false
             },
             "testing": {
               "aot": false,
               "optimization": false,
-              "extractLicenses": false
+              "extractLicenses": false,
+              "localize": false
             },
             "testing-development": {
               "aot": false,
@@ -81,6 +87,17 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
                 }
+              ],
+              "localize": false
+            },
+            "es": {
+              "localize": [
+                "es"
+              ]
+            },
+            "fr": {
+              "localize": [
+                "fr"
               ]
             }
           },
@@ -94,6 +111,12 @@
             },
             "development": {
               "buildTarget": "app:build:development"
+            },
+            "es": {
+              "buildTarget": "app:build:development,es"
+            },
+            "fr": {
+              "buildTarget": "app:build:development,fr"
             }
           },
           "defaultConfiguration": "development"
@@ -124,6 +147,22 @@
           },
           "defaultConfiguration": "development"
         }
+      },
+      "i18n": {
+        "sourceLocale": {
+          "code": "en",
+          "subPath": "en"
+        },
+        "locales": {
+          "es": {
+            "translation": "src/locale/app/messages.es.json",
+            "subPath": "es"
+          },
+          "fr": {
+            "translation": "src/locale/app/messages.fr.json",
+            "subPath": "fr"
+          }
+        }
       }
     },
     "auth": {
@@ -147,7 +186,9 @@
               "output": "login.html"
             },
             "browser": "src/auth/main.ts",
-            "polyfills": [],
+            "polyfills": [
+              "@angular/localize/init"
+            ],
             "stylePreprocessorOptions": {
               "includePaths": [
                 "src/scss"
@@ -164,7 +205,9 @@
               "src/scss/styles.scss",
               "src/scss/material.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "localize": true,
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -196,7 +239,8 @@
             "testing": {
               "aot": false,
               "optimization": false,
-              "extractLicenses": false
+              "extractLicenses": false,
+              "localize": false
             },
             "testing-development": {
               "aot": false,
@@ -207,7 +251,11 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
                 }
-              ]
+              ],
+              "localize": false
+            },
+            "source": {
+              "localize": false
             }
           },
           "defaultConfiguration": "production"
@@ -219,7 +267,7 @@
               "buildTarget": "auth:build:production"
             },
             "development": {
-              "buildTarget": "auth:build:development"
+              "buildTarget": "auth:build:development,source"
             }
           },
           "defaultConfiguration": "development"
@@ -249,6 +297,22 @@
             "runner": "vitest"
           },
           "defaultConfiguration": "development"
+        }
+      },
+      "i18n": {
+        "sourceLocale": {
+          "code": "en",
+          "subPath": "en"
+        },
+        "locales": {
+          "es": {
+            "translation": "src/locale/auth/messages.es.json",
+            "subPath": "es"
+          },
+          "fr": {
+            "translation": "src/locale/auth/messages.fr.json",
+            "subPath": "fr"
+          }
         }
       }
     }

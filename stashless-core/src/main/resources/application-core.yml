@@ -27,6 +27,8 @@ spring:
         check_nullability: true
   messages:
     always-use-message-format: false
+    # An unsupported language falls back to English (messages.properties), not the server's locale.
+    fallback-to-system-locale: false
   devtools:
     restart:
       enabled: false

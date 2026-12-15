@@ -37,7 +37,7 @@ export class CreateProductComponent {
   create() {
     if (!this.productForm.value.name) return;
     if(this.options().length === 0) {
-      this.statusMessage.set("Product must have at least one option");
+      this.statusMessage.set($localize`Product must have at least one option`);
       return;
     }
     this.productsService

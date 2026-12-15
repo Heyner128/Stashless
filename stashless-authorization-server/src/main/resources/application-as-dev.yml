@@ -19,8 +19,16 @@ spring:
                 - "client_credentials"
               redirect-uris:
                 - http://localhost:4200
+                - http://localhost:4200/
+                - http://localhost:4200/en/
+                - http://localhost:4200/es/
+                - http://localhost:4200/fr/
               post-logout-redirect-uris:
                 - http://localhost:4200
+                - http://localhost:4200/
+                - http://localhost:4200/en/
+                - http://localhost:4200/es/
+                - http://localhost:4200/fr/
               scopes:
                 - "openid"
                 - "profile"

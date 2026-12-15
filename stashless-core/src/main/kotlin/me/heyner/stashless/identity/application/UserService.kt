@@ -35,7 +35,7 @@ class UserService(
       userRepository.save(user)
       userMapper.toDto(user)
     } catch (e: DataIntegrityViolationException) {
-      throw ExistingEntityException(registerUserDto.email)
+      throw ExistingEntityException("error.user.exists", registerUserDto.email)
     }
 
   fun updateUser(username: String, userDto: UpdateUserDto): UserDto {

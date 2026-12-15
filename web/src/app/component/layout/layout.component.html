@@ -1,32 +1,32 @@
 <mat-toolbar class="header">
     <div class="header__logo-container">
-        <button matIconButton type="button" class="header__menu" aria-label="menu" (click)="sideNav.toggle()">
+        <button matIconButton type="button" class="header__menu" aria-label="menu" i18n-aria-label (click)="sideNav.toggle()">
             <mat-icon>menu</mat-icon>
         </button>
         <a class="header__logo" routerLink="/">
-            <img class="header__logo-icon" src="logo-image.svg" alt="Logo icon" />
-            <img class="header__logo-text" src="logo-text.svg" alt="Logo text" />
+            <img class="header__logo-icon" src="logo-image.svg" alt="Logo icon" i18n-alt />
+            <img class="header__logo-text" src="logo-text.svg" alt="Logo text" i18n-alt />
         </a>
     </div>
-    <nav aria-label="header-actions">
+    <nav aria-label="header-actions" i18n-aria-label>
         <!-- <app-search /> -->
         <app-user-badge />
     </nav>
 </mat-toolbar>
 <mat-sidenav-container class="main-container" [hasBackdrop]="false">
     <mat-sidenav class="nav" [autoFocus]="false" [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" #sideNav>
-        <mat-nav-list aria-label="main-navigation">
+        <mat-nav-list aria-label="main-navigation" i18n-aria-label>
             <a mat-list-item routerLink="/" routerLinkActive [routerLinkActiveOptions]="{exact: true}" #home="routerLinkActive" [activated]="home.isActive" (click)="closeOnMobile()">
                 <mat-icon matListItemIcon>home</mat-icon>
-                <span matListItemTitle>Home</span>
+                <span matListItemTitle i18n>Home</span>
             </a>
             <a mat-list-item routerLink="/inventories" routerLinkActive #inventories="routerLinkActive" [activated]="inventories.isActive" (click)="closeOnMobile()">
                 <mat-icon matListItemIcon>source_environment</mat-icon>
-                <span matListItemTitle>Inventories</span>
+                <span matListItemTitle i18n>Inventories</span>
             </a>
             <a mat-list-item routerLink="/products" routerLinkActive #products="routerLinkActive" [activated]="products.isActive" (click)="closeOnMobile()">
                 <mat-icon matListItemIcon>pallet</mat-icon>
-                <span matListItemTitle>Products</span>
+                <span matListItemTitle i18n>Products</span>
             </a>
         </mat-nav-list>
     </mat-sidenav>

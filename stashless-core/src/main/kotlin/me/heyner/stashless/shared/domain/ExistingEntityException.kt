@@ -1,3 +1,4 @@
 package me.heyner.stashless.shared.domain
 
-class ExistingEntityException(name: String) : RuntimeException("The entity $name already exists")
+class ExistingEntityException(messageKey: String, vararg args: Any) :
+  LocalizedException(messageKey, *args)

@@ -38,7 +38,7 @@ export class SignupComponent {
       return;
     }
     if (this.signupForm.value.password !== this.signupForm.value.matchingPassword) {
-      this.statusMessage.set('Passwords do not match');
+      this.statusMessage.set($localize`Passwords do not match`);
       return;
     }
 

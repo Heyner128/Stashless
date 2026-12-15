@@ -20,8 +20,7 @@ class UpdateUserDto {
 
   @field:Pattern(
     regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@\$!%*?&])[A-Za-z\\d@\$!%*?&]{8,}\$",
-    message =
-      "The password should contain an uppercase letter, a lowercase letter, a digit an special character in @\$!%*?& and be at least 8 characters long",
+    message = "{validation.password.pattern}",
   )
   var newPassword: String? = null
 

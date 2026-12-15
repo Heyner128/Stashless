@@ -65,4 +65,22 @@ describe('UserBadgeComponent', () => {
         expect(items[0]).toContain('Profile');
         expect(items[1]).toContain('Logout');
     });
+
+    it('should link to the current page in the other languages in a localized build', async () => {
+        const base = document.createElement('base');
+        base.href = '/es/';
+        document.head.appendChild(base);
+        try {
+            await router.navigateByUrl('/products?page=2');
+            const localized = TestBed.createComponent(UserBadgeComponent).componentInstance;
+            expect(localized.otherLanguages.map((language) => language.label)).toEqual(['English', 'Français']);
+            expect(localized.languageHref('fr')).toBe('/fr/products?page=2');
+        } finally {
+            base.remove();
+        }
+    });
+
+    it('should offer no language switch when served without a language prefix', () => {
+        expect(component.otherLanguages).toEqual([]);
+    });
 });

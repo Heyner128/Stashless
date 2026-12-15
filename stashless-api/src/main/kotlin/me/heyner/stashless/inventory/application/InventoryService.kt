@@ -115,7 +115,7 @@ class InventoryService(
 
   private fun findInventory(username: String, uuid: UUID): Inventory =
     inventoryRepository.findByIdAndUserId(uuid, userService.idOf(username))
-      ?: throw EntityNotFoundException("Inventory not found")
+      ?: throw EntityNotFoundException("error.inventory.notFound")
 
   /** Maps inventories loading all their SKUs and option names in two queries total. */
   private fun toDtos(inventories: List<Inventory>): List<InventoryOutputDto> {

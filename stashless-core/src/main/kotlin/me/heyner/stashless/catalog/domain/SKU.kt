@@ -87,7 +87,7 @@ class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage
       "Option ${option.name} does not belong to this SKU's product"
     }
     if (!option.hasValue(value)) {
-      throw EntityNotFoundException("Option ${option.name} has no value $value")
+      throw EntityNotFoundException("error.option.valueNotFound", option.name, value)
     }
     _options[option.id!!] = value
   }

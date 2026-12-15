@@ -65,7 +65,7 @@ class ProductService(
     val skus = skuRepository.findByProductId(uuid)
     val skuIds = skus.map { it.id!! }
     if (skuIds.isNotEmpty() && inventoryRepository.existsBySkuIdIn(skuIds)) {
-      throw EntityInUseException("Product ${product.name} is stocked in an inventory")
+      throw EntityInUseException("error.product.inUse", product.name)
     }
     skuRepository.deleteAll(skus)
     optionRepository.deleteAll(optionRepository.findByProductId(uuid))
@@ -80,7 +80,7 @@ class ProductService(
    */
   fun findOwnedProduct(username: String, uuid: UUID): Product =
     productRepository.findByIdAndUserId(uuid, userService.idOf(username))
-      ?: throw EntityNotFoundException("Product not found")
+      ?: throw EntityNotFoundException("error.product.notFound")
 
   companion object {
     private val logger = LoggerFactory.getLogger(ProductService::class.java)

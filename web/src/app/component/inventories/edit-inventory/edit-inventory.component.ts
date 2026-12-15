@@ -28,7 +28,7 @@ export class EditInventoryComponent implements OnInit {
   inventoryItems: WritableSignal<Item[]> = signal([{} as Item]);
 
   statusMessage: WritableSignal<string | undefined> = signal(undefined)
-  title = "Edit Inventory";
+  title = $localize`Edit Inventory`;
 
   constructor(
     private readonly router: Router,
@@ -44,7 +44,7 @@ export class EditInventoryComponent implements OnInit {
       this.inventoriesService.getInventory(this.inventoryId).subscribe({
         next: (inventory: Inventory) => {
           this.statusMessage.set(undefined);
-          this.title = `Edit Inventory ${inventory.name}`;
+          this.title = $localize`Edit Inventory ${inventory.name}:inventoryName:`;
           this.inventoryForm.patchValue({
             name: inventory.name,
             description: inventory.description,

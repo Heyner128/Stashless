@@ -45,6 +45,18 @@ app.use(
 );
 
 /**
+ * Each language is its own build under /<code>/ (angular.json i18n). Paths without one (the root,
+ * links from before i18n) go to the browser's preferred language, keeping the rest of the URL.
+ */
+const locales = environment.locales;
+app.use((req, res, next) => {
+  if (locales.length === 0 || locales.some((l) => req.path === `/${l}` || req.path.startsWith(`/${l}/`))) {
+    return next();
+  }
+  res.redirect(302, `/${req.acceptsLanguages(...locales) || locales[0]}${req.originalUrl}`);
+});
+
+/**
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {

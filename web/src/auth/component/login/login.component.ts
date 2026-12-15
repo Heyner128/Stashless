@@ -1,9 +1,9 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
-import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, WritableSignal } from '@angular/core';
 import { FormGroup, FormControl, ReactiveFormsModule} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {environment} from "../../../environments/environment";
 
 @Component({
@@ -22,7 +22,12 @@ export class LoginComponent {
 
   protected readonly environment = environment;
 
-  statusMessage: WritableSignal<string | undefined> = signal(undefined)
+  // Spring Security sends a failed login back to /login?error.
+  statusMessage: WritableSignal<string | undefined> = signal(
+    inject(ActivatedRoute).snapshot.queryParamMap.has('error')
+      ? $localize`Wrong username or password.`
+      : undefined,
+  )
 
   constructor(
   ) {

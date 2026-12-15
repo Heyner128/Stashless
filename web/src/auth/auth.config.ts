@@ -8,6 +8,7 @@ import {provideHttpClient, withFetch, withInterceptors} from "@angular/common/ht
 import {requestedWithInterceptor} from "../shared/interceptor/requested-with.interceptor";
 import {authInterceptor} from "../shared/interceptor/auth.interceptor";
 import {errorInterceptor} from "../shared/interceptor/error.interceptor";
+import {languageInterceptor} from "../shared/interceptor/language.interceptor";
 import {provideOAuthClient} from "angular-oauth2-oidc";
 import { provideMaterial } from '../shared/material.config';
 
@@ -16,7 +17,7 @@ export const authConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([requestedWithInterceptor, authInterceptor, errorInterceptor]),
+      withInterceptors([requestedWithInterceptor, languageInterceptor, authInterceptor, errorInterceptor]),
       withFetch()
     ),
     provideOAuthClient(),

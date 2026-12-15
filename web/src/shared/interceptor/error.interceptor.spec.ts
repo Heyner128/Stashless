@@ -16,6 +16,18 @@ describe('errorInterceptor', () => {
         expect(interceptor).toBeTruthy();
     });
 
+    it('should show the detail of problem details', () => {
+        const mockHandler = (_: HttpRequest<unknown>): Observable<HttpEvent<unknown>> => throwError(() => new HttpErrorResponse({
+            status: 404,
+            error: { title: "Not Found", status: 404, detail: "Produit introuvable." },
+        }));
+
+        interceptor(new HttpRequest<any>("GET", `${environment.apiBaseUrl}`), vi.fn().mockImplementation(mockHandler)).subscribe({
+            next: () => expect.fail("should not be called"),
+            error: (error: Error) => expect(error.message).toBe("Produit introuvable."),
+        });
+    });
+
     it('should catch api http errors and extract messages', () => {
         const mockHandler = (_: HttpRequest<unknown>): Observable<HttpEvent<unknown>> => throwError(() => new HttpErrorResponse({
             status: 500,
@@ -53,7 +65,7 @@ describe('errorInterceptor', () => {
                 expect.fail("should not be called");
             },
             error: (error: Error) => {
-                expect(error).toBeDefined();
+                expect(error.message).toContain("The server can’t be reached");
             },
         });
     });

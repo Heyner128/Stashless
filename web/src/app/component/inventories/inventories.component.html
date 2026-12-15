@@ -1,30 +1,30 @@
 <div class="inventories__header">
     <div class="inventories__header-description">
-        <h1>Inventories</h1>
-        <h2>Create and manage inventories</h2>
+        <h1 i18n>Inventories</h1>
+        <h2 i18n>Create and manage inventories</h2>
     </div>
-    <a matButton="outlined" routerLink="/inventories/create">New Inventory</a>
+    <a matButton="outlined" routerLink="/inventories/create" i18n>New Inventory</a>
 </div>
 <table mat-table class="inventories__table" [dataSource]="inventories() ?? []">
     <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <th mat-header-cell *matHeaderCellDef i18n>Name</th>
         <td mat-cell *matCellDef="let row">{{ row.name }}</td>
     </ng-container>
     <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <th mat-header-cell *matHeaderCellDef i18n>Description</th>
         <td mat-cell *matCellDef="let row">{{ row.description }}</td>
     </ng-container>
     <ng-container matColumnDef="createdAt">
-        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <th mat-header-cell *matHeaderCellDef i18n>Created</th>
         <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.createdAt"></relative-time></td>
     </ng-container>
     <ng-container matColumnDef="updatedAt">
-        <th mat-header-cell *matHeaderCellDef>Updated</th>
+        <th mat-header-cell *matHeaderCellDef i18n>Updated</th>
         <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.updatedAt"></relative-time></td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="columns"></tr>
     <tr mat-row *matRowDef="let row; columns: columns" class="inventories__table-row" [routerLink]="['/inventories', row.id]"></tr>
     <tr class="mat-mdc-row inventories__table-row--merged" *matNoDataRow>
-        <td class="mat-mdc-cell" [attr.colspan]="columns.length">{{ inventories() ? 'No inventories found' : 'Loading inventories...' }}</td>
+        <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (inventories()) {<span i18n>No inventories found</span>} @else {<span i18n>Loading inventories...</span>}</td>
     </tr>
 </table>

@@ -7,27 +7,26 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import me.heyner.stashless.identity.application.validation.PasswordMatches
 
-@PasswordMatches(message = "The passwords don't match")
+@PasswordMatches(message = "{validation.passwords.match}")
 class RegisterUserDto {
 
   @field:NotNull
-  @field:NotBlank(message = "The email can't be empty")
-  @field:Email
+  @field:NotBlank(message = "{validation.email.notBlank}")
+  @field:Email(message = "{validation.email.invalid}")
   lateinit var email: String
 
   @field:NotNull
-  @field:NotBlank(message = "The username can't be empty")
-  @field:Size(min = 4, message = "The minimum username length is 4 characters")
+  @field:NotBlank(message = "{validation.username.notBlank}")
+  @field:Size(min = 4, message = "{validation.username.size}")
   lateinit var username: String
 
-  @field:NotBlank(message = "The password can't be empty")
+  @field:NotBlank(message = "{validation.password.notBlank}")
   @field:Pattern(
     regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@\$!%*?&])[A-Za-z\\d@\$!%*?&]{8,}\$",
-    message =
-      "The password should contain an uppercase letter, a lowercase letter, a digit an special character in @\$!%*?& and be at least 8 characters long",
+    message = "{validation.password.pattern}",
   )
   var password: String? = null
 
-  @field:NotBlank(message = "The matching password can't be empty")
+  @field:NotBlank(message = "{validation.matchingPassword.notBlank}")
   var matchingPassword: String? = null
 }

@@ -5,10 +5,10 @@ import jakarta.validation.constraints.NotNull
 
 class LoginUserDto {
   @field:NotNull
-  @field:NotBlank(message = "The username can't be empty")
+  @field:NotBlank(message = "{validation.username.notBlank}")
   lateinit var username: String
 
   @field:NotNull
-  @field:NotBlank(message = "The password can't be empty")
+  @field:NotBlank(message = "{validation.password.notBlank}")
   lateinit var password: String
 }

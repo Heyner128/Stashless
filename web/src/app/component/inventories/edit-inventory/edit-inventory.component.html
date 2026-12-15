@@ -1,26 +1,26 @@
 <form class="inventory-form" [formGroup]="inventoryForm" (submit)="update()" ngNativeValidate>
     <div class="inventory-form__header">
-        <a class="inventory-form__header-back" routerLink="/inventories" aria-label="back to inventories">
+        <a class="inventory-form__header-back" routerLink="/inventories" aria-label="back to inventories" i18n-aria-label>
             <mat-icon>arrow_back</mat-icon>
         </a>
         <h1>{{title}}</h1>
     </div>
     <mat-card appearance="outlined" class="inventory-form__fields">
         <div class="field">
-            <label for="name">Name</label>
+            <label for="name" i18n>Name</label>
             <mat-form-field>
                 <input matInput type="text" id="name" name="name" [formControl]="inventoryForm.controls.name" required>
             </mat-form-field>
         </div>
         <div class="field">
-            <label for="description">Description</label>
+            <label for="description" i18n>Description</label>
             <mat-form-field>
                 <textarea matInput id="description" name="description" [formControl]="inventoryForm.controls.description"></textarea>
             </mat-form-field>
         </div>
     </mat-card>
     <mat-card appearance="outlined" class="inventory-form__items">
-        <h2>Items</h2>
+        <h2 i18n>Items</h2>
         @for(item of inventoryItems(); track item.uuid) {
             <app-item-form
                 [(item)]="inventoryItems()[$index]"
@@ -29,11 +29,11 @@
         <div class="inventory-form__items-buttons">
             <button matButton class="inventory-form__add-item button-text-secondary" type="button" (click)="addItem()">
                 <mat-icon>add</mat-icon>
-                <span>Add item</span>
+                <span i18n>Add item</span>
             </button>
             <button matButton class="inventory-form__remove-item button-text-danger" type="button" (click)="removeItem()">
                 <mat-icon>delete</mat-icon>
-                <span>Remove item</span>
+                <span i18n>Remove item</span>
             </button>
         </div>
     </mat-card>
@@ -41,7 +41,7 @@
         <span class="inventory-form__status">{{statusMessage()}}</span>
     }
     <div class="inventory-form__actions">
-        <button matButton="filled" class="inventory-form__delete button-danger" type="button" (click)="delete()">Delete</button>
-        <button matButton="filled" class="inventory-form__submit" type="submit">Update</button>
+        <button matButton="filled" class="inventory-form__delete button-danger" type="button" (click)="delete()" i18n>Delete</button>
+        <button matButton="filled" class="inventory-form__submit" type="submit" i18n>Update</button>
     </div>
 </form>

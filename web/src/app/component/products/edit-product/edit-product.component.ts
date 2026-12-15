@@ -28,7 +28,7 @@ export class EditProductComponent implements OnInit {
   });
   options: WritableSignal<Option[]> = signal([]);
   statusMessage: WritableSignal<string | undefined> = signal(undefined);
-  title = "Edit Product";
+  title = $localize`Edit Product`;
 
   constructor(
     private readonly router: Router,
@@ -45,7 +45,7 @@ export class EditProductComponent implements OnInit {
       this.productsService.getProduct(this.productId).subscribe({
         next: (product) => {
           this.statusMessage.set(undefined);
-          this.title = `Edit Product ${product.name}`;
+          this.title = $localize`Edit Product ${product.name}:productName:`;
           this.productForm.patchValue({
             name: product.name,
             description: product.description,
@@ -96,7 +96,7 @@ export class EditProductComponent implements OnInit {
     )
       return;
     if(this.options().length === 0) {
-      this.statusMessage.set("Product must have at least one option");
+      this.statusMessage.set($localize`Product must have at least one option`);
       return;
     }
     this.productsService
