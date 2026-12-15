@@ -105,6 +105,8 @@
     box-sizing: border-box;
 
     > * {
+        // Padding and borders count inside the 100%, or the child is wider than the screen.
+        box-sizing: border-box;
         width: 100%;
         max-width: 1216px;
         margin-inline: auto;
@@ -143,4 +145,32 @@
 
 .demo-banner__signup {
     margin-left: auto;
+}
+
+// Phones: one compact block, the link under the sentence.
+@media (max-width: $breakpoint-sm) {
+    .demo-banner {
+        gap: var(--size-xxsmall);
+        margin-bottom: var(--size-small);
+        padding: var(--size-xxsmall) var(--size-xsmall);
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    .demo-banner__icon {
+        display: none;
+    }
+
+    .demo-banner span {
+        min-width: 0;
+        flex-basis: 100%;
+    }
+
+    .demo-banner__signup {
+        margin-left: 0;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        font-size: 13px;
+    }
 }
