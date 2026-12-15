@@ -22,9 +22,12 @@
         defer
     }
 
-    # Only the health check of each app is public; the apps deny the rest too.
+    # Actuator isn't for the public (the containers check health directly); the apps deny it too.
+    # A handle block: handles are mutually exclusive and tried in order, so it must come first.
     @actuator path /auth/actuator* /api/actuator*
-    respond @actuator 404
+    handle @actuator {
+        respond 404
+    }
 
     handle /auth* {
         reverse_proxy http://auth:8090
