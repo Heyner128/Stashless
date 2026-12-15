@@ -7,7 +7,7 @@
 
 .card {
     @include mat.card-overrides((
-        outlined-outline-color: rgba($color-grey, 0.3),
+        outlined-outline-color: color-mix(in srgb, $color-grey 30%, transparent),
         outlined-container-elevation: 0 2px 4px rgba(0, 0, 0, 0.1),
     ));
     align-self: center;

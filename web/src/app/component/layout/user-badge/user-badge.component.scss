@@ -2,7 +2,7 @@
 
 // The menu panel renders in an overlay outside this component, hence no encapsulation.
 .user-badge__button[aria-expanded='true'] {
-    background-color: rgba($color-black, 0.1);
+    background-color: color-mix(in srgb, $color-black 10%, transparent);
 }
 
 .user-badge__menu.mat-mdc-menu-panel {

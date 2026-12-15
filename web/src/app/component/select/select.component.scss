@@ -13,7 +13,7 @@ app-select {
 
     .mat-mdc-form-field.mat-focused .mdc-text-field--outlined,
     .mat-mdc-form-field:focus-within .mdc-text-field--outlined {
-        outline: 2px solid rgba($color-secondary, 0.5);
+        outline: 2px solid color-mix(in srgb, $color-secondary 50%, transparent);
         outline-offset: 2px;
     }
 

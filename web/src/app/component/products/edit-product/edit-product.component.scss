@@ -1,5 +1,3 @@
-@use 'styles' as *;
-
 :host {
     display: flex;
     flex-direction: column;
@@ -31,7 +29,8 @@
 .product-form__header-back {
     display: flex;
     align-items: center;
-    @include unstyled-link;
+    text-decoration: none;
+    color: var(--color-black);
 }
 
 .product-form__fields, .options-form__fields {

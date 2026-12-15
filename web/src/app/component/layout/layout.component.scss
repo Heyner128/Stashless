@@ -85,3 +85,10 @@
     padding: var(--size-large) var(--size-xxlarge);
     box-sizing: border-box;
 }
+
+// The wordmark is a black SVG; lighten it on the dark header.
+@media (prefers-color-scheme: dark) {
+    .header__logo-text {
+        filter: invert(0.9);
+    }
+}

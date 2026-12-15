@@ -1,20 +1,14 @@
 // Angular Material theme. The overrides make the stock components reproduce Stashless' own look
 // (colours, radii, heights and type from variables.scss), so pages built from Material components
-// look like they did before. Separate global entry (angular.json), not part of styles.scss:
-// components @use 'styles' for its mixins and would otherwise each get a copy of the theme.
-@use 'sass:color';
+// look like they did before. Separate global entry (angular.json).
 @use '@angular/material' as mat;
 @use 'variables' as *;
 
 $font: 'Red Hat Display', serif;
-$secondary-hover: color.adjust($color-secondary, $lightness: -5%);
-$error-hover: color.adjust($color-error, $lightness: -5%);
-$surface-hover: color.adjust($color-background, $lightness: -10%);
 
 html {
-  color-scheme: light;
   @include mat.theme((
-    color: (theme-type: light, primary: mat.$violet-palette),
+    color: (theme-type: color-scheme, primary: mat.$violet-palette),
     typography: $font,
     density: 0,
   ));
@@ -26,7 +20,7 @@ html {
     surface: $color-white,
     on-surface: $color-black,
     on-surface-variant: $color-black,
-    outline: rgba($color-black, 0.5),
+    outline: color-mix(in srgb, $color-black 50%, transparent),
     background: $color-background,
   ));
 
@@ -78,8 +72,8 @@ html {
   // Inputs and selects: outlined, 0.5rem radius, 48px tall, label rendered above (not floating).
   @include mat.form-field-overrides((
     outlined-container-shape: $size-xxsmall,
-    outlined-outline-color: rgba($color-black, 0.5),
-    outlined-hover-outline-color: rgba($color-black, 0.5),
+    outlined-outline-color: color-mix(in srgb, $color-black 50%, transparent),
+    outlined-hover-outline-color: color-mix(in srgb, $color-black 50%, transparent),
     outlined-focus-outline-color: transparent,
     outlined-focus-outline-width: 1px,
     outlined-input-text-color: $color-black,
@@ -107,9 +101,9 @@ html {
     label-text-tracking: normal,
     label-text-color: $color-black,
     selected-state-label-text-color: $color-black,
-    selected-state-layer-color: color.adjust($color-secondary, $lightness: 30%),
-    hover-state-layer-color: color.adjust($color-secondary, $lightness: 35%),
-    focus-state-layer-color: color.adjust($color-secondary, $lightness: 35%),
+    selected-state-layer-color: color-mix(in srgb, $color-secondary 35%, $color-white),
+    hover-state-layer-color: color-mix(in srgb, $color-secondary 25%, $color-white),
+    focus-state-layer-color: color-mix(in srgb, $color-secondary 25%, $color-white),
   ));
 
   // Chips: grey pills with white text (option values).
@@ -131,7 +125,7 @@ html {
   // Cards: white, hairline border, soft shadow, 0.875rem radius.
   @include mat.card-overrides((
     outlined-container-color: $color-white,
-    outlined-outline-color: color.adjust($color-black, $lightness: 90%),
+    outlined-outline-color: color-mix(in srgb, $color-black 10%, $color-white),
     outlined-container-shape: $size-small,
     outlined-container-elevation: 0 1px 1px rgba(0, 0, 0, 0.1),
   ));
@@ -164,7 +158,7 @@ html {
     item-spacing: $size-xxsmall,
     item-leading-spacing: $size-small,
     item-with-icon-leading-spacing: $size-small,
-    item-hover-state-layer-color: rgba($color-black, 0.1),
+    item-hover-state-layer-color: color-mix(in srgb, $color-black 10%, transparent),
   ));
 
   // App shell: white 80px header, grey side navigation.
@@ -177,7 +171,7 @@ html {
   @include mat.sidenav-overrides((
     container-width: calc(8 * #{$size-xxlarge}),
     container-shape: 0,
-    container-background-color: color.adjust($color-background, $lightness: -5%),
+    container-background-color: color-mix(in srgb, $color-black 5%, $color-background),
     container-text-color: $color-black,
     container-elevation-shadow: none,
     content-background-color: $color-background,
@@ -200,7 +194,7 @@ html {
     list-item-hover-state-layer-opacity: 0.15,
     list-item-focus-state-layer-color: $color-black,
     list-item-focus-state-layer-opacity: 0.15,
-    active-indicator-color: color.adjust($color-background, $lightness: -15%),
+    active-indicator-color: color-mix(in srgb, $color-black 15%, $color-background),
     active-indicator-shape: $size-xsmall,
   ));
 }
@@ -235,7 +229,7 @@ html {
   }
 
   &.mat-focused .mdc-text-field--outlined {
-    outline: 2px solid rgba($color-secondary, 0.5);
+    outline: 2px solid color-mix(in srgb, $color-secondary 50%, transparent);
     outline-offset: 2px;
     border-radius: $size-xxsmall;
   }

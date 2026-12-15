@@ -10,7 +10,7 @@
 .signup-form {
     @include mat.card-overrides((
         outlined-outline-width: 3px,
-        outlined-outline-color: rgba($color-grey, 0.5),
+        outlined-outline-color: color-mix(in srgb, $color-grey 50%, transparent),
         outlined-container-shape: var(--size-xxsmall),
         outlined-container-color: transparent,
         outlined-container-elevation: none,

@@ -17,7 +17,7 @@
     &:focus, &:focus-within, &:focus-visible  {
         outline-width: 2px;
         outline-style: solid;
-        outline-color: rgba($color-secondary, 0.5);
+        outline-color: color-mix(in srgb, $color-secondary 50%, transparent);
         outline-offset: 2px;
     }
 
