@@ -20,8 +20,9 @@ COPY web/public /app/web/public
 COPY web/src /app/web/src
 COPY web/*.json /app/web/
 WORKDIR /app
-# Gradle home survives between builds (and failed attempts) and is shared by the api and auth builds.
-RUN --mount=type=cache,target=/root/.gradle ./gradlew :stashless-authorization-server:bootJar -x test --no-daemon --parallel
+# Gradle home survives between builds (and failed attempts). Locked: Gradle can't share it across
+# containers at once, so the api and auth builds take turns (the second reuses the downloads).
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked ./gradlew :stashless-authorization-server:bootJar -x test --no-daemon --parallel
 
 FROM amazoncorretto:25-alpine
 COPY --from=build /app/stashless-authorization-server/build/libs/stashless-authorization-server-0.0.1.jar /app/app.jar
