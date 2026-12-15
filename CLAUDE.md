@@ -41,7 +41,7 @@ Rules of thumb: new feature → add to the owning context; cross-context data ac
 - **Authorization**: API endpoints are all under `/users/{username}/...`; `SecurityConfiguration` only allows access when `{username}` equals the JWT principal name. Data is per-user.
 - **Domain** (`*/domain` packages in `stashless-core`): `User` 1–* `Product` 1–* `Option` 1–* `OptionValue`; `Product` 1–* `SKU` (each SKU picks one value per option via `sku_options`); `User` 1–* `Inventory` *–* `SKU` via `inventory_items` (with quantity). DTOs mapped with MapStruct.
 - **Frontend** (`web/src`): `app/` (components, services, `loginGuard`), `auth/` (login/signup), `shared/` (HTTP interceptors: requested-with, auth token/refresh, error; `authentication.service`). Zoneless change detection. API/auth URLs in `src/environments/`.
-- **Deployment**: `docker-compose.yml` runs postgres, auth, api, web (SSR) and Caddy. `conf/Caddyfile` routes `/auth*` → auth, `/api*` → api, rest → web. GitHub Action on push to `main` deploys on a self-hosted runner.
+- **Deployment**: `docker-compose.yml` runs postgres, auth, api, web (SSR) and Caddy. `conf/Caddyfile` routes `/auth*` → auth, `/api*` → api, rest → web. GitHub Action on push to `main` deploys on a self-hosted runner (a Pi that also serves production). CI (Playwright e2e) runs on GitHub-hosted `ubuntu-latest`: keep heavy jobs off the Pi.
 - **Observability**: actuator endpoints fully exposed; Prometheus registry on the classpath.
 
 ## Configuration
