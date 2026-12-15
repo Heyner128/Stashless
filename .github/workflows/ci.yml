@@ -28,6 +28,10 @@ jobs:
       - name: Install dependencies
         working-directory: web
         run: npm ci && npx playwright install chromium
+      # A cold Gradle build takes minutes on this host: do it here, visibly, so the servers
+      # Playwright starts (quietly, with a 10 min limit) come up from a warm build.
+      - name: Build backend
+        run: ./gradlew :stashless-authorization-server:classes :stashless-api:classes -x installNpm
       # Starts PostgreSQL (Docker), auth server, API and SPA itself; see web/playwright.config.ts.
       - name: Run e2e tests
         working-directory: web
