@@ -41,10 +41,35 @@ html, body {
     font-family: 'Red Hat Display', serif;
 }
 
-// The browser's link blue is unreadable on the dark background.
-@media (prefers-color-scheme: dark) {
-    :where(a) {
+// Theme chosen in the user menu (data-theme, set from localStorage by index.html); without one,
+// the browser's colour scheme applies.
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+// Dark-only tweaks: the browser's link blue is unreadable on the dark background, and the
+// wordmark is a black SVG.
+@mixin dark {
+    :where(:root[data-theme='dark']) & {
+        @content;
+    }
+    @media (prefers-color-scheme: dark) {
+        :where(:root:not([data-theme='light'])) & {
+            @content;
+        }
+    }
+}
+:where(a) {
+    @include dark {
         color: var(--color-secondary-light);
+    }
+}
+.header__logo-text {
+    @include dark {
+        filter: invert(0.9);
     }
 }
 

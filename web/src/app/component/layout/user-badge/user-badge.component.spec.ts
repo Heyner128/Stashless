@@ -61,26 +61,22 @@ describe('UserBadgeComponent', () => {
         await menu.open();
         expect(document.querySelector('.user-badge__menu')?.textContent).toContain(MOCK_USERNAME);
         const items = await Promise.all((await menu.getItems()).map((item) => item.getText()));
-        expect(items).toHaveLength(2);
+        expect(items).toHaveLength(3);
         expect(items[0]).toContain('Profile');
-        expect(items[1]).toContain('Logout');
+        expect(items[1]).toContain('Theme');
+        expect(items[2]).toContain('Logout');
     });
 
-    it('should link to the current page in the other languages in a localized build', async () => {
-        const base = document.createElement('base');
-        base.href = '/es/';
-        document.head.appendChild(base);
-        try {
-            await router.navigateByUrl('/products?page=2');
-            const localized = TestBed.createComponent(UserBadgeComponent).componentInstance;
-            expect(localized.otherLanguages.map((language) => language.label)).toEqual(['English', 'Français']);
-            expect(localized.languageHref('fr')).toBe('/fr/products?page=2');
-        } finally {
-            base.remove();
-        }
-    });
+    it('should apply and remember the chosen theme, and forget it for the system one', async () => {
+        const menu = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(MatMenuHarness);
+        await menu.open();
+        await menu.clickItem({ text: /Theme/ }, { text: /Dark/ });
+        expect(document.documentElement.dataset['theme']).toBe('dark');
+        expect(localStorage.getItem('theme')).toBe('dark');
+        expect(component.theme()).toBe('dark');
 
-    it('should offer no language switch when served without a language prefix', () => {
-        expect(component.otherLanguages).toEqual([]);
+        component.setTheme('system');
+        expect(document.documentElement.dataset['theme']).toBeUndefined();
+        expect(localStorage.getItem('theme')).toBeNull();
     });
 });

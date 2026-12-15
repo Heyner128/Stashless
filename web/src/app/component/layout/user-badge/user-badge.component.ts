@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -15,13 +15,15 @@ import { AuthenticationService } from '../../../../shared/service/authentication
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserBadgeComponent {
-  private readonly router = inject(Router);
+  private readonly root = inject(DOCUMENT).documentElement;
 
-  /**
-   * The other languages' builds, for the language switch. Each language is served under /<code>/;
-   * `ng serve` serves only one, at /, so there is nothing to switch to there.
-   */
-  readonly otherLanguages = otherLanguages(new URL(inject(DOCUMENT).baseURI).pathname);
+  readonly themes: { value: Theme; label: string; icon: string }[] = [
+    { value: 'system', label: $localize`System`, icon: 'brightness_auto' },
+    { value: 'light', label: $localize`Light`, icon: 'light_mode' },
+    { value: 'dark', label: $localize`Dark`, icon: 'dark_mode' },
+  ];
+  /** Set before the app starts by the script in index.html, from localStorage. */
+  readonly theme = signal<Theme>((this.root.dataset['theme'] as Theme | undefined) ?? 'system');
 
   constructor(
     private readonly authenticationService: AuthenticationService,
@@ -36,20 +38,18 @@ export class UserBadgeComponent {
     this.authenticationService.logout();
   }
 
-  /** The current page in the language [code]. */
-  languageHref(code: string): string {
-    return `/${code}${this.router.url}`;
+  /** styles.scss sets the colour scheme from data-theme; without it the browser's is used. */
+  setTheme(theme: Theme) {
+    this.theme.set(theme);
+    if (theme === 'system') {
+      delete this.root.dataset['theme'];
+      localStorage.removeItem('theme');
+    } else {
+      this.root.dataset['theme'] = theme;
+      localStorage.setItem('theme', theme);
+    }
   }
 }
 
-/** Same codes as `i18n` in angular.json; each language is named in itself. */
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
-  { code: 'fr', label: 'Français' },
-];
 
-function otherLanguages(basePath: string) {
-  const current = LANGUAGES.find(({ code }) => basePath === `/${code}/`);
-  return current ? LANGUAGES.filter((language) => language !== current) : [];
-}
+type Theme = 'system' | 'light' | 'dark';

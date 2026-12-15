@@ -50,8 +50,14 @@
     "2821179408673282599": "Inicio",
     "7228136119811576789": "Menú de usuario",
     "4915431133669985304": "Perfil",
+    "7103588127254721505": "Tema",
     "3797778920049399855": "Cerrar sesión",
+    "29832309535656200": "Sistema",
+    "413116577994876478": "Claro",
+    "3892161059518616136": "Oscuro",
     "4539474194942231475": "añadir valor",
+    "1931712691458225305": "valores de {$optionName}",
+    "5770186524786306138": "quitar {$value}",
     "6402722793697515554": "volver a productos",
     "807930220751775675": "Nuevo producto",
     "2559885490456050359": "Marca",
@@ -66,9 +72,7 @@
     "9135960728918205817": "No hay productos",
     "5706531354343599313": "Cargando productos...",
     "213925514828623262": "Selecciona una opción",
-    "2657043015926552641": "Error desconocido",
-    "1931712691458225305": "valores de {$optionName}",
-    "5770186524786306138": "quitar {$value}",
-    "3256848539137261489": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo."
+    "3256848539137261489": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "2657043015926552641": "Error desconocido"
   }
 }

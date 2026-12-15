@@ -10,15 +10,21 @@
         <mat-icon>account_circle</mat-icon>
         <span i18n>Profile</span>
     </a>
-    <!-- Each language names itself, so these aren't translated. -->
-    @for (language of otherLanguages; track language.code) {
-        <a mat-menu-item [href]="languageHref(language.code)" [attr.hreflang]="language.code" [attr.lang]="language.code">
-            <mat-icon>translate</mat-icon>
-            <span>{{ language.label }}</span>
-        </a>
-    }
+    <button mat-menu-item type="button" [matMenuTriggerFor]="themeMenu">
+        <mat-icon>contrast</mat-icon>
+        <span i18n>Theme</span>
+    </button>
     <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>exit_to_app</mat-icon>
         <span i18n>Logout</span>
     </button>
+</mat-menu>
+
+<mat-menu #themeMenu xPosition="before">
+    @for (option of themes; track option.value) {
+        <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
+            <mat-icon>{{ theme() === option.value ? 'check' : option.icon }}</mat-icon>
+            <span>{{ option.label }}</span>
+        </button>
+    }
 </mat-menu>
