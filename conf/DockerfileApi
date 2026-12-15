@@ -1,10 +1,12 @@
-# Debian, not the AL2023 Corretto images: AL2023 needs ARMv8.2+ and the deploy host is ARMv8.0.
-FROM debian:trixie-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates \
- && curl -fsSL https://apt.corretto.aws/corretto.key | gpg --dearmor -o /usr/share/keyrings/corretto.gpg \
- && echo "deb [signed-by=/usr/share/keyrings/corretto.gpg] https://apt.corretto.aws stable main" > /etc/apt/sources.list.d/corretto.list \
- && apt-get update && apt-get install -y --no-install-recommends java-25-amazon-corretto-jdk \
- && rm -rf /var/lib/apt/lists/*
+# Not the AL2023 Corretto images (they need ARMv8.2+, the deploy host is ARMv8.0) and no apt/apk:
+# the deploy host can't reach the distro mirrors over plain HTTP. node:26 already has curl, CA
+# certificates and what Node needs (the auth server builds its login pages); Corretto comes as a tarball.
+FROM node:26 AS build
+RUN arch=$(uname -m | sed 's/x86_64/x64/') \
+ && mkdir /opt/java \
+ && curl -fsSL "https://corretto.aws/downloads/latest/amazon-corretto-25-$arch-linux-jdk.tar.gz" \
+  | tar -xz --strip-components=1 -C /opt/java
+ENV JAVA_HOME=/opt/java PATH=/opt/java/bin:$PATH
 COPY stashless-core/src /app/stashless-core/src
 COPY stashless-core/build.gradle.kts /app/stashless-core
 COPY stashless-authorization-server/src /app/stashless-authorization-server/src
@@ -18,8 +20,6 @@ WORKDIR /app
 RUN ./gradlew :stashless-api:bootJar -x test --no-daemon --parallel
 
 FROM amazoncorretto:25-alpine
-# curl for the compose health checks
-RUN apk add --no-cache curl
 COPY --from=build /app/stashless-api/build/libs/stashless-api-0.0.1.jar /app/app.jar
 ENV SPRING_PROFILES_ACTIVE=core,api
 CMD ["java", "-jar", "/app/app.jar"]
