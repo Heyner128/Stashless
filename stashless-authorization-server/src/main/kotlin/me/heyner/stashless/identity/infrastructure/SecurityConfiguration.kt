@@ -1,5 +1,6 @@
 package me.heyner.stashless.identity.infrastructure
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties
 import org.springframework.context.annotation.Bean
@@ -42,7 +43,14 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
 
   @Bean
   @Order(2)
-  fun defaultSecurityFilterChain(http: HttpSecurity): SecurityFilterChain =
+  fun defaultSecurityFilterChain(
+    http: HttpSecurity,
+    // The SPA: the registered client's redirect URI.
+    @Value(
+      "\${spring.security.oauth2.authorizationserver.client.stashless.registration.redirect-uris[0]:/}"
+    )
+    frontendUrl: String,
+  ): SecurityFilterChain =
     http
       .authorizeHttpRequests { authorize ->
         authorize
@@ -66,7 +74,9 @@ class SecurityConfiguration(properties: OAuth2AuthorizationServerProperties) {
       .cors(Customizer.withDefaults())
       // TODO configure csrf
       .csrf { it.disable() }
-      .formLogin { it.loginPage("/login").permitAll() }
+      // Without a saved authorize request (login page opened directly, or the session was lost,
+      // e.g. by a restart) go to the SPA, which starts the OIDC flow; "/" here is a 404.
+      .formLogin { it.loginPage("/login").defaultSuccessUrl(frontendUrl).permitAll() }
       .build()
 
   /** Upserts the clients declared under spring.security.oauth2.authorizationserver.client. */
