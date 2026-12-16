@@ -19,7 +19,7 @@ test("an inventory's history records every quantity change", async ({ page }) =>
   await expect(quantity).not.toHaveValue('');
   const before = Number(await quantity.inputValue());
   await quantity.fill(String(before + 5));
-  await page.getByRole('button', { name: 'Update' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/inventories$/);
 
   await page.getByRole('cell', { name: 'Warehouse' }).click();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, OnInit, output, signal, WritableSignal } from '@angular/core';
 import { SelectComponent } from "../../select/select.component";
 import { OptionsService } from '../../../service/options.service';
 import { ProductsService } from '../../../service/products.service';
@@ -6,7 +6,7 @@ import { SelectOption } from '../../../model/selectOption';
 import { Option } from '../../../model/option';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { NewItem } from '../../../model/item';
+import { Item, NewItem } from '../../../model/item';
 import { map, of } from 'rxjs';
 import {RouterLink} from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
@@ -21,8 +21,9 @@ let nextId = 0;
   templateUrl: "./item-form.component.html",
   styleUrl: "./item-form.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.item--open]': 'open()' },
 })
-export class ItemFormComponent {
+export class ItemFormComponent implements OnInit {
   /** Prefix for this item's element ids: one inventory form holds several items. */
   readonly id = `item-${nextId++}`;
 
@@ -56,7 +57,27 @@ export class ItemFormComponent {
     defaultValue: []
   });
 
+  /** The inventory, for the link to this item's history. */
+  inventoryId = input<string>();
+  /** Asks the inventory form to remove this item. */
+  remove = output<void>();
+
+  /** Opened to show everything but the quantity; a new item starts open. */
+  open = signal(false);
+  readonly newItemLabel = $localize`New item`;
+  uuid = computed(() => (this.item() as Partial<Item>).uuid);
+  /** Its option values, e.g. "White / M". */
+  variant = computed(() => Object.values(this.item().options ?? {}).join(' / '));
+
   statusMessage: WritableSignal<string | undefined> = signal(undefined)
+
+  ngOnInit(): void {
+    if (!this.uuid()) this.open.set(true);
+  }
+
+  step(by: number) {
+    this.item.update((item) => ({ ...item, quantity: Math.max(0, (item.quantity || 0) + by) }));
+  }
 
   constructor(
     private readonly productsService: ProductsService,

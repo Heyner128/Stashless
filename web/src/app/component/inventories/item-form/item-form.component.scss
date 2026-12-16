@@ -1,7 +1,131 @@
+@use 'variables' as *;
+
 :host {
+    display: block;
+    border-top: 1px solid $color-border;
+}
+
+.item__row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xsmall);
+    padding: var(--size-xxsmall) var(--size-medium) var(--size-xxsmall) var(--size-xxsmall);
+}
+
+.item__summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--size-xxsmall);
+    padding: 4px;
+    border: 0;
+    border-radius: $radius;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+}
+
+.item__chevron {
+    flex: none;
+    color: $color-ink-muted;
+}
+
+.item__text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.item__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.item__variant {
+    font-size: 13px;
+    color: $color-ink-muted;
+}
+
+.item__state {
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-danger;
+}
+
+.item__count {
+    display: none;
+    min-width: 2ch;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+// − quantity + in one 32px control.
+.item__stepper {
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    height: $control-height;
+    border: 1px solid $color-border-input;
+    border-radius: $radius;
+    background-color: $color-surface;
+    overflow: hidden;
+
+    button {
+        width: 32px;
+        border: 0;
+        background: none;
+        color: $color-ink;
+        font-size: 18px;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background-color: $color-canvas-subtle;
+        }
+
+        &:disabled {
+            color: $color-ink-muted;
+            cursor: default;
+        }
+    }
+
+    input {
+        width: 48px;
+        border: 0;
+        border-inline: 1px solid $color-border;
+        background: none;
+        color: $color-ink;
+        font: 600 14px $font-text;
+        text-align: center;
+        -moz-appearance: textfield;
+
+        &::-webkit-inner-spin-button, &::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        &:focus {
+            outline: 2px solid $color-link;
+            outline-offset: -2px;
+        }
+    }
+}
+
+.item__panel {
     display: flex;
     flex-direction: column;
     gap: var(--size-xsmall);
+    padding: var(--size-xxsmall) var(--size-medium) var(--size-medium) calc(var(--size-xxsmall) + 32px);
+
+    &[hidden] {
+        display: none;
+    }
 }
 
 .items-form__products-select {
@@ -12,5 +136,41 @@
     app-select {
         flex-grow: 1;
         min-width: 0;
+    }
+}
+
+.item__links {
+    display: flex;
+    align-items: center;
+    gap: var(--size-medium);
+    font-size: 13px;
+}
+
+.item__remove {
+    margin-left: auto;
+}
+
+// Phones: a closed line shows the count; the − + control comes with the opened item.
+@media (max-width: $breakpoint-sm) {
+    :host(:not(.item--open)) {
+        .item__stepper {
+            display: none;
+        }
+
+        .item__count {
+            display: inline;
+        }
+    }
+
+    .item__panel {
+        padding-left: var(--size-medium);
+    }
+
+    .field-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .item__sku {
+        grid-column: 1 / -1;
     }
 }

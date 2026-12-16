@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductsService } from '../../../service/products.service';
@@ -28,6 +28,11 @@ export class EditProductComponent implements OnInit {
   options: WritableSignal<Option[]> = signal([]);
   statusMessage: WritableSignal<string | undefined> = signal(undefined);
   title = $localize`Edit Product`;
+  /** Brand and description under the title; the fields (and Delete) stay folded away until asked for. */
+  subtitle = signal('');
+  detailsOpen = signal(false);
+  /** Every value of every option combined, e.g. 2 colours × 3 sizes = 6. */
+  variants = computed(() => this.options().reduce((count, option) => count * Math.max(option.values.length, 1), 1));
 
   constructor(
     private readonly router: Router,
@@ -44,7 +49,8 @@ export class EditProductComponent implements OnInit {
       this.productsService.getProduct(this.productId).subscribe({
         next: (product) => {
           this.statusMessage.set(undefined);
-          this.title = $localize`Edit Product ${product.name}:productName:`;
+          this.title = product.name;
+          this.subtitle.set([product.brand, product.description].filter(Boolean).join(' · '));
           this.productForm.patchValue({
             name: product.name,
             description: product.description,

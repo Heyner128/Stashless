@@ -1,6 +1,16 @@
 <form class="inventory-form" [formGroup]="inventoryForm" (submit)="update()" ngNativeValidate>
     <div class="inventory-form__header form-dialog__header">
-        <h1>{{title}}</h1>
+        <div class="form-dialog__heading">
+            <h1>{{ title }}</h1>
+            <span class="form-dialog__subtitle">
+                @if (description()) {
+                    <span>{{ description() }} · </span>
+                }
+                <button type="button" class="link-button inventory-form__details-toggle" [attr.aria-expanded]="detailsOpen()" (click)="detailsOpen.set(!detailsOpen())">
+                    @if (detailsOpen()) {<span i18n>Hide details</span>} @else {<span i18n>Edit details</span>}
+                </button>
+            </span>
+        </div>
         @if (inventoryId) {
             <a matButton="outlined" class="inventory-form__history" [routerLink]="['/inventories', inventoryId, 'history']" i18n>History</a>
         }
@@ -8,7 +18,7 @@
             <mat-icon>close</mat-icon>
         </a>
     </div>
-    <section class="inventory-form__fields form-dialog__section">
+    <section class="inventory-form__fields form-dialog__section" [hidden]="!detailsOpen()">
         <div class="field">
             <label for="name" i18n>Name</label>
             <mat-form-field>
@@ -21,37 +31,27 @@
                 <textarea matInput id="description" name="description" [formControl]="inventoryForm.controls.description"></textarea>
             </mat-form-field>
         </div>
+        <button matButton="outlined" class="inventory-form__delete button-danger" type="button" (click)="delete()" i18n>Delete inventory</button>
     </section>
-    <section class="inventory-form__items form-dialog__section">
+    <section class="inventory-form__items form-dialog__section form-dialog__section--flush">
         <div class="card__header">
-            <h2 i18n>Items</h2>
-            <button matButton class="inventory-form__remove-item button-text-danger" type="button" (click)="removeItem()">
-                <mat-icon>delete</mat-icon>
-                <span i18n>Remove item</span>
-            </button>
-            <button matButton="outlined" class="inventory-form__add-item" type="button" (click)="addItem()">
-                <mat-icon>add</mat-icon>
-                <span i18n>Add item</span>
-            </button>
+            <h2 i18n>Stock</h2>
+            <span class="field-hint" i18n>{{ inventoryItems().length }} items · {{ onHand() }} on hand</span>
         </div>
-        @for(item of inventoryItems(); track item.uuid) {
-            <div class="inventory-form__item">
-                <app-item-form
-                    [(item)]="inventoryItems()[$index]"
-                />
-                @if (item.uuid) {
-                    <a class="inventory-form__item-history" [routerLink]="['/inventories', inventoryId, 'history']" [queryParams]="{ sku: item.uuid }" i18n>History of this item</a>
-                }
-            </div>
+        @for(item of inventoryItems(); track item.uuid ?? $index) {
+            <app-item-form [(item)]="inventoryItems()[$index]" [inventoryId]="inventoryId" (remove)="removeItem($index)" />
         } @empty {
-            <p class="field-hint" i18n>No items yet. Add one to start counting its stock.</p>
+            <p class="field-hint inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
         }
+        <button type="button" class="add-row inventory-form__add-item" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+            <span i18n>Add item</span>
+        </button>
     </section>
     <div class="inventory-form__actions form-dialog__footer">
         @if (statusMessage()) {
             <span class="form-dialog__status" role="alert">{{statusMessage()}}</span>
         }
-        <button matButton="outlined" class="inventory-form__delete button-danger" type="button" (click)="delete()" i18n>Delete</button>
-        <button matButton="filled" class="inventory-form__submit" type="submit" i18n>Update</button>
+        <button matButton="filled" class="inventory-form__submit" type="submit" i18n>Save</button>
     </div>
 </form>

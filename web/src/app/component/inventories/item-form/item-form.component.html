@@ -1,101 +1,98 @@
-<div class="field">
-    <label [for]="id + '-product'" i18n>Product</label>
-    <div class="items-form__products-select">
-        <app-select
-                [name]="id + '-product'"
-                [objects]="products.value()"
-                [defaultValue]="item().productUuid"
-                (select)="selectProduct($event)"
-                valueAttribute="id"
-                labelAttribute="name"
-                [disabled]="products.value().length === 0"
-                [required]="true"
-        ></app-select>
-        <button matIconButton type="button" aria-label="refresh products" i18n-aria-label (click)="refreshProducts()"><mat-icon>refresh</mat-icon></button>
-    </div>
-    <span class="field-hint" i18n>You can create a product in <a routerLink="/products/create" target="_blank">the products page</a></span>
-    @if(item().productUuid && options.value().length === 0) {
-        <span class="field-hint" i18n>No options, please add options to the product</span>
+<!-- One stock line: what it is and how many; open it to change the rest. -->
+<div class="item__row">
+    <button type="button" class="item__summary" [attr.aria-expanded]="open()" [attr.aria-controls]="id + '-panel'" (click)="open.set(!open())">
+        <mat-icon class="item__chevron" aria-hidden="true">{{ open() ? 'expand_more' : 'chevron_right' }}</mat-icon>
+        <span class="item__text">
+            <span class="item__name">{{ item().name || newItemLabel }}</span>
+            @if (variant()) {
+                <span class="item__variant">{{ variant() }}</span>
+            }
+        </span>
+    </button>
+    @if (item().quantity === 0) {
+        <span class="item__state" i18n>Out</span>
     }
-</div>
-
-<div class="field-row">
-@for(option of options.value(); track option.id) {
-    <div class="field">
-        <label [for]="id + '-option-' + option.name">{{option.name}}</label>
-        <app-select
-                [defaultValue]="getDefaultOptionValue(option)"
-                [name]="id + '-option-' + option.name"
-                [objects]="option.values"
-                (select)="selectOption($event)"
-                valueAttribute="id"
-                labelAttribute="value"
-                [required]="true"
-        ></app-select>
-    </div>
-}
-</div>
-<div class="field">
-    <label [for]="id + '-name'" i18n>SKU Name</label>
-    <mat-form-field>
+    <span class="item__count" aria-hidden="true">{{ item().quantity ?? 0 }}</span>
+    <div class="item__stepper">
+        <button type="button" aria-label="One less" i18n-aria-label [disabled]="!item().quantity" (click)="step(-1)">−</button>
         <input
-            matInput
-            type="text"
-            [id]="id + '-name'"
-            name="name"
-            [defaultValue]="item().name ? item().name : ''"
-            (change)="onNameChange($event)"
-            (input)="onNameChange($event)"
-            required
-        >
-    </mat-form-field>
-</div>
-<div class="field-row">
-<div class="field">
-    <label [for]="id + '-costPrice'" i18n>Cost Price</label>
-    <mat-form-field>
-        <input
-            matInput
-            type="number"
-            [id]="id + '-costPrice'"
-            name="costPrice"
-            step="0.01"
-            min="0"
-            [defaultValue]="item().costPrice"
-            (change)="onCostPriceChange($event)"
-            (input)="onCostPriceChange($event)"
-            required
-        >
-    </mat-form-field>
-</div>
-<div class="field">
-    <label [for]="id + '-marginPercentage'" i18n>Margin Percentage</label>
-    <mat-form-field>
-        <input
-            matInput
-            type="number"
-            [id]="id + '-marginPercentage'"
-            name="marginPercentage"
-            [defaultValue]="item().marginPercentage"
-            (change)="onMarginPercentageChange($event)"
-            (input)="onMarginPercentageChange($event)"
-            required
-        >
-    </mat-form-field>
-</div>
-<div class="field">
-    <label [for]="id + '-quantity'" i18n>Quantity</label>
-    <mat-form-field>
-        <input
-            matInput
             type="number"
             [id]="id + '-quantity'"
             name="quantity"
-            [defaultValue]="item().quantity"
+            min="0"
+            aria-label="Quantity"
+            i18n-aria-label
+            [value]="item().quantity ?? ''"
             (change)="onQuantityChange($event)"
             (input)="onQuantityChange($event)"
             required
         >
-    </mat-form-field>
+        <button type="button" aria-label="One more" i18n-aria-label (click)="step(1)">+</button>
+    </div>
 </div>
+<div class="item__panel" [id]="id + '-panel'" [hidden]="!open()">
+    <div class="field item__product">
+            <label [for]="id + '-product'" i18n>Product</label>
+            <div class="items-form__products-select">
+                <app-select
+                        [name]="id + '-product'"
+                        [objects]="products.value()"
+                        [defaultValue]="item().productUuid"
+                        (select)="selectProduct($event)"
+                        valueAttribute="id"
+                        labelAttribute="name"
+                        [disabled]="products.value().length === 0"
+                        [required]="true"
+                ></app-select>
+                <button matIconButton type="button" aria-label="refresh products" i18n-aria-label (click)="refreshProducts()"><mat-icon>refresh</mat-icon></button>
+            </div>
+    </div>
+    <div class="field-row">
+        @for(option of options.value(); track option.id) {
+            <div class="field">
+                <label [for]="id + '-option-' + option.name">{{option.name}}</label>
+                <app-select
+                        [defaultValue]="getDefaultOptionValue(option)"
+                        [name]="id + '-option-' + option.name"
+                        [objects]="option.values"
+                        (select)="selectOption($event)"
+                        valueAttribute="id"
+                        labelAttribute="value"
+                        [required]="true"
+                ></app-select>
+            </div>
+        }
+    </div>
+    @if (products.value().length === 0) {
+        <span class="field-hint" i18n>You can create a product in <a routerLink="/products/create" target="_blank">the products page</a></span>
+    }
+    @if(item().productUuid && options.value().length === 0) {
+        <span class="field-hint" i18n>No options, please add options to the product</span>
+    }
+    <div class="field-row">
+        <div class="field item__sku">
+            <label [for]="id + '-name'" i18n>SKU Name</label>
+            <mat-form-field>
+                <input matInput type="text" [id]="id + '-name'" name="name" [defaultValue]="item().name ? item().name : ''" (change)="onNameChange($event)" (input)="onNameChange($event)" required>
+            </mat-form-field>
+        </div>
+        <div class="field">
+            <label [for]="id + '-costPrice'" i18n>Cost Price</label>
+            <mat-form-field>
+                <input matInput type="number" [id]="id + '-costPrice'" name="costPrice" step="0.01" min="0" [defaultValue]="item().costPrice" (change)="onCostPriceChange($event)" (input)="onCostPriceChange($event)" required>
+            </mat-form-field>
+        </div>
+        <div class="field">
+            <label [for]="id + '-marginPercentage'" i18n>Margin Percentage</label>
+            <mat-form-field>
+                <input matInput type="number" [id]="id + '-marginPercentage'" name="marginPercentage" [defaultValue]="item().marginPercentage" (change)="onMarginPercentageChange($event)" (input)="onMarginPercentageChange($event)" required>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="item__links">
+        @if (uuid() && inventoryId()) {
+            <a [routerLink]="['/inventories', inventoryId(), 'history']" [queryParams]="{ sku: uuid() }" i18n>History of this item</a>
+        }
+        <button matButton type="button" class="item__remove button-text-danger" (click)="remove.emit()" i18n>Remove item</button>
+    </div>
 </div>

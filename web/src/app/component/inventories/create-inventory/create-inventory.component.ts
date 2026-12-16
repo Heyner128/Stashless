@@ -67,12 +67,7 @@ export class CreateInventoryComponent {
     ]);
   }
 
-  removeItem() {
-    this.inventoryItems.update((items) => {
-      if (items.length > 0) {
-        items.pop();
-      }
-      return items;
-    });
+  removeItem(index: number) {
+    this.inventoryItems.update((items) => items.filter((_, i) => i !== index));
   }
 }

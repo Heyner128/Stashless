@@ -1,39 +1,25 @@
-.product-form__header h1 {
-    overflow-wrap: anywhere;
-}
-
 .product-form__close {
     margin-left: auto;
     flex: none;
 }
 
-.options-form__input {
-    display: flex;
-    gap: var(--size-xxsmall);
-    align-items: center;
+.product-form__delete {
+    align-self: flex-end;
 }
 
-.options-form__add {
-    flex: none;
-    min-width: 0;
-    padding: 0 var(--size-xxsmall);
-
-    .mat-icon {
-        margin: 0;
-        font-size: var(--size-large);
-        width: var(--size-large);
-        height: var(--size-large);
-    }
-}
-
-// Each option on a row: its name, then its values.
-.options-form__list {
+// One option per row: its name, then its values.
+.options-form__row {
     display: grid;
-    grid-template-columns: minmax(4rem, auto) 1fr;
-    gap: var(--size-xxsmall) var(--size-small);
+    grid-template-columns: 7rem 1fr;
+    align-items: start;
+    gap: var(--size-small);
+    padding: var(--size-xsmall) var(--size-medium);
+    border-top: 1px solid var(--color-border);
 
-    &:empty {
-        display: none;
+    // Phones: the name above its values.
+    @media (max-width: 544px) {
+        grid-template-columns: 1fr;
+        gap: var(--size-xxsmall);
     }
 }
 
@@ -41,4 +27,17 @@
     padding-top: 6px;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+// The last row: a new option's name and Add option.
+.options-form__input {
+    display: flex;
+    gap: var(--size-xxsmall);
+    align-items: center;
+    padding: var(--size-xsmall) var(--size-medium);
+    border-top: 1px solid var(--color-border);
+}
+
+.options-form__add {
+    flex: none;
 }

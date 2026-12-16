@@ -1,6 +1,6 @@
 <form class="product-form" [formGroup]="productForm" (submit)="create()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
     <div class="product-form__header form-dialog__header">
-        <h1 i18n>New product</h1>
+        <h1 class="form-dialog__heading" i18n>New product</h1>
         <a matIconButton class="product-form__close" routerLink="/products" aria-label="Close" i18n-aria-label>
             <mat-icon>close</mat-icon>
         </a>
@@ -27,37 +27,38 @@
             </mat-form-field>
         </div>
     </section>
-    <section class="options-form__fields form-dialog__section">
-        <h2 i18n>Options</h2>
-        <div class="field">
-            <label for="optionName" i18n>Option name</label>
-            <div class="options-form__input">
-                <mat-form-field>
-                    <input
-                        matInput
-                        title="option name" i18n-title
-                        type="text"
-                        id="optionName"
-                        name="optionName"
-                        (keydown.enter)="false"
-                        [formControl]="productForm.controls.optionName"
-                        (keyup.enter)="addToOptionsList()"
-                    >
-                </mat-form-field>
-                <button matButton="outlined" class="options-form__add" type="button" aria-label="add option" i18n-aria-label (click)="addToOptionsList()">
-                    <mat-icon>add</mat-icon>
-                </button>
-            </div>
+    <section class="options-form__fields form-dialog__section form-dialog__section--flush">
+        <div class="card__header">
+            <h2 i18n>Options</h2>
         </div>
-        <div class="options-form__list">
-            @for(option of options(); track option.name) {
-                <span class="options-form__item-title">{{option.name}}:</span>
+        @for(option of options(); track option.name) {
+            <div class="options-form__row">
+                <span class="options-form__item-title">{{option.name}}</span>
                 <app-multiple-input
                     [name]="option.name"
                     [values]="option.values"
                     [required]="true"
                 />
-            }
+            </div>
+        }
+        <div class="options-form__input">
+            <mat-form-field>
+                <input
+                    matInput
+                    title="option name" i18n-title
+                    placeholder="New option, e.g. Size" i18n-placeholder
+                    type="text"
+                    id="optionName"
+                    name="optionName"
+                    (keydown.enter)="false"
+                    [formControl]="productForm.controls.optionName"
+                    (keyup.enter)="addToOptionsList()"
+                >
+            </mat-form-field>
+            <button matButton="outlined" class="options-form__add" type="button" (click)="addToOptionsList()">
+                <mat-icon>add</mat-icon>
+                <span i18n>Add option</span>
+            </button>
         </div>
     </section>
     <div class="product-form__actions form-dialog__footer">

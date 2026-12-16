@@ -7,14 +7,14 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
   await page.getByRole('cell', { name: 'Warehouse' }).click();
 
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Edit Inventory Warehouse' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Warehouse', level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/\/inventories\/[0-9a-f-]+$/);
   // The list stays underneath (hidden from screen readers while the dialog is open).
   await expect(page.locator('.inventories__table-row')).toHaveCount(2);
 
   // A reload opens the same dialog; closing it goes back to the list.
   await page.reload();
-  await expect(dialog.getByRole('heading', { name: 'Edit Inventory Warehouse' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Warehouse', level: 1 })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/inventories$/);

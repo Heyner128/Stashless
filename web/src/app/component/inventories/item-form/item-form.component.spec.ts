@@ -116,4 +116,25 @@ describe('ItemForm', () => {
         fixture.detectChanges();
         expect(fixture.nativeElement.textContent).toContain('No options, please add options to the product');
     });
+
+    it('steps the quantity with − and + but never below zero', () => {
+        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 1 });
+        fixture.detectChanges();
+        const [less, , more] = fixture.nativeElement.querySelectorAll('.item__stepper button, .item__stepper input');
+        less.click();
+        less.click();
+        expect(component.item().quantity).toBe(0);
+        more.click();
+        expect(component.item().quantity).toBe(1);
+    });
+
+    it('opens a new item and keeps a saved one closed', () => {
+        component.item.set({ ...MOCK_INVENTORY_ITEM, uuid: 'saved' } as never);
+        component.open.set(false);
+        component.ngOnInit();
+        expect(component.open()).toBe(false);
+        component.item.set({} as never);
+        component.ngOnInit();
+        expect(component.open()).toBe(true);
+    });
 });

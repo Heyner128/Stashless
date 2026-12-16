@@ -155,6 +155,77 @@ h2 {
     align-items: end;
 }
 
+// The hidden attribute wins over the display of the classes above.
+[hidden] {
+    display: none !important;
+}
+
+// A card whose rows run edge to edge (a list); its title keeps the padding.
+.form-dialog__section--flush {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+
+    > .card__header, > .field-hint {
+        padding: var(--size-xsmall) var(--size-medium);
+        margin: 0;
+    }
+}
+
+// A dialog title with a line under it (e.g. the description and Edit details).
+.form-dialog__heading {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+
+.form-dialog__subtitle {
+    font-size: 13px;
+    color: $color-ink-muted;
+}
+
+// A button that reads as a link.
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-link;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// "+ Add …" as the last row of a list card.
+.add-row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xxsmall);
+    width: 100%;
+    padding: var(--size-xsmall) var(--size-medium);
+    border: 0;
+    border-top: 1px solid $color-border;
+    background: none;
+    color: $color-link;
+    font: 600 var(--size-small) $font-text;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+
+    .mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
 // Help text under a field.
 .field-hint {
     font-size: 13px;

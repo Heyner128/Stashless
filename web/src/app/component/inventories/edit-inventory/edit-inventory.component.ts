@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InventoriesService } from '../../../service/inventories.service';
@@ -24,7 +24,11 @@ export class EditInventoryComponent implements OnInit {
     description: new FormControl(""),
   });
 
-  inventoryItems: WritableSignal<Item[]> = signal([{} as Item]);
+  inventoryItems: WritableSignal<Item[]> = signal([]);
+  onHand = computed(() => this.inventoryItems().reduce((sum, item) => sum + (item.quantity || 0), 0));
+  /** Name, description and Delete stay folded away until asked for. */
+  detailsOpen = signal(false);
+  description = signal('');
 
   statusMessage: WritableSignal<string | undefined> = signal(undefined)
   title = $localize`Edit Inventory`;
@@ -43,7 +47,8 @@ export class EditInventoryComponent implements OnInit {
       this.inventoriesService.getInventory(this.inventoryId).subscribe({
         next: (inventory: Inventory) => {
           this.statusMessage.set(undefined);
-          this.title = $localize`Edit Inventory ${inventory.name}:inventoryName:`;
+          this.title = inventory.name;
+          this.description.set(inventory.description ?? '');
           this.inventoryForm.patchValue({
             name: inventory.name,
             description: inventory.description,
@@ -138,19 +143,13 @@ export class EditInventoryComponent implements OnInit {
     ]);
   }
 
-  removeItem() {
-    this.inventoryItems.update((items) => {
-      if (items.length > 0) {
-        const itemToDelete = items[items.length - 1];
-        if(this.inventoryId && itemToDelete.uuid) {
-          this.inventoriesService.deleteInventoryItem(this.inventoryId, itemToDelete.uuid)
-          .subscribe({
-            error: (error: Error) => (this.statusMessage.set(error.message)),
-          });
-        }
-        items.pop();
-      }
-      return items;
-    });
+  removeItem(index: number) {
+    const item = this.inventoryItems()[index];
+    if (this.inventoryId && item?.uuid) {
+      this.inventoriesService.deleteInventoryItem(this.inventoryId, item.uuid).subscribe({
+        error: (error: Error) => this.statusMessage.set(error.message),
+      });
+    }
+    this.inventoryItems.update((items) => items.filter((_, i) => i !== index));
   }
 }

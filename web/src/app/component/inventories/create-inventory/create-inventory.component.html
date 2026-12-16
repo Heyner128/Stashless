@@ -1,6 +1,6 @@
 <form class="inventory-form" [formGroup]="inventoryForm" (submit)="create()" ngNativeValidate>
     <div class="inventory-form__header form-dialog__header">
-        <h1 i18n>New inventory</h1>
+        <h1 class="form-dialog__heading" i18n>New inventory</h1>
         <a matIconButton class="inventory-form__close" routerLink="/inventories" aria-label="Close" i18n-aria-label>
             <mat-icon>close</mat-icon>
         </a>
@@ -19,27 +19,19 @@
             </mat-form-field>
         </div>
     </section>
-    <section class="inventory-form__items form-dialog__section">
+    <section class="inventory-form__items form-dialog__section form-dialog__section--flush">
         <div class="card__header">
-            <h2 i18n>Items</h2>
-            <button matButton class="inventory-form__remove-item button-text-danger" type="button" (click)="removeItem()">
-                <mat-icon>delete</mat-icon>
-                <span i18n>Remove item</span>
-            </button>
-            <button matButton="outlined" class="inventory-form__add-item" type="button" (click)="addItem()">
-                <mat-icon>add</mat-icon>
-                <span i18n>Add item</span>
-            </button>
+            <h2 i18n>Stock</h2>
         </div>
-        @for(item of inventoryItems(); track item.toString()) {
-            <div class="inventory-form__item">
-                <app-item-form
-                    [(item)]="inventoryItems()[$index]"
-                />
-            </div>
+        @for(item of inventoryItems(); track $index) {
+            <app-item-form [(item)]="inventoryItems()[$index]" (remove)="removeItem($index)" />
         } @empty {
-            <p class="field-hint" i18n>No items yet. Add one to start counting its stock.</p>
+            <p class="field-hint inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
         }
+        <button type="button" class="add-row inventory-form__add-item" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+            <span i18n>Add item</span>
+        </button>
     </section>
     <div class="inventory-form__actions form-dialog__footer">
         @if (statusMessage()) {
