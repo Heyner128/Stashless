@@ -196,7 +196,7 @@ td, th {
         box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)), 0 20px 48px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
     }
 
-    form {
+    form, .form-dialog__body {
         display: flex;
         flex-direction: column;
         gap: var(--size-xsmall);
@@ -263,7 +263,7 @@ td, th {
     .form-dialog .mat-mdc-dialog-surface {
         border-radius: 0;
 
-        > :only-child > form {
+        > :only-child > :is(form, .form-dialog__body) {
             min-height: 100%;
         }
     }

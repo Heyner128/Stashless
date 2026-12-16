@@ -1,26 +1,45 @@
 @use 'variables' as *;
 
-.history__title {
-    display: flex;
-    gap: var(--size-xxsmall);
-    align-items: center;
+.history__header h1 {
+    flex: 1;
     min-width: 0;
-
-    h1 {
-        overflow-wrap: anywhere;
-    }
+    overflow-wrap: anywhere;
 }
 
-.history__back {
+.history__back, .history__close {
+    flex: none;
+}
+
+// The table fills its card edge to edge, under the item filter.
+.history__section {
+    padding: 0;
+    overflow: hidden;
+    gap: 0;
+}
+
+.history__toolbar {
     display: flex;
     align-items: center;
-    text-decoration: none;
-    color: var(--color-ink);
+    gap: var(--size-xsmall);
+    padding: var(--size-xsmall) var(--size-medium);
+    border-bottom: 1px solid $color-border;
+
+    label {
+        font-size: 13px;
+    }
 }
 
 .history__filter {
     width: 220px;
     max-width: 100%;
+}
+
+.history__scroll {
+    overflow-x: auto;
+
+    .mat-mdc-header-row {
+        background-color: $color-canvas-subtle;
+    }
 }
 
 .history__table {
@@ -74,11 +93,4 @@
 .history__row--empty td {
     text-align: center;
     color: var(--color-ink-muted);
-}
-
-.history__pages {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--size-xxsmall);
-    margin-top: var(--size-medium);
 }

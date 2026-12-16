@@ -25,16 +25,20 @@ export const routes: Routes = [
             data: { form: () => import('./component/inventories/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent) },
           },
           {
+            path: ':id/history',
+            component: RouteDialogComponent,
+            data: {
+              width: '900px',
+              form: () =>
+                import('./component/inventories/inventory-history/inventory-history.component').then((m) => m.InventoryHistoryComponent),
+            },
+          },
+          {
             path: ':id',
             component: RouteDialogComponent,
             data: { form: () => import('./component/inventories/edit-inventory/edit-inventory.component').then((m) => m.EditInventoryComponent) },
           },
         ],
-      },
-      {
-        path: 'inventories/:id/history',
-        loadComponent: () =>
-          import('./component/inventories/inventory-history/inventory-history.component').then((m) => m.InventoryHistoryComponent),
       },
       {
         path: 'products',

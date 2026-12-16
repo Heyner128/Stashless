@@ -30,7 +30,7 @@ export class RouteDialogComponent implements OnDestroy {
         // The form's injector comes from here, so it gets this route.
         viewContainerRef: this.viewContainerRef,
         panelClass: 'form-dialog',
-        width: '600px',
+        width: this.route.snapshot.data['width'] ?? '600px',
         maxWidth: 'calc(100vw - 32px)',
         maxHeight: 'calc(100dvh - 64px)',
         autoFocus: 'dialog',
