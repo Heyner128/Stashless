@@ -150,7 +150,7 @@ The next phase starts once its gate is met: counts, transfers and purchase order
 
 ## Features by phase
 
-The stock history comes first because alerts, counts, transfers, purchase orders and reports all write to it or read from it. The backlog is on GitHub: one issue per feature ([#20–#39](https://github.com/Heyner128/Stashless/issues?q=label%3Aroadmap)), with acceptance criteria and dependencies, in a milestone per phase. Sizes assume one developer: S is under a week, M is 1–2 weeks, L is 3–5 weeks.
+The stock history comes first because alerts, counts, transfers, purchase orders and reports all write to it or read from it. The backlog is on GitHub: one issue per feature ([#20–#39](https://github.com/Heyner128/Stashless/issues?q=label%3Aroadmap)), with acceptance criteria and dependencies, in a milestone per phase. Sizes assume one developer: S is under a week, M is 1–2 weeks, L is 3–5 weeks. Work is picked up in pieces small enough to review live after one deploy: the bigger features below are split into S issues (#49–#87), each with a "Check it live" step, and the feature's own issue keeps the checklist of its pieces.
 
 ### First: one clean design (Dec 2026–Jan 2027)
 
@@ -158,12 +158,12 @@ Milestone **First: one clean design**, label `design`. Each screen is rebuilt fr
 
 | Issue | What it does | Size |
 | --- | --- | --- |
-| [#40](https://github.com/Heyner128/Stashless/issues/40) Shared component kit and design-system docs | The page header, cards, list rows, stepper, dialog shell, fields, empty state and segmented control as documented components; `docs/design-system/` and its artifact rewritten for the new look | M |
-| [#41](https://github.com/Heyner128/Stashless/issues/41) Feedback patterns | Saved/deleted messages, delete confirmation, field errors, skeletons, empty states, unsaved-changes warning | M |
+| [#40](https://github.com/Heyner128/Stashless/issues/40) ~~Shared component kit and design-system docs~~ (done) | The page header, cards, list rows, stepper, dialog shell, fields, empty state and segmented control as documented components; `docs/design-system/` and its artifact rewritten for the new look | M |
+| [#41](https://github.com/Heyner128/Stashless/issues/41) Feedback patterns | Saved/deleted messages (#49), delete confirmation (#50), field errors (#51), skeletons and empty states (#52), unsaved-changes warning (#53) | 5 × S |
 | [#42](https://github.com/Heyner128/Stashless/issues/42) Login and signup | Logo, clear wording, field errors, demo as a second path, phones | S |
-| [#43](https://github.com/Heyner128/Stashless/issues/43) Inventory and product lists | Rows that show stock (items, on hand, out), first-run empty states, phone rows, room for search | M |
+| [#43](https://github.com/Heyner128/Stashless/issues/43) Inventory and product lists | Inventory rows with stock (#54), product rows with variants and stock (#55), phone rows and first-run empty states (#56) | 3 × S |
 | [#44](https://github.com/Heyner128/Stashless/issues/44) Error and not-found pages | A plain card with what happened and a way back | S |
-| [#45](https://github.com/Heyner128/Stashless/issues/45) Theme selector | One of the four mocked-up options | S |
+| [#45](https://github.com/Heyner128/Stashless/issues/45) ~~Theme selector~~ (done) | One of the four mocked-up options | S |
 | [#46](https://github.com/Heyner128/Stashless/issues/46) Profile | Built from the kit, demo variant included | S |
 | [#47](https://github.com/Heyner128/Stashless/issues/47) History states | Skeleton, empty states, phone rows | S |
 | [#48](https://github.com/Heyner128/Stashless/issues/48) Design review | Every screen at phone and desktop width, light and dark, English and French | S |
