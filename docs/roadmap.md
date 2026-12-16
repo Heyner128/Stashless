@@ -4,7 +4,7 @@ Written Dec 15, 2026; updated the same day with open-source and AI-built alterna
 
 Stashless should spend 2027 closing the gap to entry-level paid tools like Sortly and BoxHero: stock history, low-stock alerts, barcodes, counts and purchase orders, then teams and integrations. Today it does the catalog well (products, options, SKUs, several inventories) in three languages, but it has none of the daily stock workflows those products charge $24–49 a month for.
 
-The plan runs in three phases:
+Before any new feature, the screens get one clean design built on shared, documented components (phase **First**), so each feature after that only assembles existing styles and components. Then the plan runs in three phases:
 
 1. **Now: make it useful every day.** A stock history, reorder points with alerts on a stock health home page, CSV import and export, and search in lists.
 2. **Next: run the stockroom.** Barcodes and labels, phone scanning, stock counts, transfers between inventories, suppliers and purchase orders, and teams with roles.
@@ -16,7 +16,9 @@ The open-source and AI-built alternatives (below) change the order more than the
 
 ## Top priorities
 
-If only five things get built in 2027, build these, in this order:
+First, the design phase: the shared component kit (#40) and feedback patterns (#41), then each screen (#42–#47) and a review of all of them (#48). Feature work waits for it.
+
+After that, if only five features get built in 2027, build these, in this order:
 
 1. **Stock history (the movement ledger).** Every alternative worth using has one, and every later feature writes to it. An app without it is a spreadsheet with a login.
 2. **Reorder points and the stock health page.** "What do I need to buy?" is the first question owners ask, and the one thing the AI-built apps show (as a badge) without being able to act on it.
@@ -149,6 +151,24 @@ The next phase starts once its gate is met: counts, transfers and purchase order
 ## Features by phase
 
 The stock history comes first because alerts, counts, transfers, purchase orders and reports all write to it or read from it. The backlog is on GitHub: one issue per feature ([#20–#39](https://github.com/Heyner128/Stashless/issues?q=label%3Aroadmap)), with acceptance criteria and dependencies, in a milestone per phase. Sizes assume one developer: S is under a week, M is 1–2 weeks, L is 3–5 weeks.
+
+### First: one clean design (Dec 2026–Jan 2027)
+
+Milestone **First: one clean design**, label `design`. Each screen is rebuilt from the kit; anything a screen needs that the kit lacks is added to the kit, not styled on the screen.
+
+| Issue | What it does | Size |
+| --- | --- | --- |
+| [#40](https://github.com/Heyner128/Stashless/issues/40) Shared component kit and design-system docs | The page header, cards, list rows, stepper, dialog shell, fields, empty state and segmented control as documented components; `docs/design-system/` and its artifact rewritten for the new look | M |
+| [#41](https://github.com/Heyner128/Stashless/issues/41) Feedback patterns | Saved/deleted messages, delete confirmation, field errors, skeletons, empty states, unsaved-changes warning | M |
+| [#42](https://github.com/Heyner128/Stashless/issues/42) Login and signup | Logo, clear wording, field errors, demo as a second path, phones | S |
+| [#43](https://github.com/Heyner128/Stashless/issues/43) Inventory and product lists | Rows that show stock (items, on hand, out), first-run empty states, phone rows, room for search | M |
+| [#44](https://github.com/Heyner128/Stashless/issues/44) Error and not-found pages | A plain card with what happened and a way back | S |
+| [#45](https://github.com/Heyner128/Stashless/issues/45) Theme selector | One of the four mocked-up options | S |
+| [#46](https://github.com/Heyner128/Stashless/issues/46) Profile | Built from the kit, demo variant included | S |
+| [#47](https://github.com/Heyner128/Stashless/issues/47) History states | Skeleton, empty states, phone rows | S |
+| [#48](https://github.com/Heyner128/Stashless/issues/48) Design review | Every screen at phone and desktop width, light and dark, English and French | S |
+
+The home page is redesigned with the stock health page (#21), which replaces it.
 
 ### Now: make it useful every day (Jan–Mar 2027)
 
