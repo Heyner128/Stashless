@@ -65,14 +65,25 @@
     padding: var(--size-xxsmall);
 }
 
+// The theme row closes the menu: under a rule, the icons at the right edge.
 .user-badge__theme, .user-sheet__theme {
-    padding: var(--size-xxsmall) var(--size-small);
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--size-xsmall) var(--size-small) var(--size-xxsmall);
 }
 
-// Three equal choices in one bordered control; the current one is a white tile.
+.user-badge__theme {
+    margin-top: var(--size-xxsmall);
+    border-top: 1px solid $color-border;
+}
+
+.user-sheet__theme {
+    padding-bottom: var(--size-xsmall);
+}
+
+// Three icons in one grey control; the current one is a white tile.
 .theme-switch {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: inline-flex;
     gap: 2px;
     padding: 2px;
     border-radius: $radius;
@@ -83,9 +94,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    width: 32px;
     height: 28px;
-    padding: 0 6px;
+    padding: 0;
     border: 0;
     border-radius: 6px;
     background: none;
@@ -94,9 +105,9 @@
     cursor: pointer;
 
     .mat-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
     }
 
     &:hover {
@@ -113,4 +124,10 @@
         outline: 2px solid $color-link;
         outline-offset: 1px;
     }
+}
+
+// Phones: bigger targets for the theme icons.
+.user-sheet .theme-switch__option {
+    width: 44px;
+    height: 36px;
 }

@@ -17,23 +17,22 @@
         <mat-icon>account_circle</mat-icon>
         <span i18n>Profile</span>
     </a>
-    <!-- Clicks here keep the menu open, so the change can be seen. -->
-    <div class="user-badge__theme" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
-        <ng-container *ngTemplateOutlet="themeSwitch" />
-    </div>
     <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>exit_to_app</mat-icon>
         <span i18n>Logout</span>
     </button>
+    <!-- Clicks here keep the menu open, so the change can be seen. -->
+    <div class="user-badge__theme" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+        <ng-container *ngTemplateOutlet="themeSwitch" />
+    </div>
 </mat-menu>
 
-<!-- Theme: one row of three choices, the current one filled. -->
+<!-- Theme: three icons at the end of the menu, the current one filled; names on hover and for screen readers. -->
 <ng-template #themeSwitch>
     <div class="theme-switch" role="radiogroup" aria-label="Theme" i18n-aria-label>
         @for (option of themes; track option.value) {
-            <button type="button" class="theme-switch__option" role="radio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
+            <button type="button" class="theme-switch__option" role="radio" [attr.aria-checked]="theme() === option.value" [attr.aria-label]="option.label" [title]="option.label" (click)="setTheme(option.value)">
                 <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-                <span>{{ option.label }}</span>
             </button>
         }
     </div>
@@ -53,15 +52,14 @@
             <span matListItemTitle i18n>Profile</span>
         </a>
     </mat-nav-list>
-    <mat-divider />
-    <div class="user-sheet__theme">
-        <ng-container *ngTemplateOutlet="themeSwitch" />
-    </div>
-    <mat-divider />
     <mat-action-list>
         <button mat-list-item type="button" (click)="logout()">
             <mat-icon matListItemIcon>exit_to_app</mat-icon>
             <span matListItemTitle i18n>Logout</span>
         </button>
     </mat-action-list>
+    <mat-divider />
+    <div class="user-sheet__theme">
+        <ng-container *ngTemplateOutlet="themeSwitch" />
+    </div>
 </ng-template>
