@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Full stack for e2e: throwaway PostgreSQL + auth server + API (dev profiles) + SPA dev server.
+// Full stack for e2e: throwaway PostgreSQL (from Google's Docker Hub mirror: Docker Hub rate-limits CI runners) + auth server + API (dev profiles) + SPA dev server.
 // Locally, servers already running on these ports are reused (and so is their database).
 // The SPA gets its own port (not the dev 4200) so a dev server or another app there is never
 // mistaken for it; env vars point the OIDC client and CORS at that origin.
@@ -36,7 +36,7 @@ export default defineConfig({
     {
       command:
         `docker rm -f ${db} >/dev/null 2>&1; docker run --rm --name ${db} -p 55433:5432 ` +
-        `-e POSTGRES_DB=stashless -e POSTGRES_USER=e2e -e POSTGRES_PASSWORD=e2e postgres:18-alpine`,
+        `-e POSTGRES_DB=stashless -e POSTGRES_USER=e2e -e POSTGRES_PASSWORD=e2e mirror.gcr.io/library/postgres:18-alpine`,
       port: 55433,
       reuseExistingServer,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
