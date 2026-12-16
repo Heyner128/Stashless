@@ -1,32 +1,10 @@
-:host {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.product-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--size-medium);
-    width: 100%;
-    max-width: 640px;
-}
-
-.product-form__header {
-    display: flex;
-    gap: var(--size-xxsmall);
-    align-items: center;
-}
-
 .product-form__header h1 {
     overflow-wrap: anywhere;
 }
 
-.product-form__header-back {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: var(--color-ink);
+.product-form__close {
+    margin-left: auto;
+    flex: none;
 }
 
 .options-form__input {
@@ -63,20 +41,4 @@
     padding-top: 6px;
     font-weight: 600;
     overflow-wrap: anywhere;
-}
-
-.product-form__status {
-    color: var(--color-danger);
-    font-weight: bold;
-    font-size: var(--size-small);
-}
-
-.product-form__submit {
-    align-self: end;
-}
-
-.product-form__actions {
-    align-self: end;
-    display: flex;
-    gap: var(--size-medium);
 }

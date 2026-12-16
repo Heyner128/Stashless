@@ -14,17 +14,16 @@ export const routes: Routes = [
         path: '',
         loadComponent: () => import('./component/home/home.component').then((m) => m.HomeComponent),
       },
-      // Before the list: its ':id' child would take 'create'.
-      {
-        path: 'inventories/create',
-        loadComponent: () =>
-          import('./component/inventories/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent),
-      },
       {
         path: 'inventories',
         loadComponent: () => import('./component/inventories/inventories.component').then((m) => m.InventoriesComponent),
-        // Editing opens over the list, in a dialog.
+        // Creating and editing open over the list, in a dialog ('create' before ':id').
         children: [
+          {
+            path: 'create',
+            component: RouteDialogComponent,
+            data: { form: () => import('./component/inventories/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent) },
+          },
           {
             path: ':id',
             component: RouteDialogComponent,
@@ -37,17 +36,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./component/inventories/inventory-history/inventory-history.component').then((m) => m.InventoryHistoryComponent),
       },
-      // Before the list: its ':id' child would take 'create'.
-      {
-        path: 'products/create',
-        loadComponent: () =>
-          import('./component/products/create-product/create-product.component').then((m) => m.CreateProductComponent),
-      },
       {
         path: 'products',
         loadComponent: () => import('./component/products/products.component').then((m) => m.ProductsComponent),
-        // Editing opens over the list, in a dialog.
+        // Creating and editing open over the list, in a dialog ('create' before ':id').
         children: [
+          {
+            path: 'create',
+            component: RouteDialogComponent,
+            data: { form: () => import('./component/products/create-product/create-product.component').then((m) => m.CreateProductComponent) },
+          },
           {
             path: ':id',
             component: RouteDialogComponent,

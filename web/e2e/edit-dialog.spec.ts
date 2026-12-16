@@ -24,3 +24,17 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/inventories$/);
 });
+
+test('creating opens over the list in the same dialog', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'main-navigation' }).getByRole('link', { name: 'Inventories' }).click();
+  await page.getByRole('link', { name: 'New Inventory' }).click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'New inventory' })).toBeVisible();
+  await expect(page).toHaveURL(/\/inventories\/create$/);
+  await expect(page.locator('.inventories__table-row')).toHaveCount(2);
+  await dialog.getByRole('link', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/inventories$/);
+});

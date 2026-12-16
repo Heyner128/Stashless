@@ -151,6 +151,8 @@ h2 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
     gap: var(--size-xsmall);
+    // A label on two lines must not push its input below its neighbours'.
+    align-items: end;
 }
 
 // Help text under a field.
@@ -253,8 +255,21 @@ td, th {
         max-height: 100dvh !important;
     }
 
+    .form-dialog .mat-mdc-dialog-container {
+        height: 100%;
+    }
+
+    // Short forms still fill the screen, the footer at the bottom.
     .form-dialog .mat-mdc-dialog-surface {
         border-radius: 0;
+
+        > :only-child > form {
+            min-height: 100%;
+        }
+    }
+
+    .form-dialog__footer {
+        margin-top: auto;
     }
 
     .form-dialog__header, .form-dialog__footer {
