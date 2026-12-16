@@ -1,0 +1,10 @@
+<div class="disclosure__row">
+    <button type="button" class="disclosure__summary" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId()" (click)="open.set(!open())">
+        <mat-icon class="disclosure__chevron" aria-hidden="true">{{ open() ? 'expand_more' : 'chevron_right' }}</mat-icon>
+        <span class="disclosure__text"><ng-content select="[summary]" /></span>
+    </button>
+    <ng-content select="[end]" />
+</div>
+<div class="disclosure__panel" [id]="panelId()" [hidden]="!open()">
+    <ng-content />
+</div>

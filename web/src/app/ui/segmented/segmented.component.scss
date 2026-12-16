@@ -1,0 +1,51 @@
+@use 'variables' as *;
+
+// Set --segment-height (and --segment-width for icon-only ones) on the element for bigger targets.
+:host {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: $radius;
+    background-color: $color-canvas;
+}
+
+button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: var(--segment-width, 32px);
+    height: var(--segment-height, 28px);
+    padding: 0 var(--size-xxsmall);
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: $color-ink-muted;
+    font: 600 13px $font-text;
+    cursor: pointer;
+
+    .mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        color: $color-ink;
+    }
+
+    &[aria-checked='true'] {
+        background-color: $color-surface;
+        box-shadow: $shadow-card;
+        color: $color-ink;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-link;
+        outline-offset: 1px;
+    }
+}
+
+:host(.segmented--icons) button {
+    padding: 0;
+}

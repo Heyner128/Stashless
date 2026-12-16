@@ -1,8 +1,6 @@
 # Field
 
-Text input or select with its label above.
+A field is a 13px label over a 32px control; short fields share a row.
 
-- Label above the control, 600 weight, sentence case; placeholder only for an example, never as the label.
-- 32px high, `border`, `radius`; focus ring 2px `link`.
-- Numbers: `type=number`, right-aligned inside tables.
-- In the app these are `mat-form-field` (outlined) under a plain `<label>` in a `.field`.
+- App: `<div class="field"><label>…</label><mat-form-field>…</mat-form-field></div>`; `.field-row` puts short fields side by side and wraps them on phones; `.field-hint` under a field for help.
+- Selects are `app-select`; lists of values (option values) `app-multiple-input`.

@@ -81,53 +81,8 @@
     padding-bottom: var(--size-xsmall);
 }
 
-// Three icons in one grey control; the current one is a white tile.
-.theme-switch {
-    display: inline-flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: $radius;
-    background-color: $color-canvas;
-}
-
-.theme-switch__option {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: $color-ink-muted;
-    font: 600 13px $font-text;
-    cursor: pointer;
-
-    .mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-    }
-
-    &:hover {
-        color: $color-ink;
-    }
-
-    &[aria-checked='true'] {
-        background-color: $color-surface;
-        box-shadow: $shadow-card;
-        color: $color-ink;
-    }
-
-    &:focus-visible {
-        outline: 2px solid $color-link;
-        outline-offset: 1px;
-    }
-}
-
 // Phones: bigger targets for the theme icons.
-.user-sheet .theme-switch__option {
-    width: 44px;
-    height: 36px;
+.user-sheet__theme .theme-switch {
+    --segment-width: 44px;
+    --segment-height: 36px;
 }

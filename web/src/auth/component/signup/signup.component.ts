@@ -1,5 +1,4 @@
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
 import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -8,9 +7,8 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'auth-signup',
-  imports: [ReactiveFormsModule, MatButtonModule, MatCardModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule],
   templateUrl: './signup.component.html',
-  styleUrl: './signup.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SignupComponent {

@@ -134,7 +134,7 @@ html {
   ));
 
   // Tables: grey 36px header row in 13px muted text, 40px rows, hairline dividers (list pages wrap
-  // them in a bordered .box).
+  // them in a .list-card).
   @include mat.table-overrides((
     background-color: transparent,
     row-item-outline-width: 1px,

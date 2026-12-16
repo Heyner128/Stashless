@@ -215,7 +215,11 @@ The Angular workspace (`web/`) holds two apps:
 - **HTTP interceptors** (`web/src/shared`): add the access token and log in again on a 401, send the
   page's language, and turn problem details into error messages.
 - **Look.** Angular Material, themed to the Stashless design system: tokens, light and dark mode,
-  GitHub-like sizes.
+  white cards on a grey page. Screens are assembled from a small kit, global classes in
+  `web/src/scss/_kit.scss` and components in `web/src/app/ui/` (dialog layout, disclosure row,
+  stepper, segmented control, select, multiple input), listed in the
+  [design system](design-system/README.md#the-kit-what-screens-are-built-from). CI's
+  `npm run lint:styles` stops screens from setting their own shadows, radii or colours.
 - **Languages.** English, Spanish and French through `@angular/localize`. Production builds one
   bundle per language.
 

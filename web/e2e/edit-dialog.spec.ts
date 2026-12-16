@@ -10,7 +10,7 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
   await expect(dialog.getByRole('heading', { name: 'Warehouse', level: 1 })).toBeVisible();
   await expect(page).toHaveURL(/\/inventories\/[0-9a-f-]+$/);
   // The list stays underneath (hidden from screen readers while the dialog is open).
-  await expect(page.locator('.inventories__table-row')).toHaveCount(2);
+  await expect(page.locator('.inventories__table .list-table__row--link')).toHaveCount(2);
 
   // A reload opens the same dialog; closing it goes back to the list.
   await page.reload();
@@ -33,7 +33,7 @@ test('creating opens over the list in the same dialog', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'New inventory' })).toBeVisible();
   await expect(page).toHaveURL(/\/inventories\/create$/);
-  await expect(page.locator('.inventories__table-row')).toHaveCount(2);
+  await expect(page.locator('.inventories__table .list-table__row--link')).toHaveCount(2);
   await dialog.getByRole('link', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/inventories$/);

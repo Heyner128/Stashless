@@ -16,6 +16,7 @@
     "test:watch:auth": "ng test --watch auth",
     "serve:ssr:stashless": "node dist/app/server/server.mjs",
     "e2e": "playwright test",
+    "lint:styles": "node scripts/check-styles.mjs",
     "start:es": "ng serve app --configuration development,es",
     "extract-i18n": "ng extract-i18n app --format json --output-path src/locale/app && ng extract-i18n auth --format json --output-path src/locale/auth",
     "start:fr": "ng serve app --configuration development,fr"

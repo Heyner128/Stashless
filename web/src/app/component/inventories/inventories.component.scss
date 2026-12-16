@@ -1,43 +1,14 @@
 @use 'variables' as *;
 
 .inventories__table {
-    width: 100%;
-
-    th, td {
-        text-align: left;
-        padding: var(--size-xxsmall) var(--size-medium);
-    }
-
     td.mat-column-name {
         font-weight: 600;
     }
 
-    // Like GitHub's lists, narrow screens keep only the main columns.
+    // Narrow screens keep only the main columns.
     @media (max-width: $breakpoint-md) {
         .mat-column-description, .mat-column-updatedAt {
             display: none;
         }
     }
-    @media (max-width: $breakpoint-sm) {
-        .mat-column-brand {
-            display: none;
-        }
-    }
-}
-
-.inventories__table-row {
-    cursor: pointer;
-}
-
-.inventories__table-row:hover {
-    background-color: $color-canvas-subtle;
-}
-
-.inventories__table-row--merged td {
-    text-align: center;
-    color: var(--color-ink-muted);
-}
-
-.inventories__table-row:last-of-type td {
-    border-bottom: none;
 }

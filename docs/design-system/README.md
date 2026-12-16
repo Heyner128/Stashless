@@ -47,26 +47,52 @@ These are the patterns that make AI-generated apps look alike. Leave them out:
 
 ## Screen anatomy
 
-- **Top bar** (56px, dark `topbar` in both themes): mark + "Stashless" at the left, the avatar button at the right. **Side bar** (240px, `nav`): the sections with their icons; the current one is a white `surface` tile with `shadow-card`. On phones the side bar becomes a drawer opened from the top bar, and the user menu opens as a full-width sheet with a Close button.
-- **Page head:** page title on the left, at most two controls on the right (a location select, one button).
-- **Content:** one box (list, grid or form). A side column only when it holds something people act on.
-- **Footer of the box:** a one-line summary on the left ("97 units from 3 suppliers"), the primary button on the right.
+- **Top bar** (56px, dark `topbar` in both themes): mark + "Stashless" at the left, the user menu button at the right. The menu ends with the theme: three icons (System, Light, Dark) at its right edge. **Side bar** (240px, `nav`): the sections with their icons; the current one is a white `surface` tile with `shadow-card`. On phones the side bar becomes a drawer opened from the top bar, and the user menu opens as a full-width sheet with a Close button.
+- **Page head** (`.page-header`): page title on the left, at most two controls on the right (one primary button).
+- **Content:** one list card (a table, or rows). Creating or editing opens a dialog over the list, so the URL still names it (`/inventories/create`, `/inventories/:id`).
+- **Dialog:** title bar (title, a muted line with "Edit details", actions, close), grey body with white cards, footer with the error on the left and the one primary button on the right. A full-screen sheet on phones.
 
-## Components
+## The kit: what screens are built from
 
-Each component has a README and a `preview.html` you can open in a browser. `tokens.css` (generated from `tokens.json`) and `components/bundle.css` (the shared `.ss-…` classes) are what the previews link; mock-ups can link them too.
+Screens are assembled from these pieces and nothing else: a screen's stylesheet only lays out its own content (widths, grid columns, which columns hide on phones). It never sets shadows, radii or literal colours; `npm run lint:styles` (in CI) fails if it does. When a screen needs something the kit lacks, add it to the kit and to this list. Each piece has a README and a `preview.html` under `components/`; they render, light and dark, on the [design-system artifact](https://claude.ai/artifact/TXNvCVFVa3Xt3mvFrmxioF). `components/bundle.css` uses the app's class names, so mock-ups built with it read like the code.
 
-- **Button**: primary (one per screen, flat green with a faint bottom edge), secondary (white `surface`, hairline `shadow-button`), danger-text (Stock out). 32px, `radius`, 600 weight.
-- **Field**: 13px regular label 4px above a 32px white input or select with a `border-input` edge, focus ring in `link`. Short fields share a row (`.field-row`); hints in 13px `ink-muted`.
-- **Card**: white `surface`, `radius-card`, `shadow-card`, 16px padding, 14px semibold title (with actions at its right), fields 12px apart.
-- **Dialog** (edit forms): `radius-dialog`, a white title bar and footer that stay put, the grey `canvas` between them holding the form’s cards; a full-screen sheet on phones.
+Classes live in `web/src/scss/_kit.scss` (fields and Material overrides in `material.scss`); components in `web/src/app/ui/`.
+
+| Piece | Use it for | How |
+|---|---|---|
+| Page header | Every page's title row | `<div class="page-header"><h1>Products</h1><a matButton="filled">New product</a></div>` |
+| Card | A group of fields | `<section class="card"><h2>Account</h2>…fields…</section>`; `.card__header` for a title with things at its right, `.card__footer` for actions under an edge-to-edge rule, `.card__end` for a lone button (Delete) at the end |
+| List card | Rows that run edge to edge: a table, stock lines, options | `<section class="list-card">` with a `.card__header`, then rows: `.list-card__row`, `app-disclosure-row`, or a `.list-table`; ends with an optional `.add-row` |
+| Add row | "+ Add item" as a list card's last row | `<button type="button" class="add-row"><mat-icon>add</mat-icon><span>Add item</span></button>` |
+| List table | A `mat-table` of records | `class="list-table"` on the table, `.list-table__row--link` on rows that open something, `.numeric` on number cells, `.list-table__empty` on the `*matNoDataRow`. Hide secondary columns with `.mat-column-<name>` in the screen's stylesheet |
+| Dialog layout | Every create/edit dialog | `app-dialog-layout` as the only child of the dialog's `<form>` (or `<div class="form-dialog__body">`): inputs `heading`, `subtitle`, `closeLink`, `backLink`/`backLabel`, `[(detailsOpen)]` (shows Edit details), `status` (error); slots `dialogActions` (title bar) and `dialogFooter` (the primary button). Content: `.card` and `.list-card` sections. The route uses `RouteDialogComponent` (`data.form`, `data.width`) |
+| Disclosure row | A list line that opens to show more (stock items) | `<app-disclosure-row [(open)]>` with `summary` (title + muted line), `end` (things that stay visible, e.g. a stepper) and the panel's fields as content |
+| Stepper | Whole quantities that can't go below 0 | `<app-stepper [(value)]="quantity" name="quantity" />`: − input + in one 32px control |
+| Segmented control | Two to four choices, one picked (theme; later filters) | `<app-segmented label="Theme" [segments]="…" [(value)]="…" iconOnly />`; a radio group, the current one a white tile. `--segment-width/height` for bigger targets |
+| Field | A label over its control | `<div class="field"><label for="x">Name</label><mat-form-field><input matInput id="x"></mat-form-field></div>`; short fields side by side in `.field-row`; help in `.field-hint` |
+| Select, multiple input | A choice from a list; a list of values (option values) | `app-select`, `app-multiple-input` (Material select and chips, styled to match the fields) |
+| Buttons | Actions | `matButton="filled"` once per screen (green), `matButton="outlined"` for the rest, `outlined` + `button-danger` for Delete, `button-text-danger` for a quiet destructive link, `.link-button` for a button that reads as a link |
+| Status | The result of an action next to its button | `<span class="status" [class.status--error]="failed">Saved</span>` (success green, errors red) |
+| Empty state | A list with nothing in it yet | `<p class="empty-state">No items yet. Add one to start counting its stock.</p>` inside the list card |
+| Auth card | Login and signup (auth project) | `<section class="card auth-card">`, inside `.auth-page`: narrow, centred, full-width fields and buttons |
+
+### Building a screen
+
+- **A list page:** `.page-header` (title + one filled button), then a `.list-card` holding a `.list-table`; rows link to the edit dialog; `<router-outlet (deactivate)="ngOnInit()" />` under it reloads the list when a dialog closes. Add `create` and `:id` child routes with `RouteDialogComponent`.
+- **A create or edit dialog:** `<form>` → `app-dialog-layout` → a `.card` of fields (on edit, hidden behind Edit details when the screen's job is something else) and a `.list-card` of what the record holds → the primary button in `dialogFooter`.
+- **A list of things inside a record:** a `.list-card` with a `.card__header` (title + a `.field-hint` count), `app-disclosure-row`s or `.list-card__row`s, an `.empty-state` when there are none, and an `.add-row`.
+- **A settings page:** `.page-header`, then one `.card` per job, each with a `.card__footer` holding its button and `.status`.
+
+## Patterns for planned features
+
+These were drawn for the roadmap's mock-ups and aren't built yet; each has a folder under `components/` and renders on the artifact in the group "Planned (not built yet)". When one is built, it joins the kit above.
+
 - **Tabs**: text buttons with a count, 2px `selected` underline on the current one, over a `border` rule.
 - **Item cell**: 36px photo (or a colour square until photos exist) + name + muted supplier.
 - **Stock number**: tabular, coloured by state, followed by "/ reorder point" in `ink-muted` where it helps.
-- **Table**: `canvas-subtle` header row at 13px, 1px rows, numbers right-aligned, wrapped in a box that scrolls sideways on small screens.
 - **Variant grid**: size × colour table, one SKU per cell, the number is a button; "—" for combinations not sold.
 - **Adjust popover**: 280px, reason select, amount, Cancel + "Save · N on hand" (shows the result before saving).
-- **Stepper + Stock in/out**: − amount + group, then Stock in (primary) and Stock out (danger text).
+- **Stock in/out**: the stepper, then Stock in (primary) and Stock out (danger text).
 - **Banner**: `success-subtle` with `success-border`, one sentence of what happened, Undo.
 
 ## Writing

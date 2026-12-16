@@ -10,11 +10,12 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { SegmentedComponent } from '../../../ui/segmented/segmented.component';
 import { AuthenticationService } from '../../../../shared/service/authentication.service';
 
 @Component({
   selector: 'app-user-badge',
-  imports: [NgTemplateOutlet, RouterLink, MatButtonModule, MatDialogModule, MatDividerModule, MatIconModule, MatListModule, MatMenuModule],
+  imports: [NgTemplateOutlet, SegmentedComponent, RouterLink, MatButtonModule, MatDialogModule, MatDividerModule, MatIconModule, MatListModule, MatMenuModule],
   templateUrl: './user-badge.component.html',
   styleUrl: './user-badge.component.scss',
   encapsulation: ViewEncapsulation.None,

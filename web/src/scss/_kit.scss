@@ -1,0 +1,316 @@
+@use 'variables' as *;
+
+// The kit's classes: screens are built from these and the components in app/ui, and add only their
+// own layout (widths, grid columns, which columns hide). Each is described, with a preview, in
+// docs/design-system/README.md. Anything new a screen needs belongs here, not in its stylesheet.
+
+// The hidden attribute wins over the display of the classes below.
+[hidden] {
+    display: none !important;
+}
+
+// ---- Page ---------------------------------------------------------------------------------------
+
+// Page title row: title (+ h2 subtitle) and actions, wrapping under each other on narrow screens.
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--size-xxsmall) var(--size-medium);
+    padding-bottom: var(--size-xxsmall);
+    margin-bottom: var(--size-medium);
+
+    h2 {
+        font-size: var(--size-small);
+        font-weight: 400;
+        color: $color-ink-muted;
+        margin: var(--size-xxsmall) 0 0;
+    }
+}
+
+// ---- Cards --------------------------------------------------------------------------------------
+
+// Card: a white section on the grey page holding fields, 12px apart, under an optional h2.
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    padding: var(--size-medium);
+    border-radius: $radius-card;
+    background-color: $color-surface;
+    box-shadow: $shadow-card;
+
+    > h2 {
+        margin: 0;
+    }
+}
+
+// Card title with things on the right (a count, a filter, an action).
+.card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xsmall);
+
+    h2 {
+        margin: 0 auto 0 0;
+    }
+}
+
+// The card's actions, under a rule that runs edge to edge (status message on the left).
+.card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--size-small);
+    // 16px under the content above (the card's 12px gap + 4px), edge to edge.
+    margin: 4px calc(-1 * var(--size-medium)) calc(-1 * var(--size-medium));
+    padding: var(--size-small) var(--size-medium);
+    border-top: 1px solid $color-border;
+}
+
+// A lone button at the end of a card (e.g. Delete under the details).
+.card__end {
+    align-self: flex-end;
+}
+
+// List card: a card whose rows run edge to edge: a .card__header, then rows (.list-card__row,
+// app-disclosure-row, a .list-table, links), then an optional .add-row.
+.list-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: $radius-card;
+    background-color: $color-surface;
+    box-shadow: $shadow-card;
+    overflow-x: auto;
+
+    > .card__header {
+        padding: var(--size-xsmall) var(--size-medium);
+    }
+}
+
+.list-card__row {
+    padding: var(--size-xsmall) var(--size-medium);
+    border-top: 1px solid $color-border;
+}
+
+// "+ Add …" as the last row of a list card.
+.add-row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xxsmall);
+    width: 100%;
+    padding: var(--size-xsmall) var(--size-medium);
+    border: 0;
+    border-top: 1px solid $color-border;
+    background: none;
+    color: $color-link;
+    font: 600 var(--size-small) $font-text;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+
+    .mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+// ---- Tables -------------------------------------------------------------------------------------
+
+// A mat-table in a list card: grey header row, rows that open something (.list-table__row--link),
+// numbers right-aligned (.numeric), and a one-line empty row (*matNoDataRow, .list-table__empty).
+.list-table {
+    width: 100%;
+
+    th, td {
+        text-align: left;
+        padding: var(--size-xxsmall) var(--size-medium);
+    }
+
+    .mat-mdc-header-row {
+        background-color: $color-canvas-subtle;
+    }
+
+    th.numeric, td.numeric {
+        text-align: right;
+    }
+
+    .mat-mdc-row:last-of-type td {
+        border-bottom: none;
+    }
+
+}
+
+.list-table__row--link {
+    cursor: pointer;
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+}
+
+.list-table__empty td {
+    text-align: center;
+    color: $color-ink-muted;
+}
+
+// ---- Text ---------------------------------------------------------------------------------------
+
+// Help text under a field, counts next to a card title.
+.field-hint {
+    font-size: 13px;
+    color: $color-ink-muted;
+}
+
+// Nothing to show yet: one muted line, inside the card that would hold the rows.
+.empty-state {
+    margin: 0;
+    padding: var(--size-medium);
+    border-top: 1px solid $color-border;
+    color: $color-ink-muted;
+    text-align: center;
+}
+
+// The result of an action, next to its button: success by default, .status--error for errors.
+.status {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: $color-success;
+}
+
+.status--error {
+    color: $color-danger;
+}
+
+// A button that reads as a link.
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-link;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// ---- Fields -------------------------------------------------------------------------------------
+
+// Short fields side by side, wrapping under each other when narrow. (.field itself, a label over its
+// control, is in material.scss.)
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--size-xsmall);
+    // A label on two lines must not push its input below its neighbours'.
+    align-items: end;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// ---- Dialogs ------------------------------------------------------------------------------------
+
+// Forms opened over their list (RouteDialogComponent, panel class form-dialog): a 16px-rounded
+// dialog, grey inside, whose <form> (or .form-dialog__body) holds app-dialog-layout: a title bar
+// and a footer that stay put, and the content's cards between them.
+.form-dialog {
+    .mat-mdc-dialog-surface {
+        border-radius: $radius-dialog;
+        background-color: $color-canvas;
+        box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)), 0 20px 48px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
+    }
+
+    form, .form-dialog__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--size-xsmall);
+    }
+
+    app-dialog-layout > :is(.card, .list-card) {
+        margin-inline: var(--size-medium);
+    }
+
+    app-dialog-layout > header + :is(.card, .list-card) {
+        margin-top: var(--size-xxsmall);
+    }
+}
+
+// Phones: a full-screen sheet; short forms still fill it, the footer at the bottom.
+@media (max-width: $breakpoint-sm) {
+    .cdk-overlay-pane.form-dialog {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh;
+        max-height: 100dvh !important;
+    }
+
+    .form-dialog .mat-mdc-dialog-container {
+        height: 100%;
+    }
+
+    .form-dialog .mat-mdc-dialog-surface {
+        border-radius: 0;
+
+        > :only-child > :is(form, .form-dialog__body) {
+            min-height: 100%;
+        }
+    }
+
+    .form-dialog app-dialog-layout > :is(.card, .list-card) {
+        margin-inline: var(--size-xxsmall);
+    }
+}
+
+// ---- Sign-in pages ------------------------------------------------------------------------------
+
+// Wraps the sign-in pages (auth.component.html), so the card's top margin stays inside it.
+.auth-page {
+    display: flow-root;
+}
+
+// The login and signup card (auth project): one narrow card, centred, title on top, full-width
+// fields and buttons.
+.auth-card {
+    box-sizing: border-box;
+    width: min(340px, calc(100% - 2 * var(--size-medium)));
+    margin: var(--size-xxlarge) auto 0;
+    gap: 0;
+
+    @media (max-width: $breakpoint-sm) {
+        margin-top: var(--size-medium);
+    }
+
+    > h1 {
+        margin-bottom: var(--size-medium);
+        font-size: var(--size-xlarge);
+        font-weight: 600;
+        text-align: center;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--size-medium);
+    }
+
+    .field, .mat-mdc-button-base {
+        width: 100%;
+    }
+
+    .status {
+        flex: none;
+        font-weight: 600;
+        font-size: var(--size-small);
+    }
+}

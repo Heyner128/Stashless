@@ -29,13 +29,7 @@
 
 <!-- Theme: three icons at the end of the menu, the current one filled; names on hover and for screen readers. -->
 <ng-template #themeSwitch>
-    <div class="theme-switch" role="radiogroup" aria-label="Theme" i18n-aria-label>
-        @for (option of themes; track option.value) {
-            <button type="button" class="theme-switch__option" role="radio" [attr.aria-checked]="theme() === option.value" [attr.aria-label]="option.label" [title]="option.label" (click)="setTheme(option.value)">
-                <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-            </button>
-        }
-    </div>
+    <app-segmented class="theme-switch" label="Theme" i18n-label [segments]="themes" [value]="theme()" (valueChange)="setTheme($event!)" iconOnly />
 </ng-template>
 
 <ng-template #sheet>

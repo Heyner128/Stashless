@@ -1,0 +1,12 @@
+@for (segment of segments(); track segment.value) {
+    <button type="button" role="radio" [attr.aria-checked]="value() === segment.value"
+            [attr.aria-label]="iconOnly() ? segment.label : null" [title]="iconOnly() ? segment.label : ''"
+            (click)="value.set(segment.value)">
+        @if (segment.icon) {
+            <mat-icon aria-hidden="true">{{ segment.icon }}</mat-icon>
+        }
+        @if (!iconOnly()) {
+            <span>{{ segment.label }}</span>
+        }
+    </button>
+}

@@ -1,36 +1,16 @@
 <!-- One stock line: what it is and how many; open it to change the rest. -->
-<div class="item__row">
-    <button type="button" class="item__summary" [attr.aria-expanded]="open()" [attr.aria-controls]="id + '-panel'" (click)="open.set(!open())">
-        <mat-icon class="item__chevron" aria-hidden="true">{{ open() ? 'expand_more' : 'chevron_right' }}</mat-icon>
-        <span class="item__text">
-            <span class="item__name">{{ item().name || newItemLabel }}</span>
-            @if (variant()) {
-                <span class="item__variant">{{ variant() }}</span>
-            }
-        </span>
-    </button>
+<app-disclosure-row [(open)]="open" [panelId]="id + '-panel'">
+    <ng-container summary>
+        <span class="item__name">{{ item().name || newItemLabel }}</span>
+        @if (variant()) {
+            <span class="item__variant">{{ variant() }}</span>
+        }
+    </ng-container>
     @if (item().quantity === 0) {
-        <span class="item__state" i18n>Out</span>
+        <span end class="item__state" i18n>Out</span>
     }
-    <span class="item__count" aria-hidden="true">{{ item().quantity ?? 0 }}</span>
-    <div class="item__stepper">
-        <button type="button" aria-label="One less" i18n-aria-label [disabled]="!item().quantity" (click)="step(-1)">−</button>
-        <input
-            type="number"
-            [id]="id + '-quantity'"
-            name="quantity"
-            min="0"
-            aria-label="Quantity"
-            i18n-aria-label
-            [value]="item().quantity ?? ''"
-            (change)="onQuantityChange($event)"
-            (input)="onQuantityChange($event)"
-            required
-        >
-        <button type="button" aria-label="One more" i18n-aria-label (click)="step(1)">+</button>
-    </div>
-</div>
-<div class="item__panel" [id]="id + '-panel'" [hidden]="!open()">
+    <span end class="item__count" aria-hidden="true">{{ item().quantity ?? 0 }}</span>
+    <app-stepper end class="item__stepper" [value]="item().quantity" (valueChange)="setQuantity($event)" [inputId]="id + '-quantity'" name="quantity" />
     <div class="field item__product">
             <label [for]="id + '-product'" i18n>Product</label>
             <div class="items-form__products-select">
@@ -95,4 +75,4 @@
         }
         <button matButton type="button" class="item__remove button-text-danger" (click)="remove.emit()" i18n>Remove item</button>
     </div>
-</div>
+</app-disclosure-row>

@@ -1,24 +1,11 @@
 @use 'variables' as *;
 
-// Two boxes, one per job: the account (email) and the password.
+// Two cards, one per job: the account (email) and the password.
 .profile {
     display: flex;
     flex-direction: column;
     gap: var(--size-medium);
     max-width: 560px;
-}
-
-.profile__title {
-    margin: 0;
-    padding: var(--size-medium) var(--size-medium) 0;
-    font-size: var(--size-small);
-}
-
-.profile__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--size-xsmall);
-    padding: var(--size-xsmall) var(--size-medium) var(--size-medium);
 }
 
 .profile__label {
@@ -30,30 +17,6 @@
     font-family: $font-mono;
 }
 
-.profile__hint {
-    color: $color-ink-muted;
-    font-size: 13px;
-}
-
-.profile__footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--size-small);
-    padding: var(--size-small) var(--size-medium);
-    border-top: 1px solid $color-border;
-}
-
-.profile__status {
-    flex: 1;
-    min-width: 0;
-    color: $color-success;
-
-    &--error {
-        color: $color-danger;
-    }
-}
-
-.profile__demo p {
+.profile__section p {
     margin: 0;
 }

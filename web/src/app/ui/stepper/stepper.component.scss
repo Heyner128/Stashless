@@ -1,0 +1,50 @@
+@use 'variables' as *;
+
+:host {
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    height: $control-height;
+    border: 1px solid $color-border-input;
+    border-radius: $radius;
+    background-color: $color-surface;
+    overflow: hidden;
+}
+
+button {
+    width: 32px;
+    border: 0;
+    background: none;
+    color: $color-ink;
+    font-size: 18px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: $color-canvas-subtle;
+    }
+
+    &:disabled {
+        color: $color-ink-muted;
+        cursor: default;
+    }
+}
+
+input {
+    width: 48px;
+    border: 0;
+    border-inline: 1px solid $color-border;
+    background: none;
+    color: $color-ink;
+    font: 600 14px $font-text;
+    text-align: center;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button, &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+    }
+
+    &:focus {
+        outline: 2px solid $color-link;
+        outline-offset: -2px;
+    }
+}

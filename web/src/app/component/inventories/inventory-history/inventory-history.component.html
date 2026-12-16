@@ -1,58 +1,48 @@
 <div class="history form-dialog__body">
-    <div class="history__header form-dialog__header">
-        <a matIconButton class="history__back" [routerLink]="['/inventories', inventoryId]" aria-label="back to the inventory" i18n-aria-label>
-            <mat-icon>arrow_back</mat-icon>
-        </a>
-        <h1 i18n>History · {{ inventoryName() }}</h1>
-        <a matIconButton class="history__close" routerLink="/inventories" aria-label="Close" i18n-aria-label>
-            <mat-icon>close</mat-icon>
-        </a>
-    </div>
-    <section class="history__section form-dialog__section">
-        <div class="history__toolbar">
-            <label for="sku" i18n>Item</label>
-            <app-select class="history__filter" name="sku" [objects]="items()" valueAttribute="uuid" labelAttribute="name" [defaultValue]="sku()" (select)="filter($event)" />
-        </div>
-        <div class="history__scroll">
-        <table mat-table class="history__table" [dataSource]="movements()?.items ?? []">
-            <ng-container matColumnDef="createdAt">
-                <th mat-header-cell *matHeaderCellDef i18n>Date</th>
-                <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.createdAt"></relative-time></td>
-            </ng-container>
-            <ng-container matColumnDef="item">
-                <th mat-header-cell *matHeaderCellDef i18n>Item</th>
-                <td mat-cell *matCellDef="let row">{{ row.skuName }}</td>
-            </ng-container>
-            <ng-container matColumnDef="change">
-                <th mat-header-cell *matHeaderCellDef class="history__number" i18n>Change</th>
-                <td mat-cell *matCellDef="let row" class="history__number" [class.history__change--in]="row.change > 0" [class.history__change--out]="row.change < 0">{{ row.change > 0 ? '+' : '−' }}{{ row.change > 0 ? row.change : -row.change }}</td>
-            </ng-container>
-            <ng-container matColumnDef="quantityAfter">
-                <th mat-header-cell *matHeaderCellDef class="history__number" i18n>On hand</th>
-                <td mat-cell *matCellDef="let row" class="history__number">{{ row.quantityAfter }}</td>
-            </ng-container>
-            <ng-container matColumnDef="reason">
-                <th mat-header-cell *matHeaderCellDef i18n>Reason</th>
-                <td mat-cell *matCellDef="let row">{{ reasonLabel(row.reason) }}</td>
-            </ng-container>
-            <ng-container matColumnDef="createdBy">
-                <th mat-header-cell *matHeaderCellDef i18n>By</th>
-                <td mat-cell *matCellDef="let row">{{ row.createdBy }}</td>
-            </ng-container>
-            <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns" class="history__row"></tr>
-            <tr class="mat-mdc-row history__row history__row--empty" *matNoDataRow>
-                <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (movements()) {<span i18n>No changes yet.</span>} @else {<span i18n>Loading history...</span>}</td>
-            </tr>
-        </table>
-        </div>
-    </section>
-    @if (movements(); as page) {
-        @if (page.totalPages > 1) {
-            <nav class="history__pages form-dialog__footer" aria-label="History pages" i18n-aria-label>
-                <button matButton="outlined" type="button" [disabled]="page.page === 0" (click)="showPage(page.page - 1)" i18n>Newer</button>
-                <button matButton="outlined" type="button" [disabled]="page.page + 1 >= page.totalPages" (click)="showPage(page.page + 1)" i18n>Older</button>
+    <app-dialog-layout [heading]="heading()" closeLink="/inventories" [backLink]="['/inventories', inventoryId]" backLabel="back to the inventory" i18n-backLabel>
+        <section class="history__section list-card">
+            <div class="history__toolbar card__header">
+                <label for="sku" i18n>Item</label>
+                <app-select class="history__filter" name="sku" [objects]="items()" valueAttribute="uuid" labelAttribute="name" [defaultValue]="sku()" (select)="filter($event)" />
+            </div>
+            <table mat-table class="history__table list-table" [dataSource]="movements()?.items ?? []">
+                <ng-container matColumnDef="createdAt">
+                    <th mat-header-cell *matHeaderCellDef i18n>Date</th>
+                    <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.createdAt"></relative-time></td>
+                </ng-container>
+                <ng-container matColumnDef="item">
+                    <th mat-header-cell *matHeaderCellDef i18n>Item</th>
+                    <td mat-cell *matCellDef="let row">{{ row.skuName }}</td>
+                </ng-container>
+                <ng-container matColumnDef="change">
+                    <th mat-header-cell *matHeaderCellDef class="numeric" i18n>Change</th>
+                    <td mat-cell *matCellDef="let row" class="numeric" [class.history__change--in]="row.change > 0" [class.history__change--out]="row.change < 0">{{ row.change > 0 ? '+' : '−' }}{{ row.change > 0 ? row.change : -row.change }}</td>
+                </ng-container>
+                <ng-container matColumnDef="quantityAfter">
+                    <th mat-header-cell *matHeaderCellDef class="numeric" i18n>On hand</th>
+                    <td mat-cell *matCellDef="let row" class="numeric">{{ row.quantityAfter }}</td>
+                </ng-container>
+                <ng-container matColumnDef="reason">
+                    <th mat-header-cell *matHeaderCellDef i18n>Reason</th>
+                    <td mat-cell *matCellDef="let row">{{ reasonLabel(row.reason) }}</td>
+                </ng-container>
+                <ng-container matColumnDef="createdBy">
+                    <th mat-header-cell *matHeaderCellDef i18n>By</th>
+                    <td mat-cell *matCellDef="let row">{{ row.createdBy }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columns"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns" class="history__row"></tr>
+                <tr class="mat-mdc-row list-table__empty" *matNoDataRow>
+                    <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (movements()) {<span i18n>No changes yet.</span>} @else {<span i18n>Loading history...</span>}</td>
+                </tr>
+            </table>
+        </section>
+        <!-- One @if, so the nav (its only element) goes to the footer. -->
+        @if ((movements()?.totalPages ?? 0) > 1) {
+            <nav dialogFooter class="history__pages" aria-label="History pages" i18n-aria-label>
+                <button matButton="outlined" type="button" [disabled]="movements()!.page === 0" (click)="showPage(movements()!.page - 1)" i18n>Newer</button>
+                <button matButton="outlined" type="button" [disabled]="movements()!.page + 1 >= movements()!.totalPages" (click)="showPage(movements()!.page + 1)" i18n>Older</button>
             </nav>
         }
-    }
+    </app-dialog-layout>
 </div>

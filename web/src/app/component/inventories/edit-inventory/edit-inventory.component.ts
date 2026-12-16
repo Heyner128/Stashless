@@ -1,3 +1,4 @@
+import { DialogLayoutComponent } from "../../../ui/dialog-layout/dialog-layout.component";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,9 +13,8 @@ import { switchMap, forkJoin, defaultIfEmpty } from 'rxjs';
 
 @Component({
   selector: "app-details",
-  imports: [ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [DialogLayoutComponent, ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./edit-inventory.component.html",
-  styleUrl: "./edit-inventory.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditInventoryComponent implements OnInit {
@@ -64,8 +64,9 @@ export class EditInventoryComponent implements OnInit {
 
       this.inventoriesService.getInventoryItems(this.inventoryId).subscribe({
         next: (items) => {
+          // The API keeps no order: sort by name so the rows don't move between visits.
           this.inventoryItems.set(
-            items.map((item) => {
+            [...items].sort((a, b) => a.name.localeCompare(b.name)).map((item) => {
               return {
                 uuid: item.uuid,
                 name: item.name,

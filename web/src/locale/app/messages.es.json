@@ -75,7 +75,6 @@
     "186236568870281953": "Historial",
     "7506746911498659788": "Historial de este artículo",
     "1758097175652726913": "volver al inventario",
-    "7657158812174178645": "Historial · {$INTERPOLATION}",
     "3973931101896534797": "Fecha",
     "8075168556531069883": "Artículo",
     "1230154438678955604": "Cambio",
@@ -106,6 +105,7 @@
     "8909396482757525051": "Nueva opción, p. ej. Talla",
     "4910631867841099191": "Añadir opción",
     "4847990333018793798": "Eliminar producto",
-    "219416888130128301": "{$INTERPOLATION} variantes"
+    "219416888130128301": "{$INTERPOLATION} variantes",
+    "43256443003247012": "Historial · {$name}"
   }
 }

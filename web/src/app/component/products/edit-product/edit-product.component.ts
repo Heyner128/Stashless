@@ -1,20 +1,21 @@
+import { DialogLayoutComponent } from "../../../ui/dialog-layout/dialog-layout.component";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsService } from '../../../service/products.service';
 import { Option } from '../../../model/option';
 import { OptionsService } from '../../../service/options.service';
 import { switchMap } from 'rxjs';
-import { MultiInputComponent } from "../../multiple-input/multiple-input.component";
+import { MultiInputComponent } from "../../../ui/multiple-input/multiple-input.component";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 
 @Component({
   selector: "app-edit",
-  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [DialogLayoutComponent, ReactiveFormsModule, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./edit-product.component.html",
-  styleUrl: "./edit-product.component.scss",
+  styleUrl: "../product-form.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditProductComponent implements OnInit {

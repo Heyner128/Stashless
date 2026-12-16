@@ -1,0 +1,12 @@
+<button type="button" aria-label="One less" i18n-aria-label [disabled]="!value()" (click)="step(-1)">−</button>
+<input
+    type="number"
+    min="0"
+    [id]="inputId()"
+    [attr.name]="name()"
+    [attr.aria-label]="label()"
+    [value]="value() ?? ''"
+    [required]="required()"
+    (input)="typed($event)"
+>
+<button type="button" aria-label="One more" i18n-aria-label (click)="step(1)">+</button>

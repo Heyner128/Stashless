@@ -1,20 +1,20 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { combineLatest } from 'rxjs';
 // Registers the <relative-time> custom element.
 import '@github/relative-time-element';
 import { InventoriesService } from '../../../service/inventories.service';
 import { MovementPage, MovementReason } from '../../../model/movement';
-import { SelectComponent } from '../../select/select.component';
+import { SelectComponent } from '../../../ui/select/select.component';
+import { DialogLayoutComponent } from '../../../ui/dialog-layout/dialog-layout.component';
 import { SelectOption } from '../../../model/selectOption';
 
 /** An inventory's stock history: every quantity change, newest first. */
 @Component({
   selector: 'app-inventory-history',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatTableModule, SelectComponent],
+  imports: [DialogLayoutComponent, MatButtonModule, MatTableModule, SelectComponent],
   templateUrl: './inventory-history.component.html',
   styleUrl: './inventory-history.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -35,6 +35,7 @@ export class InventoryHistoryComponent implements OnInit {
 
   inventoryId = '';
   inventoryName = signal('');
+  heading = computed(() => $localize`History · ${this.inventoryName()}:name:`);
   /** The filter: "All items" first, then the items stocked today. */
   items = signal<{ uuid: string; name: string }[]>([]);
   sku = signal('');

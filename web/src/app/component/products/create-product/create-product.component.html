@@ -1,70 +1,61 @@
 <form class="product-form" [formGroup]="productForm" (submit)="create()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
-    <div class="product-form__header form-dialog__header">
-        <h1 class="form-dialog__heading" i18n>New product</h1>
-        <a matIconButton class="product-form__close" routerLink="/products" aria-label="Close" i18n-aria-label>
-            <mat-icon>close</mat-icon>
-        </a>
-    </div>
-    <section class="product-form__fields form-dialog__section">
-        <div class="field-row">
-            <div class="field">
-                <label for="name" i18n>Name</label>
-                <mat-form-field>
-                    <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
-                </mat-form-field>
+    <app-dialog-layout heading="New product" i18n-heading closeLink="/products" [status]="statusMessage()">
+        <section class="product-form__fields card">
+            <div class="field-row">
+                <div class="field">
+                    <label for="name" i18n>Name</label>
+                    <mat-form-field>
+                        <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label for="brand" i18n>Brand</label>
+                    <mat-form-field>
+                        <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
+                    </mat-form-field>
+                </div>
             </div>
             <div class="field">
-                <label for="brand" i18n>Brand</label>
+                <label for="description" i18n>Description</label>
                 <mat-form-field>
-                    <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
+                    <textarea matInput id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
                 </mat-form-field>
             </div>
-        </div>
-        <div class="field">
-            <label for="description" i18n>Description</label>
-            <mat-form-field>
-                <textarea matInput id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
-            </mat-form-field>
-        </div>
-    </section>
-    <section class="options-form__fields form-dialog__section form-dialog__section--flush">
-        <div class="card__header">
-            <h2 i18n>Options</h2>
-        </div>
-        @for(option of options(); track option.name) {
-            <div class="options-form__row">
-                <span class="options-form__item-title">{{option.name}}</span>
-                <app-multiple-input
-                    [name]="option.name"
-                    [values]="option.values"
-                    [required]="true"
-                />
+        </section>
+        <section class="options-form__fields list-card">
+            <div class="card__header">
+                <h2 i18n>Options</h2>
             </div>
-        }
-        <div class="options-form__input">
-            <mat-form-field>
-                <input
-                    matInput
-                    title="option name" i18n-title
-                    placeholder="New option, e.g. Size" i18n-placeholder
-                    type="text"
-                    id="optionName"
-                    name="optionName"
-                    (keydown.enter)="false"
-                    [formControl]="productForm.controls.optionName"
-                    (keyup.enter)="addToOptionsList()"
-                >
-            </mat-form-field>
-            <button matButton="outlined" class="options-form__add" type="button" (click)="addToOptionsList()">
-                <mat-icon>add</mat-icon>
-                <span i18n>Add option</span>
-            </button>
-        </div>
-    </section>
-    <div class="product-form__actions form-dialog__footer">
-        @if (statusMessage()) {
-            <span class="form-dialog__status" role="alert">{{statusMessage()}}</span>
-        }
-        <button matButton="filled" class="product-form__submit" type="submit" i18n>Create</button>
-    </div>
+            @for(option of options(); track option.name) {
+                <div class="options-form__row list-card__row">
+                    <span class="options-form__item-title">{{option.name}}</span>
+                    <app-multiple-input
+                        [name]="option.name"
+                        [values]="option.values"
+                        [required]="true"
+                    />
+                </div>
+            }
+            <div class="options-form__input list-card__row">
+                <mat-form-field>
+                    <input
+                        matInput
+                        title="option name" i18n-title
+                        placeholder="New option, e.g. Size" i18n-placeholder
+                        type="text"
+                        id="optionName"
+                        name="optionName"
+                        (keydown.enter)="false"
+                        [formControl]="productForm.controls.optionName"
+                        (keyup.enter)="addToOptionsList()"
+                    >
+                </mat-form-field>
+                <button matButton="outlined" class="options-form__add" type="button" (click)="addToOptionsList()">
+                    <mat-icon>add</mat-icon>
+                    <span i18n>Add option</span>
+                </button>
+            </div>
+        </section>
+        <button dialogFooter matButton="filled" class="product-form__submit" type="submit" i18n>Create</button>
+    </app-dialog-layout>
 </form>

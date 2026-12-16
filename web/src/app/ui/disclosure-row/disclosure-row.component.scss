@@ -1,0 +1,60 @@
+@use 'variables' as *;
+
+:host {
+    display: block;
+    border-top: 1px solid $color-border;
+}
+
+.disclosure__row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xsmall);
+    padding: var(--size-xxsmall) var(--size-medium) var(--size-xxsmall) var(--size-xxsmall);
+}
+
+.disclosure__summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--size-xxsmall);
+    padding: 4px;
+    border: 0;
+    border-radius: $radius;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $color-canvas-subtle;
+    }
+}
+
+.disclosure__chevron {
+    flex: none;
+    color: $color-ink-muted;
+}
+
+.disclosure__text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+// Lined up under the summary's text, past the chevron.
+.disclosure__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    padding: var(--size-xxsmall) var(--size-medium) var(--size-medium) calc(var(--size-xxsmall) + 32px);
+
+    &[hidden] {
+        display: none;
+    }
+
+    @media (max-width: $breakpoint-sm) {
+        padding-left: var(--size-medium);
+    }
+}

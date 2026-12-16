@@ -1,11 +1,6 @@
-.product-form__close {
-    margin-left: auto;
-    flex: none;
-}
+@use 'variables' as *;
 
-.product-form__delete {
-    align-self: flex-end;
-}
+// Shared by the create and edit product dialogs.
 
 // One option per row: its name, then its values.
 .options-form__row {
@@ -13,11 +8,9 @@
     grid-template-columns: 7rem 1fr;
     align-items: start;
     gap: var(--size-small);
-    padding: var(--size-xsmall) var(--size-medium);
-    border-top: 1px solid var(--color-border);
 
     // Phones: the name above its values.
-    @media (max-width: 544px) {
+    @media (max-width: $breakpoint-sm) {
         grid-template-columns: 1fr;
         gap: var(--size-xxsmall);
     }
@@ -34,8 +27,6 @@
     display: flex;
     gap: var(--size-xxsmall);
     align-items: center;
-    padding: var(--size-xsmall) var(--size-medium);
-    border-top: 1px solid var(--color-border);
 }
 
 .options-form__add {

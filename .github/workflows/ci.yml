@@ -28,6 +28,10 @@ jobs:
       - name: Install dependencies
         working-directory: web
         run: npm ci && npx playwright install --with-deps chromium
+      # Screens use the kit's styles, not their own shadows, radii or colours.
+      - name: Check styles
+        working-directory: web
+        run: npm run lint:styles
       # Compile here, visibly: Playwright starts the servers quietly, with a 10 min limit.
       - name: Build backend
         run: ./gradlew :stashless-authorization-server:classes :stashless-api:classes -x installNpm

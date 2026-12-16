@@ -1,42 +1,33 @@
 <form class="inventory-form" [formGroup]="inventoryForm" (submit)="create()" ngNativeValidate>
-    <div class="inventory-form__header form-dialog__header">
-        <h1 class="form-dialog__heading" i18n>New inventory</h1>
-        <a matIconButton class="inventory-form__close" routerLink="/inventories" aria-label="Close" i18n-aria-label>
-            <mat-icon>close</mat-icon>
-        </a>
-    </div>
-    <section class="inventory-form__fields form-dialog__section">
-        <div class="field">
-            <label for="name" i18n>Name</label>
-            <mat-form-field>
-                <input matInput type="text" id="name" name="name" [formControl]="inventoryForm.controls.name" required>
-            </mat-form-field>
-        </div>
-        <div class="field">
-            <label for="description" i18n>Description</label>
-            <mat-form-field>
-                <textarea matInput id="description" name="description" [formControl]="inventoryForm.controls.description"></textarea>
-            </mat-form-field>
-        </div>
-    </section>
-    <section class="inventory-form__items form-dialog__section form-dialog__section--flush">
-        <div class="card__header">
-            <h2 i18n>Stock</h2>
-        </div>
-        @for(item of inventoryItems(); track $index) {
-            <app-item-form [(item)]="inventoryItems()[$index]" (remove)="removeItem($index)" />
-        } @empty {
-            <p class="field-hint inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
-        }
-        <button type="button" class="add-row inventory-form__add-item" (click)="addItem()">
-            <mat-icon>add</mat-icon>
-            <span i18n>Add item</span>
-        </button>
-    </section>
-    <div class="inventory-form__actions form-dialog__footer">
-        @if (statusMessage()) {
-            <span class="form-dialog__status" role="alert">{{statusMessage()}}</span>
-        }
-        <button matButton="filled" class="inventory-form__submit" type="submit" i18n>Create</button>
-    </div>
+    <app-dialog-layout heading="New inventory" i18n-heading closeLink="/inventories" [status]="statusMessage()">
+        <section class="inventory-form__fields card">
+            <div class="field">
+                <label for="name" i18n>Name</label>
+                <mat-form-field>
+                    <input matInput type="text" id="name" name="name" [formControl]="inventoryForm.controls.name" required>
+                </mat-form-field>
+            </div>
+            <div class="field">
+                <label for="description" i18n>Description</label>
+                <mat-form-field>
+                    <textarea matInput id="description" name="description" [formControl]="inventoryForm.controls.description"></textarea>
+                </mat-form-field>
+            </div>
+        </section>
+        <section class="inventory-form__items list-card">
+            <div class="card__header">
+                <h2 i18n>Stock</h2>
+            </div>
+            @for(item of inventoryItems(); track $index) {
+                <app-item-form [(item)]="inventoryItems()[$index]" (remove)="removeItem($index)" />
+            } @empty {
+                <p class="empty-state inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
+            }
+            <button type="button" class="add-row inventory-form__add-item" (click)="addItem()">
+                <mat-icon>add</mat-icon>
+                <span i18n>Add item</span>
+            </button>
+        </section>
+        <button dialogFooter matButton="filled" class="inventory-form__submit" type="submit" i18n>Create</button>
+    </app-dialog-layout>
 </form>

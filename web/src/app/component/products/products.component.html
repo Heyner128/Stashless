@@ -4,8 +4,8 @@
     </div>
     <a matButton="filled" routerLink="/products/create" i18n>New Product</a>
 </div>
-<div class="box">
-    <table mat-table class="products__table" [dataSource]="products() ?? []">
+<div class="list-card">
+    <table mat-table class="products__table list-table" [dataSource]="products() ?? []">
         <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef i18n>Name</th>
             <td mat-cell *matCellDef="let row">{{ row.name }}</td>
@@ -27,8 +27,8 @@
             <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.updatedAt"></relative-time></td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns" class="products__table-row" [routerLink]="['/products', row.id]"></tr>
-        <tr class="mat-mdc-row products__table-row--merged" *matNoDataRow>
+        <tr mat-row *matRowDef="let row; columns: columns" class="list-table__row--link" [routerLink]="['/products', row.id]"></tr>
+        <tr class="mat-mdc-row list-table__empty" *matNoDataRow>
             <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (products()) {<span i18n>No products found</span>} @else {<span i18n>Loading products...</span>}</td>
         </tr>
     </table>

@@ -1,20 +1,21 @@
+import { DialogLayoutComponent } from "../../../ui/dialog-layout/dialog-layout.component";
 import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProductsService } from '../../../service/products.service';
 import { Option } from '../../../model/option';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { OptionsService } from '../../../service/options.service';
 import { defaultIfEmpty, merge,switchMap } from 'rxjs';
-import { MultiInputComponent } from "../../multiple-input/multiple-input.component";
+import { MultiInputComponent } from "../../../ui/multiple-input/multiple-input.component";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 
 @Component({
   selector: "app-create",
-  imports: [ReactiveFormsModule, RouterLink, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [DialogLayoutComponent, ReactiveFormsModule, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./create-product.component.html",
-  styleUrl: "./create-product.component.scss",
+  styleUrl: "../product-form.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateProductComponent {

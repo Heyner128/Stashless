@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, OnInit, output, signal, WritableSignal } from '@angular/core';
-import { SelectComponent } from "../../select/select.component";
+import { SelectComponent } from "../../../ui/select/select.component";
+import { DisclosureRowComponent } from "../../../ui/disclosure-row/disclosure-row.component";
+import { StepperComponent } from "../../../ui/stepper/stepper.component";
 import { OptionsService } from '../../../service/options.service';
 import { ProductsService } from '../../../service/products.service';
 import { SelectOption } from '../../../model/selectOption';
@@ -17,7 +19,7 @@ let nextId = 0;
 
 @Component({
   selector: "app-item-form",
-  imports: [SelectComponent, ReactiveFormsModule, RouterLink, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [SelectComponent, DisclosureRowComponent, StepperComponent, ReactiveFormsModule, RouterLink, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./item-form.component.html",
   styleUrl: "./item-form.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,8 +77,8 @@ export class ItemFormComponent implements OnInit {
     if (!this.uuid()) this.open.set(true);
   }
 
-  step(by: number) {
-    this.item.update((item) => ({ ...item, quantity: Math.max(0, (item.quantity || 0) + by) }));
+  setQuantity(quantity: number | undefined) {
+    this.item.update((item) => ({ ...item, quantity: quantity as number }));
   }
 
   constructor(
@@ -112,14 +114,6 @@ export class ItemFormComponent implements OnInit {
     this.item.update((item) => ({
       ...item,
       marginPercentage: parseFloat(inputElement.value),
-    }));
-  }
-
-  onQuantityChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.item.update((item) => ({
-      ...item,
-      quantity: parseInt(inputElement.value),
     }));
   }
 
