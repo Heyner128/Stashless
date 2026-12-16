@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 // Registers the <relative-time> custom element.
@@ -9,7 +9,7 @@ import { ProductsService } from '../../service/products.service';
 
 @Component({
   selector: "app-products",
-  imports: [RouterLink, MatButtonModule, MatTableModule],
+  imports: [RouterLink, RouterOutlet, MatButtonModule, MatTableModule],
   templateUrl: "./products.component.html",
   styleUrl: "./products.component.scss",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

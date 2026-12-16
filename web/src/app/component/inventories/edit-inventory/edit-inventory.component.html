@@ -1,12 +1,12 @@
 <form class="inventory-form" [formGroup]="inventoryForm" (submit)="update()" ngNativeValidate>
     <div class="inventory-form__header">
-        <a class="inventory-form__header-back" routerLink="/inventories" aria-label="back to inventories" i18n-aria-label>
-            <mat-icon>arrow_back</mat-icon>
-        </a>
         <h1>{{title}}</h1>
         @if (inventoryId) {
             <a matButton="outlined" class="inventory-form__history" [routerLink]="['/inventories', inventoryId, 'history']" i18n>History</a>
         }
+        <a matIconButton class="inventory-form__close" routerLink="/inventories" aria-label="Close" i18n-aria-label>
+            <mat-icon>close</mat-icon>
+        </a>
     </div>
     <mat-card appearance="outlined" class="inventory-form__fields">
         <div class="field">

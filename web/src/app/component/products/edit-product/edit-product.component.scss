@@ -22,11 +22,9 @@
     overflow-wrap: anywhere;
 }
 
-.product-form__header-back {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: var(--color-ink);
+.product-form__close {
+    margin-left: auto;
+    flex: none;
 }
 
 .product-form__fields, .options-form__fields {

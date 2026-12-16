@@ -149,3 +149,13 @@ table {
 td, th {
     padding: var(--size-xsmall) var(--size-small);
 }
+
+// Edit forms opened over their list (RouteDialogComponent).
+.form-dialog .mat-mdc-dialog-surface {
+    padding: var(--size-medium);
+    border-radius: $radius;
+
+    @media (max-width: $breakpoint-sm) {
+        padding: var(--size-small);
+    }
+}

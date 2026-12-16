@@ -32,11 +32,8 @@
     font-size: var(--size-small);
 }
 
-.inventory-form__header-back {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: var(--color-ink);
+.inventory-form__close {
+    flex: none;
 }
 
 .inventory-form__fields, .inventory-form__items {

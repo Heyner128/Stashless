@@ -1,9 +1,9 @@
 <form class="product-form" [formGroup]="productForm" (submit)="update()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
     <div class="product-form__header">
-        <a class="product-form__header-back" routerLink="/products" aria-label="back to products" i18n-aria-label>
-            <mat-icon>arrow_back</mat-icon>
-        </a>
         <h1>{{title}}</h1>
+        <a matIconButton class="product-form__close" routerLink="/products" aria-label="Close" i18n-aria-label>
+            <mat-icon>close</mat-icon>
+        </a>
     </div>
     <mat-card appearance="outlined" class="product-form__fields">
         <div class="field">
