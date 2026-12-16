@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, ViewEncapsulation, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -14,7 +14,7 @@ import { AuthenticationService } from '../../../../shared/service/authentication
 
 @Component({
   selector: 'app-user-badge',
-  imports: [RouterLink, MatButtonModule, MatDialogModule, MatDividerModule, MatIconModule, MatListModule, MatMenuModule],
+  imports: [NgTemplateOutlet, RouterLink, MatButtonModule, MatDialogModule, MatDividerModule, MatIconModule, MatListModule, MatMenuModule],
   templateUrl: './user-badge.component.html',
   styleUrl: './user-badge.component.scss',
   encapsulation: ViewEncapsulation.None,

@@ -65,9 +65,52 @@
     padding: var(--size-xxsmall);
 }
 
-.user-sheet__section {
-    margin: var(--size-xxsmall) var(--size-xxsmall) var(--size-xxsmall);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-ink-muted);
+.user-badge__theme, .user-sheet__theme {
+    padding: var(--size-xxsmall) var(--size-small);
+}
+
+// Three equal choices in one bordered control; the current one is a white tile.
+.theme-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border-radius: $radius;
+    background-color: $color-canvas;
+}
+
+.theme-switch__option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: $color-ink-muted;
+    font: 600 13px $font-text;
+    cursor: pointer;
+
+    .mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover {
+        color: $color-ink;
+    }
+
+    &[aria-checked='true'] {
+        background-color: $color-surface;
+        box-shadow: $shadow-card;
+        color: $color-ink;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-link;
+        outline-offset: 1px;
+    }
 }

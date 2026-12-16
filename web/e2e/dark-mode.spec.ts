@@ -31,8 +31,7 @@ test.describe('theme chosen in the user menu', () => {
     const body = page.locator('body');
     await expect(body).toHaveCSS('background-color', 'rgb(241, 241, 241)');
     await page.getByRole('button', { name: 'User menu' }).click();
-    await page.getByRole('menuitem', { name: 'Theme' }).click();
-    await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+    await page.getByRole('radio', { name: 'Dark' }).click();
     await expect(body).toHaveCSS('background-color', 'rgb(26, 26, 26)');
 
     await page.reload();

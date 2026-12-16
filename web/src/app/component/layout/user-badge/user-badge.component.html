@@ -17,24 +17,27 @@
         <mat-icon>account_circle</mat-icon>
         <span i18n>Profile</span>
     </a>
-    <button mat-menu-item type="button" [matMenuTriggerFor]="themeMenu">
-        <mat-icon>contrast</mat-icon>
-        <span i18n>Theme</span>
-    </button>
+    <!-- Clicks here keep the menu open, so the change can be seen. -->
+    <div class="user-badge__theme" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+        <ng-container *ngTemplateOutlet="themeSwitch" />
+    </div>
     <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>exit_to_app</mat-icon>
         <span i18n>Logout</span>
     </button>
 </mat-menu>
 
-<mat-menu #themeMenu xPosition="before">
-    @for (option of themes; track option.value) {
-        <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
-            <mat-icon>{{ theme() === option.value ? 'check' : option.icon }}</mat-icon>
-            <span>{{ option.label }}</span>
-        </button>
-    }
-</mat-menu>
+<!-- Theme: one row of three choices, the current one filled. -->
+<ng-template #themeSwitch>
+    <div class="theme-switch" role="radiogroup" aria-label="Theme" i18n-aria-label>
+        @for (option of themes; track option.value) {
+            <button type="button" class="theme-switch__option" role="radio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
+                <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                <span>{{ option.label }}</span>
+            </button>
+        }
+    </div>
+</ng-template>
 
 <ng-template #sheet>
     <div class="user-sheet__header">
@@ -51,15 +54,9 @@
         </a>
     </mat-nav-list>
     <mat-divider />
-    <mat-action-list role="radiogroup" aria-labelledby="user-sheet-theme">
-        <h2 class="user-sheet__section" id="user-sheet-theme" i18n>Theme</h2>
-        @for (option of themes; track option.value) {
-            <button mat-list-item type="button" role="radio" [attr.aria-checked]="theme() === option.value" (click)="setTheme(option.value)">
-                <mat-icon matListItemIcon>{{ theme() === option.value ? 'check' : option.icon }}</mat-icon>
-                <span matListItemTitle>{{ option.label }}</span>
-            </button>
-        }
-    </mat-action-list>
+    <div class="user-sheet__theme">
+        <ng-container *ngTemplateOutlet="themeSwitch" />
+    </div>
     <mat-divider />
     <mat-action-list>
         <button mat-list-item type="button" (click)="logout()">

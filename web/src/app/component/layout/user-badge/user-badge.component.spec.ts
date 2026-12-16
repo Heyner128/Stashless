@@ -64,16 +64,21 @@ describe('UserBadgeComponent', () => {
         await menu.open();
         expect(document.querySelector('.user-badge__menu')?.textContent).toContain(MOCK_USERNAME);
         const items = await Promise.all((await menu.getItems()).map((item) => item.getText()));
-        expect(items).toHaveLength(3);
+        expect(items).toHaveLength(2);
         expect(items[0]).toContain('Profile');
-        expect(items[1]).toContain('Theme');
-        expect(items[2]).toContain('Logout');
+        expect(items[1]).toContain('Logout');
+        const choices = Array.from(document.querySelectorAll('.user-badge__menu [role="radio"]')).map((b) => b.textContent?.trim());
+        expect(choices).toEqual(['brightness_autoSystem', 'light_modeLight', 'dark_modeDark']);
     });
 
     it('should apply and remember the chosen theme, and forget it for the system one', async () => {
         const menu = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(MatMenuHarness);
         await menu.open();
-        await menu.clickItem({ text: /Theme/ }, { text: /Dark/ });
+        const dark = Array.from(document.querySelectorAll<HTMLButtonElement>('.user-badge__menu [role="radio"]')).find((b) => b.textContent?.includes('Dark'));
+        dark!.click();
+        expect(await menu.isOpen()).toBe(true);
+        harness.detectChanges();
+        expect(dark!.getAttribute('aria-checked')).toBe('true');
         expect(document.documentElement.dataset['theme']).toBe('dark');
         expect(localStorage.getItem('theme')).toBe('dark');
         expect(component.theme()).toBe('dark');
