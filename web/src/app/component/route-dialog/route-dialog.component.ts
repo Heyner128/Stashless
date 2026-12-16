@@ -31,8 +31,8 @@ export class RouteDialogComponent implements OnDestroy {
         viewContainerRef: this.viewContainerRef,
         panelClass: 'form-dialog',
         width: '600px',
-        maxWidth: 'calc(100vw - 16px)',
-        maxHeight: 'calc(100dvh - 16px)',
+        maxWidth: 'calc(100vw - 32px)',
+        maxHeight: 'calc(100dvh - 64px)',
         autoFocus: 'dialog',
       });
       this.ref.afterClosed().subscribe(() => {

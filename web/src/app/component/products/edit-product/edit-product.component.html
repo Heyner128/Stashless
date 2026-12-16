@@ -1,11 +1,11 @@
 <form class="product-form" [formGroup]="productForm" (submit)="update()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
-    <div class="product-form__header">
+    <div class="product-form__header form-dialog__header">
         <h1>{{title}}</h1>
         <a matIconButton class="product-form__close" routerLink="/products" aria-label="Close" i18n-aria-label>
             <mat-icon>close</mat-icon>
         </a>
     </div>
-    <mat-card appearance="outlined" class="product-form__fields">
+    <section class="product-form__fields form-dialog__section">
         <div class="field">
             <label for="name" i18n>Name</label>
             <mat-form-field>
@@ -24,8 +24,8 @@
                 <textarea matInput id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
             </mat-form-field>
         </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="options-form__fields">
+    </section>
+    <section class="options-form__fields form-dialog__section">
         <h2 i18n>Options</h2>
         <div class="field">
             <label for="optionName" i18n>Name</label>
@@ -57,11 +57,11 @@
                 />
             }
         </div>
-    </mat-card>
-    @if (statusMessage()) {
-        <span class="product-form__status">{{statusMessage()}}</span>
-    }
-    <div class="product-form__actions">
+    </section>
+    <div class="product-form__actions form-dialog__footer">
+        @if (statusMessage()) {
+            <span class="form-dialog__status" role="alert">{{statusMessage()}}</span>
+        }
         <button matButton="outlined" class="product-form__delete button-danger" type="button" (click)="delete()" i18n>Delete</button>
         <button matButton="filled" class="product-form__submit" type="submit" i18n>Update</button>
     </div>

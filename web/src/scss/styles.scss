@@ -150,12 +150,87 @@ td, th {
     padding: var(--size-xsmall) var(--size-small);
 }
 
-// Edit forms opened over their list (RouteDialogComponent).
-.form-dialog .mat-mdc-dialog-surface {
-    padding: var(--size-medium);
-    border-radius: $radius;
+// Edit forms opened over their list (RouteDialogComponent): one box that floats above the page,
+// so overlay surface, 1px border, 6px radius and the overlay shadow. A title bar and a footer
+// (status on the left, actions on the right) stay put while the sections between them scroll.
+.form-dialog {
+    .mat-mdc-dialog-surface {
+        border: 1px solid $color-border;
+        border-radius: $radius;
+        background-color: $color-canvas-overlay;
+        box-shadow: $shadow-overlay;
+    }
 
-    @media (max-width: $breakpoint-sm) {
+    form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    h1 {
+        margin: 0;
+    }
+}
+
+.form-dialog__header, .form-dialog__footer {
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--size-xsmall);
+    padding: var(--size-small) var(--size-medium);
+    background-color: $color-canvas-overlay;
+}
+
+.form-dialog__header {
+    top: 0;
+    border-bottom: 1px solid $color-border;
+}
+
+.form-dialog__section {
+    display: flex;
+    flex-direction: column;
+    padding: var(--size-medium);
+
+    + .form-dialog__section {
+        border-top: 1px solid $color-border;
+    }
+
+    h2 {
+        margin-top: 0;
+    }
+}
+
+.form-dialog__footer {
+    bottom: 0;
+    justify-content: flex-end;
+    border-top: 1px solid $color-border;
+}
+
+.form-dialog__status {
+    margin-right: auto;
+    color: $color-danger;
+    font-size: 13px;
+}
+
+// Phones: a full-screen sheet.
+@media (max-width: $breakpoint-sm) {
+    .cdk-overlay-pane.form-dialog {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh;
+        max-height: 100dvh !important;
+    }
+
+    .form-dialog .mat-mdc-dialog-surface {
+        border: 0;
+        border-radius: 0;
+    }
+
+    .form-dialog__header, .form-dialog__footer {
+        padding-inline: var(--size-small);
+    }
+
+    .form-dialog__section {
         padding: var(--size-small);
     }
 }
