@@ -1,9 +1,13 @@
 /* Generated from tokens.json: the design system tokens as CSS custom properties. */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#ffffff, #141417);
-  --canvas-subtle: light-dark(#f6f8fa, #1c1c20);
-  --canvas-overlay: light-dark(#ffffff, #26262b);
+  --canvas: light-dark(#f1f1f1, #1a1a1a);
+  --surface: light-dark(#ffffff, #262626);
+  --nav: light-dark(#ebebeb, #141414);
+  --topbar: light-dark(#1a1a1a, #0c0c0c);
+  --border-input: light-dark(#8a8a8a, #616161);
+  --canvas-subtle: light-dark(#f7f7f7, #2e2e2e);
+  --canvas-overlay: light-dark(#ffffff, #303030);
   --ink: light-dark(#1f2328, #e6e6e9);
   --ink-muted: light-dark(#59636e, #9ea3ab);
   --border: light-dark(#d1d9e0, #3d3f45);
@@ -25,7 +29,9 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-  --radius: 6px;
+  --radius: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
   --radius-sm: 2px;
   --radius-full: 50%;
   --control: 32px;
@@ -36,4 +42,5 @@
   --header: 56px;
   --content-max: 880px;
   --shadow-overlay: light-dark(0 8px 24px rgba(31,35,40,0.12), 0 8px 24px rgba(0,0,0,0.5));
+  --shadow-card: light-dark(0 0 0 1px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.08)), light-dark(0 1px 0 rgba(26,26,26,0.12), 0 1px 0 rgba(0,0,0,0.5));
 }

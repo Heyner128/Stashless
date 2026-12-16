@@ -9,7 +9,7 @@
     flex-direction: column;
     gap: var(--size-medium);
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
 }
 
 .inventory-form__header {
@@ -29,19 +29,10 @@
     color: var(--color-ink);
 }
 
-.inventory-form__fields, .inventory-form__items {
-    padding: 0 var(--size-medium);
-}
-
-.inventory-form__fields {
-    display: block;
-}
-
-.inventory-form__items-buttons {
-    display: flex;
-    justify-content: center;
-    gap: var(--size-xlarge);
-    padding: var(--size-small) 0;
+.inventory-form__item {
+    padding: var(--size-xsmall);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
 }
 
 .inventory-form__status {

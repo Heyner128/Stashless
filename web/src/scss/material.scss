@@ -1,6 +1,7 @@
 // Angular Material theme. The overrides make the stock components follow the Stashless design
-// system (colours, radii, heights and type from variables.scss): borders instead of shadows, one
-// green primary, 32px controls, 6px radius. Separate global entry (angular.json).
+// system (colours, radii, heights and type from variables.scss): white cards on a grey page,
+// slightly raised buttons, one green primary, 32px controls, 8px radius. Separate global entry
+// (angular.json).
 @use '@angular/material' as mat;
 @use 'variables' as *;
 
@@ -17,7 +18,7 @@ html {
     primary: $color-primary,
     on-primary: $color-on-primary,
     error: $color-danger,
-    surface: $color-canvas,
+    surface: $color-surface,
     surface-container: $color-canvas-overlay,
     on-surface: $color-ink,
     on-surface-variant: $color-ink-muted,
@@ -43,7 +44,7 @@ html {
     outlined-label-text-weight: 600,
     outlined-label-text-tracking: normal,
     outlined-label-text-color: $color-ink,
-    outlined-outline-color: $color-border,
+    outlined-outline-color: transparent,
     outlined-state-layer-color: $color-ink,
     outlined-hover-state-layer-opacity: 0.06,
     text-container-shape: $radius,
@@ -74,8 +75,8 @@ html {
   // Inputs and selects: outlined, 32px tall, 14px text, label rendered above (not floating).
   @include mat.form-field-overrides((
     outlined-container-shape: $radius,
-    outlined-outline-color: $color-border,
-    outlined-hover-outline-color: $color-border,
+    outlined-outline-color: $color-border-input,
+    outlined-hover-outline-color: $color-ink-muted,
     outlined-focus-outline-color: transparent,
     outlined-focus-outline-width: 1px,
     outlined-input-text-color: $color-ink,
@@ -108,13 +109,12 @@ html {
     focus-state-layer-color: color-mix(in srgb, $color-ink 6%, transparent),
   ));
 
-  // Chips (option values): small bordered tags, not pills.
+  // Chips (option values): small grey tags, not pills.
   @include mat.chips-overrides((
     container-height: 24px,
     container-shape-radius: $radius,
-    elevated-container-color: $color-canvas-subtle,
-    outline-width: 1px,
-    outline-color: $color-border,
+    elevated-container-color: $color-border,
+    outline-width: 0,
     label-text-color: $color-ink,
     label-text-size: 13px,
     label-text-tracking: normal,
@@ -125,11 +125,11 @@ html {
     touch-target-display: none,
   ));
 
-  // Cards: hairline border, 6px radius, no shadow (GitHub's boxes).
+  // Cards: white on the grey page, 12px radius, the card shadow (below) instead of an outline.
   @include mat.card-overrides((
-    outlined-container-color: $color-canvas,
-    outlined-outline-color: $color-border,
-    outlined-container-shape: $radius,
+    outlined-container-color: $color-surface,
+    outlined-outline-width: 0,
+    outlined-container-shape: $radius-card,
     outlined-container-elevation: none,
   ));
 
@@ -141,7 +141,7 @@ html {
     row-item-outline-color: $color-border,
     header-container-height: 36px,
     row-item-container-height: 40px,
-    header-headline-size: 13px,
+    header-headline-size: 12px,
     header-headline-weight: 600,
     header-headline-tracking: normal,
     header-headline-color: $color-ink-muted,
@@ -166,17 +166,17 @@ html {
     item-hover-state-layer-color: color-mix(in srgb, $color-ink 8%, transparent),
   ));
 
-  // App shell: 56px top bar; the side navigation is only used on phones.
+  // App shell: dark 56px top bar, grey side navigation (a drawer on phones).
   @include mat.toolbar-overrides((
-    container-background-color: $color-canvas,
-    container-text-color: $color-ink,
+    container-background-color: $color-topbar,
+    container-text-color: $color-on-topbar,
     standard-height: 56px,
     mobile-height: 56px,
   ));
   @include mat.sidenav-overrides((
     container-width: calc(8 * #{$size-xxlarge}),
     container-shape: 0,
-    container-background-color: $color-canvas,
+    container-background-color: $color-nav,
     container-text-color: $color-ink,
     container-elevation-shadow: none,
     content-background-color: $color-canvas,
@@ -199,7 +199,7 @@ html {
     list-item-hover-state-layer-opacity: 0.06,
     list-item-focus-state-layer-color: $color-ink,
     list-item-focus-state-layer-opacity: 0.06,
-    active-indicator-color: color-mix(in srgb, $color-ink 8%, transparent),
+    active-indicator-color: $color-surface,
     active-indicator-shape: $radius,
   ));
 }
@@ -229,9 +229,25 @@ html {
   @include mat.button-overrides((text-label-text-color: $color-danger));
 }
 
-// Secondary (outlined) buttons have the grey fill of the design system's secondary button.
+// Buttons are slightly raised: secondary (outlined) ones are white with a ring and a darker bottom
+// edge, the primary one has a lighter top edge.
 .mat-mdc-outlined-button:not(:disabled) {
-  background-color: $color-canvas-subtle;
+  background-color: $color-surface;
+  box-shadow: $shadow-button;
+}
+.mat-mdc-unelevated-button:not(:disabled) {
+  box-shadow: $shadow-button-primary;
+}
+
+// Cards and boxes: white on the grey page.
+.mat-mdc-card-outlined {
+  box-shadow: $shadow-card;
+}
+
+// Inputs are white even inside grey areas.
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background-color: $color-surface;
+  border-radius: $radius;
 }
 
 // Form fields use the design system's focus ring (2px link green) instead of Material's thicker
@@ -251,16 +267,18 @@ html {
   }
 }
 
-// Field = label above a Material form field (labels never float).
+// Field = label above a Material form field (labels never float); 13px regular labels, 4px above
+// the control. Fields are spaced by their container (a flex column or .field-row with a gap).
 @mixin field {
   display: flex;
   flex-direction: column;
-  gap: $size-xxsmall;
-  margin: $size-medium 0;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
 
   > label {
-    font-size: $size-small;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 400;
   }
 }
 .field {

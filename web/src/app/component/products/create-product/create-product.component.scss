@@ -9,7 +9,7 @@
     flex-direction: column;
     gap: var(--size-medium);
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
 }
 
 .product-form__header {
@@ -29,40 +29,40 @@
     color: var(--color-ink);
 }
 
-.product-form__fields, .options-form__fields {
-    display: block;
-    padding: 0 var(--size-medium);
-}
-
 .options-form__input {
     display: flex;
-    gap: var(--size-medium);
+    gap: var(--size-xxsmall);
     align-items: center;
 }
 
 .options-form__add {
+    flex: none;
     min-width: 0;
     padding: 0 var(--size-xxsmall);
 
     .mat-icon {
         margin: 0;
-        font-size: var(--size-medium);
-        width: var(--size-medium);
-        height: var(--size-medium);
-        font-weight: 700;
+        font-size: var(--size-large);
+        width: var(--size-large);
+        height: var(--size-large);
     }
 }
 
+// Each option on a row: its name, then its values.
 .options-form__list {
     display: grid;
-    grid-template-columns: auto 1fr;
-    row-gap: var(--size-medium);
-    column-gap: var(--size-medium);
-    margin: var(--size-large) 0;
+    grid-template-columns: minmax(4rem, auto) 1fr;
+    gap: var(--size-xxsmall) var(--size-small);
+
+    &:empty {
+        display: none;
+    }
 }
 
 .options-form__item-title {
-    padding-top: var(--size-xxsmall);
+    padding-top: 6px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .product-form__status {

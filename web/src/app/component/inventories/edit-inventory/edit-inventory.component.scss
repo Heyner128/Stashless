@@ -7,25 +7,21 @@
     flex: none;
 }
 
+// One framed block per item, its link at the bottom right.
+.inventory-form__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    padding: var(--size-xsmall);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
 .inventory-form__item-history {
     align-self: flex-end;
-    font-size: var(--size-small);
+    font-size: 13px;
 }
 
 .inventory-form__close {
     flex: none;
-}
-
-.inventory-form__items-buttons {
-    display: flex;
-    justify-content: center;
-    gap: var(--size-xlarge);
-    padding: var(--size-small) 0;
-}
-
-// A rule between items, as in a list.
-app-item-form:not(:first-of-type) {
-    margin-top: var(--size-small);
-    padding-top: var(--size-medium);
-    border-top: 1px solid var(--color-border);
 }

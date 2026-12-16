@@ -4,24 +4,26 @@
 .profile {
     display: flex;
     flex-direction: column;
-    gap: var(--size-xlarge);
+    gap: var(--size-medium);
     max-width: 560px;
 }
 
 .profile__title {
     margin: 0;
-    padding: var(--size-small) var(--size-medium);
-    background-color: $color-canvas-subtle;
-    border-bottom: 1px solid $color-border;
+    padding: var(--size-medium) var(--size-medium) 0;
     font-size: var(--size-small);
 }
 
 .profile__body {
-    padding: 0 var(--size-medium);
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    padding: var(--size-xsmall) var(--size-medium) var(--size-medium);
 }
 
 .profile__label {
-    font-weight: 600;
+    font-size: 13px;
+    color: $color-ink-muted;
 }
 
 .profile__value {
@@ -53,5 +55,5 @@
 }
 
 .profile__demo p {
-    margin: 0 0 var(--size-medium);
+    margin: 0;
 }

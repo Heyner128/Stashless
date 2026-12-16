@@ -9,10 +9,10 @@
 
 .signup-form {
     @include mat.card-overrides((
-        outlined-outline-width: 1px,
+        outlined-outline-width: 0,
         outlined-outline-color: $color-border,
-        outlined-container-shape: $radius,
-        outlined-container-color: $color-canvas,
+        outlined-container-shape: $radius-card,
+        outlined-container-color: $color-surface,
         outlined-container-elevation: none,
     ));
     // GitHub's sign-in box: 340px wide, 16px padding, hairline border.

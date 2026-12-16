@@ -5,7 +5,7 @@
         </a>
         <h1 i18n>New inventory</h1>
     </div>
-    <mat-card appearance="outlined" class="inventory-form__fields">
+    <section class="inventory-form__fields card">
         <div class="field">
             <label for="name" i18n>Name</label>
             <mat-form-field>
@@ -18,25 +18,29 @@
                 <textarea matInput id="description" name="description" [formControl]="inventoryForm.controls.description"></textarea>
             </mat-form-field>
         </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="inventory-form__items">
-        <h2 i18n>Items</h2>
-        @for(item of inventoryItems(); track item.toString()) {
-            <app-item-form
-                [(item)]="inventoryItems()[$index]"
-            />
-        }
-        <div class="inventory-form__items-buttons">
-            <button matButton class="inventory-form__add-item button-text-secondary" type="button" (click)="addItem()">
-                <mat-icon>add</mat-icon>
-                <span i18n>Add item</span>
-            </button>
+    </section>
+    <section class="inventory-form__items card">
+        <div class="card__header">
+            <h2 i18n>Items</h2>
             <button matButton class="inventory-form__remove-item button-text-danger" type="button" (click)="removeItem()">
                 <mat-icon>delete</mat-icon>
                 <span i18n>Remove item</span>
             </button>
+            <button matButton="outlined" class="inventory-form__add-item" type="button" (click)="addItem()">
+                <mat-icon>add</mat-icon>
+                <span i18n>Add item</span>
+            </button>
         </div>
-    </mat-card>
+        @for(item of inventoryItems(); track item.toString()) {
+            <div class="inventory-form__item">
+                <app-item-form
+                    [(item)]="inventoryItems()[$index]"
+                />
+            </div>
+        } @empty {
+            <p class="field-hint" i18n>No items yet. Add one to start counting its stock.</p>
+        }
+    </section>
     @if (statusMessage()) {
         <span class="inventory-form__status">{{statusMessage()}}</span>
     }

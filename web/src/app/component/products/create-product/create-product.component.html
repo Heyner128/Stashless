@@ -5,18 +5,20 @@
         </a>
         <h1 i18n>New product</h1>
     </div>
-    <mat-card appearance="outlined" class="product-form__fields">
-        <div class="field">
-            <label for="name" i18n>Name</label>
-            <mat-form-field>
-                <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
-            </mat-form-field>
-        </div>
-        <div class="field">
-            <label for="brand" i18n>Brand</label>
-            <mat-form-field>
-                <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
-            </mat-form-field>
+    <section class="product-form__fields card">
+        <div class="field-row">
+            <div class="field">
+                <label for="name" i18n>Name</label>
+                <mat-form-field>
+                    <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
+                </mat-form-field>
+            </div>
+            <div class="field">
+                <label for="brand" i18n>Brand</label>
+                <mat-form-field>
+                    <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
+                </mat-form-field>
+            </div>
         </div>
         <div class="field">
             <label for="description" i18n>Description</label>
@@ -24,11 +26,11 @@
                 <textarea matInput id="description" name="description" [formControl]="productForm.controls.description" required></textarea>
             </mat-form-field>
         </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="options-form__fields">
+    </section>
+    <section class="options-form__fields card">
         <h2 i18n>Options</h2>
         <div class="field">
-            <label for="optionName" i18n>Name</label>
+            <label for="optionName" i18n>Option name</label>
             <div class="options-form__input">
                 <mat-form-field>
                     <input
@@ -57,7 +59,7 @@
                 />
             }
         </div>
-    </mat-card>
+    </section>
     @if (statusMessage()) {
         <span class="product-form__status">{{statusMessage()}}</span>
     }

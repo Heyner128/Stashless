@@ -23,25 +23,29 @@
         </div>
     </section>
     <section class="inventory-form__items form-dialog__section">
-        <h2 i18n>Items</h2>
-        @for(item of inventoryItems(); track item.uuid) {
-            <app-item-form
-                [(item)]="inventoryItems()[$index]"
-            />
-            @if (item.uuid) {
-                <a class="inventory-form__item-history" [routerLink]="['/inventories', inventoryId, 'history']" [queryParams]="{ sku: item.uuid }" i18n>History of this item</a>
-            }
-        }
-        <div class="inventory-form__items-buttons">
-            <button matButton class="inventory-form__add-item button-text-secondary" type="button" (click)="addItem()">
-                <mat-icon>add</mat-icon>
-                <span i18n>Add item</span>
-            </button>
+        <div class="card__header">
+            <h2 i18n>Items</h2>
             <button matButton class="inventory-form__remove-item button-text-danger" type="button" (click)="removeItem()">
                 <mat-icon>delete</mat-icon>
                 <span i18n>Remove item</span>
             </button>
+            <button matButton="outlined" class="inventory-form__add-item" type="button" (click)="addItem()">
+                <mat-icon>add</mat-icon>
+                <span i18n>Add item</span>
+            </button>
         </div>
+        @for(item of inventoryItems(); track item.uuid) {
+            <div class="inventory-form__item">
+                <app-item-form
+                    [(item)]="inventoryItems()[$index]"
+                />
+                @if (item.uuid) {
+                    <a class="inventory-form__item-history" [routerLink]="['/inventories', inventoryId, 'history']" [queryParams]="{ sku: item.uuid }" i18n>History of this item</a>
+                }
+            </div>
+        } @empty {
+            <p class="field-hint" i18n>No items yet. Add one to start counting its stock.</p>
+        }
     </section>
     <div class="inventory-form__actions form-dialog__footer">
         @if (statusMessage()) {

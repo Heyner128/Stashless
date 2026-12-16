@@ -4,8 +4,9 @@
 app-multiple-input {
     position: relative;
     display: grid;
-    border: solid 1px $color-border;
+    border: solid 1px $color-border-input;
     border-radius: $radius;
+    background-color: $color-surface;
     padding: 5px 12px;
     min-height: 20px;
     grid-template-columns: 1fr max-content;
@@ -15,8 +16,8 @@ app-multiple-input {
     "values values";
 
     &:focus-visible, &:focus-within {
-        outline: 2px solid var(--color-ink);
-        outline-offset: -2px;
+        outline: 2px solid $color-link;
+        outline-offset: 2px;
     }
 
     .values__native-input {

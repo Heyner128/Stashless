@@ -13,12 +13,13 @@
         ></app-select>
         <button matIconButton type="button" aria-label="refresh products" i18n-aria-label (click)="refreshProducts()"><mat-icon>refresh</mat-icon></button>
     </div>
-    <span class="items-form__select-legend" i18n>You can create a product in <a routerLink="/products/create" target="_blank">the products page</a></span>
+    <span class="field-hint" i18n>You can create a product in <a routerLink="/products/create" target="_blank">the products page</a></span>
     @if(item().productUuid && options.value().length === 0) {
-        <span class="items-form__select-legend" i18n>No options, please add options to the product</span>
+        <span class="field-hint" i18n>No options, please add options to the product</span>
     }
 </div>
 
+<div class="field-row">
 @for(option of options.value(); track option.id) {
     <div class="field">
         <label [for]="id + '-option-' + option.name">{{option.name}}</label>
@@ -33,6 +34,7 @@
         ></app-select>
     </div>
 }
+</div>
 <div class="field">
     <label [for]="id + '-name'" i18n>SKU Name</label>
     <mat-form-field>
@@ -48,6 +50,7 @@
         >
     </mat-form-field>
 </div>
+<div class="field-row">
 <div class="field">
     <label [for]="id + '-costPrice'" i18n>Cost Price</label>
     <mat-form-field>
@@ -94,4 +97,5 @@
             required
         >
     </mat-form-field>
+</div>
 </div>

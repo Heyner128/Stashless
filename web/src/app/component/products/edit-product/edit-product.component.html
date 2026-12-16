@@ -6,17 +6,19 @@
         </a>
     </div>
     <section class="product-form__fields form-dialog__section">
-        <div class="field">
-            <label for="name" i18n>Name</label>
-            <mat-form-field>
-                <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
-            </mat-form-field>
-        </div>
-        <div class="field">
-            <label for="brand" i18n>Brand</label>
-            <mat-form-field>
-                <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
-            </mat-form-field>
+        <div class="field-row">
+            <div class="field">
+                <label for="name" i18n>Name</label>
+                <mat-form-field>
+                    <input matInput type="text" id="name" name="name" [formControl]="productForm.controls.name" required>
+                </mat-form-field>
+            </div>
+            <div class="field">
+                <label for="brand" i18n>Brand</label>
+                <mat-form-field>
+                    <input matInput type="text" id="brand" name="brand" [formControl]="productForm.controls.brand" required>
+                </mat-form-field>
+            </div>
         </div>
         <div class="field">
             <label for="description" i18n>Description</label>
@@ -28,7 +30,7 @@
     <section class="options-form__fields form-dialog__section">
         <h2 i18n>Options</h2>
         <div class="field">
-            <label for="optionName" i18n>Name</label>
+            <label for="optionName" i18n>Option name</label>
             <div class="options-form__input">
                 <mat-form-field>
                     <input

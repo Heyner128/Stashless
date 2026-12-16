@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use 'variables' as *;
 
 :host {
@@ -6,18 +7,18 @@
     height: 100vh;
 }
 
-// Top bar: mark + name, the sections, the user menu (design system's TopBar).
+// Top bar: dark, with the mark + name and the user menu (Shopify admin's).
 .header {
+    @include mat.icon-button-overrides((icon-color: $color-on-topbar, state-layer-color: $color-on-topbar));
     position: sticky;
     top: 0;
-    gap: var(--size-large);
-    padding: 0 var(--size-xlarge);
-    border-bottom: 1px solid $color-border;
+    gap: var(--size-xsmall);
+    padding: 0 var(--size-medium);
     z-index: 2;
 
     @media (max-width: $breakpoint-md) {
         gap: var(--size-xxsmall);
-        padding: 0 var(--size-medium);
+        padding: 0 var(--size-xsmall);
     }
 }
 
@@ -35,7 +36,7 @@
     display: flex;
     gap: var(--size-xxsmall);
     align-items: center;
-    color: $color-ink;
+    color: $color-on-topbar;
     text-decoration: none;
 }
 
@@ -50,30 +51,6 @@
     font-weight: 700;
 }
 
-.header__nav {
-    display: flex;
-    gap: var(--size-large);
-    font-size: var(--size-small);
-
-    a {
-        color: $color-ink-muted;
-        text-decoration: none;
-
-        &:hover {
-            color: $color-ink;
-        }
-    }
-
-    .header__link--active {
-        color: $color-ink;
-        font-weight: 600;
-    }
-
-    @media (max-width: $breakpoint-md) {
-        display: none;
-    }
-}
-
 .header__actions {
     display: flex;
     align-items: center;
@@ -81,8 +58,69 @@
     margin-left: auto;
 }
 
+.shell {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+// Side bar: the sections with their icons; the current one is a white tile.
+.sidebar {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 240px;
+    box-sizing: border-box;
+    padding: var(--size-xsmall) var(--size-xxsmall);
+    background-color: $color-nav;
+    border-right: 1px solid $color-border;
+
+    @media (max-width: $breakpoint-md) {
+        display: none;
+    }
+}
+
+.sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xxsmall);
+    height: 32px;
+    padding: 0 var(--size-xxsmall);
+    border-radius: $radius;
+    color: $color-ink;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    .mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $color-ink-muted;
+    }
+
+    &:hover {
+        background-color: color-mix(in srgb, $color-ink 6%, transparent);
+    }
+}
+
+.sidebar__link--active {
+    background-color: $color-surface;
+    box-shadow: $shadow-card;
+
+    &:hover {
+        background-color: $color-surface;
+    }
+
+    .mat-icon {
+        color: $color-ink;
+    }
+}
+
 .main-container {
     flex: 1;
+    min-width: 0;
 }
 
 .nav {
@@ -129,7 +167,7 @@
     margin-bottom: var(--size-medium);
     padding: var(--size-xsmall) var(--size-small);
     border: 1px solid color-mix(in srgb, $color-warning 40%, transparent);
-    border-radius: $radius;
+    border-radius: $radius-card;
     background-color: $color-warning-subtle;
     color: $color-ink;
 }

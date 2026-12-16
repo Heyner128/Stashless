@@ -6,7 +6,7 @@ Stock you can count on. Stashless is inventory for small shops: products with va
 
 1. **One job per screen.** Each screen answers one question: what should I reorder, how much of this product do I have, what happened to this item. Everything else is a link away. When a screen feels full, remove things rather than shrinking them.
 2. **The number is the interface.** Quantities are the main content. Set them in tabular numerals, right-aligned, and make each one clickable to change it. Colour says the state: ink is fine, `warning` is low, `danger` is out.
-3. **Borders, not shadows.** Content sits on `canvas`, grouped in boxes with a 1px `border` and `radius`. Only things that float above the page (popovers, menus, the phone sheet) get `shadow-overlay`.
+3. **White cards on a grey page.** Content sits in `surface` cards (`radius-card`, `shadow-card`) on the grey `canvas`, in the style of Shopify’s admin. Inside a card, 1px `border` rules separate rows and framed blocks. Floating things (popovers, menus, dialogs) get `shadow-overlay`.
 4. **Plain words, real data.** Write labels the way a shop owner talks: "Stock in", "Needs reorder", "On hand". Show real names ("Shirt, red, L") before codes. Never a greeting, a slogan or an exclamation mark.
 5. **Every change leaves a trace.** Stock only changes through a movement with a reason. After an action, show what happened and offer Undo.
 
@@ -19,7 +19,7 @@ These are the patterns that make AI-generated apps look alike. Leave them out:
 - Purple, indigo or blue-to-purple gradients; any gradient fill.
 - A row of four identical number cards ("KPI tiles") at the top of a page.
 - Rounded pills for statuses or filters. Status is a coloured number or word, filters are tabs or a select.
-- Large radii (above 6px), glass/blur, glows, coloured left borders on cards.
+- Radii above 16px, glass/blur, glows, coloured left borders on cards.
 - Section labels in spaced-out capitals, "eyebrows" above titles.
 - "Good morning, …" greetings, marketing copy inside the app.
 - Emoji as icons. Icons are Material Symbols (outlined) in the app, simple stroke icons in mock-ups, always with a text label or `aria-label`.
@@ -37,17 +37,17 @@ These are the patterns that make AI-generated apps look alike. Leave them out:
 
 ## Foundations
 
-**Colour.** White `canvas`, `ink` text, `border` rules, `canvas-subtle` for headers and side panels. One `primary` (deep green) button per screen. `selected` (orange) marks the current tab and the selected cell, nothing else. State colours: `danger` out, `warning` low, `success` stock in. Each has a `-subtle` background for when a cell or banner needs a fill. `brand` (#669966) is the logo green only: it is too light for text or buttons. Every colour has a dark value; the app follows the OS setting unless the user picks Light or Dark.
+**Colour.** Grey `canvas` page, white `surface` cards, `ink` text, `border` rules, `canvas-subtle` for table headers and hovered rows, a dark `topbar` and a grey `nav` side bar. One `primary` (deep green) button per screen. `selected` (orange) marks the current tab and the selected cell, nothing else. State colours: `danger` out, `warning` low, `success` stock in. Each has a `-subtle` background for when a cell or banner needs a fill. `brand` (#669966) is the logo green only: it is too light for text or buttons. Every colour has a dark value; the app follows the OS setting unless the user picks Light or Dark.
 
 **Type.** Red Hat, the brand's family, from Google Fonts. `Red Hat Display` for the page title and the word mark, `Red Hat Text` for everything else, `Red Hat Mono` for SKU codes only. 14px body, 20px page titles, 13px captions; nothing below 12px. Numbers use `font-variant-numeric: tabular-nums`. Sentence case everywhere.
 
-**Size and space.** GitHub's sizes: 32px controls (`control`), 6px radius, breakpoints 544 / 768 / 1012px. Spacing steps 4, 8, 12, 16, 24, 32. Table rows with a photo are 56px (`row`), ledger rows 36px. Single-column pages stop at 880px (`content-max`). Phones: controls grow to 40px with a 44px hit area.
+**Size and space.** 32px controls (`control`), 8px radius on controls, 12px on cards, 16px on dialogs, breakpoints 544 / 768 / 1012px. Spacing steps 4, 8, 12, 16, 24, 32. Table rows with a photo are 56px (`row`), ledger rows 36px. Single-column pages stop at 880px (`content-max`). Phones: controls grow to 40px with a 44px hit area.
 
 **Logo.** The mark is the green box (`web/public/logo-image.svg`); `logo.svg` is mark plus word. The word in `logo-text.svg` and `logo.svg` is black, so in dark mode draw the mark alone and set the word "Stashless" in `brand-name` type in `ink`.
 
 ## Screen anatomy
 
-- **Top bar** (56px, bottom `border`): mark + "Stashless", then the main sections as text links (Stock · Products · Movements), the current one in `ink` and bold, then the avatar button at the right. On phones the links move into the side menu and the user menu opens as a full-width sheet with a Close button.
+- **Top bar** (56px, dark `topbar` in both themes): mark + "Stashless" at the left, the avatar button at the right. **Side bar** (240px, `nav`): the sections with their icons; the current one is a white `surface` tile with `shadow-card`. On phones the side bar becomes a drawer opened from the top bar, and the user menu opens as a full-width sheet with a Close button.
 - **Page head:** page title on the left, at most two controls on the right (a location select, one button).
 - **Content:** one box (list, grid or form). A side column only when it holds something people act on.
 - **Footer of the box:** a one-line summary on the left ("97 units from 3 suppliers"), the primary button on the right.
@@ -56,8 +56,10 @@ These are the patterns that make AI-generated apps look alike. Leave them out:
 
 Each component has a README and a `preview.html` you can open in a browser. `tokens.css` (generated from `tokens.json`) and `components/bundle.css` (the shared `.ss-…` classes) are what the previews link; mock-ups can link them too.
 
-- **Button**: primary (one per screen), secondary (`canvas-subtle` fill, `border`), danger-text (Stock out). 32px, `radius`, 600 weight.
-- **Field**: label above, 32px input or select, `border`, focus ring in `link`.
+- **Button**: primary (one per screen, green with `shadow-button`’s darker bottom edge), secondary (white `surface`, `shadow-button`), danger-text (Stock out). 32px, `radius`, 600 weight.
+- **Field**: 13px regular label 4px above a 32px white input or select with a `border-input` edge, focus ring in `link`. Short fields share a row (`.field-row`); hints in 13px `ink-muted`.
+- **Card**: white `surface`, `radius-card`, `shadow-card`, 16px padding, 14px semibold title (with actions at its right), fields 12px apart.
+- **Dialog** (edit forms): `radius-dialog`, a white title bar and footer that stay put, the grey `canvas` between them holding the form’s cards; a full-screen sheet on phones.
 - **Tabs**: text buttons with a count, 2px `selected` underline on the current one, over a `border` rule.
 - **Item cell**: 36px photo (or a colour square until photos exist) + name + muted supplier.
 - **Stock number**: tabular, coloured by state, followed by "/ reorder point" in `ink-muted` where it helps.

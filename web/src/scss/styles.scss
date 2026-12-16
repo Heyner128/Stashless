@@ -77,13 +77,13 @@ body {
 h1 {
     font-family: $font-display;
     font-size: var(--size-large);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     margin-block: 0;
 }
 
 h2 {
-    font-size: var(--size-medium);
+    font-size: var(--size-small);
     font-weight: 600;
     line-height: 1.25;
     margin-block: 0 var(--size-xxsmall);
@@ -107,22 +107,56 @@ h2 {
     }
 }
 
-// Section title at the top of a card (e.g. "Options").
-.mat-mdc-card > h2:first-child {
-    margin-top: var(--size-medium);
-}
-
-// Box: bordered, rounded container for lists; scrolls sideways if a table still doesn't fit. Its
-// table gets the grey header row.
+// Box: a white card holding a list; scrolls sideways if a table still doesn't fit. Its table gets
+// the grey header row.
 .box {
-    border: 1px solid $color-border;
-    border-radius: $radius;
+    border-radius: $radius-card;
     overflow-x: auto;
-    background-color: var(--color-canvas);
+    background-color: $color-surface;
+    box-shadow: $shadow-card;
 
     .mat-mdc-header-row {
         background-color: var(--color-canvas-subtle);
     }
+}
+
+// Card = a white section of a form: title, then fields 12px apart.
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-xsmall);
+    padding: var(--size-medium);
+    border-radius: $radius-card;
+    background-color: $color-surface;
+    box-shadow: $shadow-card;
+
+    > h2 {
+        margin: 0;
+    }
+}
+
+// Card title with actions on the right (e.g. "Items" + "Add item").
+.card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--size-xsmall);
+
+    h2 {
+        margin: 0 auto 0 0;
+    }
+}
+
+// Short fields side by side, wrapping under each other when narrow.
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--size-xsmall);
+}
+
+// Help text under a field.
+.field-hint {
+    font-size: 13px;
+    color: $color-ink-muted;
 }
 
 // Quantities line up in columns.
@@ -150,24 +184,25 @@ td, th {
     padding: var(--size-xsmall) var(--size-small);
 }
 
-// Edit forms opened over their list (RouteDialogComponent): one box that floats above the page,
-// so overlay surface, 1px border, 6px radius and the overlay shadow. A title bar and a footer
-// (status on the left, actions on the right) stay put while the sections between them scroll.
+// Edit forms opened over their list (RouteDialogComponent): a 16px-rounded dialog with a white title
+// bar and footer (status on the left, actions on the right) that stay put, and grey between them,
+// where the form's sections are white cards.
 .form-dialog {
     .mat-mdc-dialog-surface {
-        border: 1px solid $color-border;
-        border-radius: $radius;
-        background-color: $color-canvas-overlay;
-        box-shadow: $shadow-overlay;
+        border-radius: $radius-dialog;
+        background-color: $color-canvas;
+        box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)), 0 20px 48px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
     }
 
     form {
         display: flex;
         flex-direction: column;
+        gap: var(--size-xsmall);
     }
 
     h1 {
         margin: 0;
+        font-size: var(--size-medium);
     }
 }
 
@@ -176,32 +211,29 @@ td, th {
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: var(--size-xsmall);
-    padding: var(--size-small) var(--size-medium);
-    background-color: $color-canvas-overlay;
+    gap: var(--size-xxsmall);
+    padding: var(--size-xsmall) var(--size-medium);
+    background-color: $color-surface;
 }
 
 .form-dialog__header {
     top: 0;
+    min-height: 32px;
     border-bottom: 1px solid $color-border;
 }
 
 .form-dialog__section {
-    display: flex;
-    flex-direction: column;
-    padding: var(--size-medium);
+    @extend .card;
+    margin-inline: var(--size-medium);
+}
 
-    + .form-dialog__section {
-        border-top: 1px solid $color-border;
-    }
-
-    h2 {
-        margin-top: 0;
-    }
+.form-dialog__header + .form-dialog__section {
+    margin-top: var(--size-xxsmall);
 }
 
 .form-dialog__footer {
     bottom: 0;
+    margin-top: var(--size-xxsmall);
     justify-content: flex-end;
     border-top: 1px solid $color-border;
 }
@@ -222,7 +254,6 @@ td, th {
     }
 
     .form-dialog .mat-mdc-dialog-surface {
-        border: 0;
         border-radius: 0;
     }
 
@@ -231,6 +262,10 @@ td, th {
     }
 
     .form-dialog__section {
-        padding: var(--size-small);
+        margin-inline: var(--size-xxsmall);
     }
+}
+
+.field-row:empty {
+    display: none;
 }

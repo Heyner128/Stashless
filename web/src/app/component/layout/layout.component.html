@@ -6,17 +6,21 @@
         <img class="header__logo-icon" src="logo-image.svg" alt="" />
         <span class="header__logo-text">Stashless</span>
     </a>
-    <!-- Sections as text links on wide screens; phones get the same links in the side menu. -->
-    <nav class="header__nav" aria-label="main-navigation" i18n-aria-label>
-        @for (link of links; track link.path) {
-            <a [routerLink]="link.path" routerLinkActive="header__link--active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: link.path === '/'}">{{ link.label }}</a>
-        }
-    </nav>
     <nav class="header__actions" aria-label="header-actions" i18n-aria-label>
         <!-- <app-search /> -->
         <app-user-badge />
     </nav>
 </mat-toolbar>
+<div class="shell">
+<!-- Sections in a side bar on wide screens; phones get the same links in the drawer. -->
+<nav class="sidebar" aria-label="main-navigation" i18n-aria-label>
+    @for (link of links; track link.path) {
+        <a class="sidebar__link" [routerLink]="link.path" routerLinkActive="sidebar__link--active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: link.path === '/'}">
+            <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span>{{ link.label }}</span>
+        </a>
+    }
+</nav>
 <mat-sidenav-container class="main-container" hasBackdrop>
     <mat-sidenav class="nav" [autoFocus]="false" mode="over" #sideNav>
         <mat-nav-list aria-label="main-navigation" i18n-aria-label>
@@ -39,3 +43,4 @@
         <router-outlet></router-outlet>
     </mat-sidenav-content>
 </mat-sidenav-container>
+</div>

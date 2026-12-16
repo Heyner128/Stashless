@@ -7,7 +7,7 @@ app-select {
 
     // More specific than the global .mat-mdc-form-field padding in material.scss.
     .mat-mdc-form-field .mdc-text-field--outlined {
-        padding-left: calc(0.5 * #{$size-xxsmall});
+        padding-left: 12px;
         padding-right: $size-xxsmall;
     }
 

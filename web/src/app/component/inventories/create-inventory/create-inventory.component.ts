@@ -4,7 +4,6 @@ import { InventoriesService } from '../../../service/inventories.service';
 import { Router, RouterLink } from '@angular/router';
 import {ItemFormComponent} from "../item-form/item-form.component";
 import { MatButtonModule } from "@angular/material/button";
-import { MatCardModule } from "@angular/material/card";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { NewItem } from '../../../model/item';
@@ -12,7 +11,7 @@ import { defaultIfEmpty, forkJoin, switchMap } from 'rxjs';
 
 @Component({
   selector: "app-create",
-  imports: [ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatCardModule, MatIconModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./create-inventory.component.html",
   styleUrl: "./create-inventory.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

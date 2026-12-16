@@ -5,7 +5,7 @@ test.use({ colorScheme: 'dark' });
 test('follows a dark colour scheme', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(20, 20, 23)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(26, 26, 26)');
 });
 
 test.describe('theme chosen in the user menu', () => {
@@ -29,13 +29,13 @@ test.describe('theme chosen in the user menu', () => {
     await expect(page).toHaveURL('/');
 
     const body = page.locator('body');
-    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(body).toHaveCSS('background-color', 'rgb(241, 241, 241)');
     await page.getByRole('button', { name: 'User menu' }).click();
     await page.getByRole('menuitem', { name: 'Theme' }).click();
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-    await expect(body).toHaveCSS('background-color', 'rgb(20, 20, 23)');
+    await expect(body).toHaveCSS('background-color', 'rgb(26, 26, 26)');
 
     await page.reload();
-    await expect(body).toHaveCSS('background-color', 'rgb(20, 20, 23)');
+    await expect(body).toHaveCSS('background-color', 'rgb(26, 26, 26)');
   });
 });
