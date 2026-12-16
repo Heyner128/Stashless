@@ -1,6 +1,6 @@
 // Angular Material theme. The overrides make the stock components follow the Stashless design
 // system (colours, radii, heights and type from variables.scss): white cards on a grey page,
-// slightly raised buttons, one green primary, 32px controls, 8px radius. Separate global entry
+// nearly flat buttons, one green primary, 32px controls, 8px radius. Separate global entry
 // (angular.json).
 @use '@angular/material' as mat;
 @use 'variables' as *;
@@ -229,8 +229,8 @@ html {
   @include mat.button-overrides((text-label-text-color: $color-danger));
 }
 
-// Buttons are slightly raised: secondary (outlined) ones are white with a ring and a darker bottom
-// edge, the primary one has a lighter top edge.
+// Buttons are nearly flat: secondary (outlined) ones are white with a hairline ring, the primary one
+// has only a faint bottom edge.
 .mat-mdc-outlined-button:not(:disabled) {
   background-color: $color-surface;
   box-shadow: $shadow-button;

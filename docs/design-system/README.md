@@ -56,7 +56,7 @@ These are the patterns that make AI-generated apps look alike. Leave them out:
 
 Each component has a README and a `preview.html` you can open in a browser. `tokens.css` (generated from `tokens.json`) and `components/bundle.css` (the shared `.ss-…` classes) are what the previews link; mock-ups can link them too.
 
-- **Button**: primary (one per screen, green with `shadow-button`’s darker bottom edge), secondary (white `surface`, `shadow-button`), danger-text (Stock out). 32px, `radius`, 600 weight.
+- **Button**: primary (one per screen, flat green with a faint bottom edge), secondary (white `surface`, hairline `shadow-button`), danger-text (Stock out). 32px, `radius`, 600 weight.
 - **Field**: 13px regular label 4px above a 32px white input or select with a `border-input` edge, focus ring in `link`. Short fields share a row (`.field-row`); hints in 13px `ink-muted`.
 - **Card**: white `surface`, `radius-card`, `shadow-card`, 16px padding, 14px semibold title (with actions at its right), fields 12px apart.
 - **Dialog** (edit forms): `radius-dialog`, a white title bar and footer that stay put, the grey `canvas` between them holding the form’s cards; a full-screen sheet on phones.
