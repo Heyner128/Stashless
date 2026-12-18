@@ -14,7 +14,7 @@
         }
     </mat-select>
 </mat-form-field>
-<!-- Lets the browser's native form validation (ngNativeValidate) require a selection.
+<!-- Lets the form's native validation (appValidate) require a selection.
      Until the options load it holds the default, so a saved choice never blocks the form. -->
 <input
     class="native-required"
@@ -23,5 +23,6 @@
     [name]="name()"
     [value]="selectedOption()?.value ?? defaultValue() ?? ''"
     [required]="required()"
+    data-error="Choose one" i18n-data-error
     (invalid)="matSelect.focus()"
 />

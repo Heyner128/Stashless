@@ -25,7 +25,14 @@
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns" class="list-table__row--link" [routerLink]="['/inventories', row.id]"></tr>
         <tr class="mat-mdc-row list-table__empty" *matNoDataRow>
-            <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (inventories()) {<span i18n>No inventories found</span>} @else {<span i18n>Loading inventories...</span>}</td>
+            <td class="mat-mdc-cell" [attr.colspan]="columns.length">
+                @if (inventories()) {
+                    <span i18n>No inventories yet. <a routerLink="/inventories/create">Create one</a> to start counting stock.</span>
+                } @else {
+                    <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+                    <span class="visually-hidden" i18n>Loading inventories...</span>
+                }
+            </td>
         </tr>
     </table>
 </div>

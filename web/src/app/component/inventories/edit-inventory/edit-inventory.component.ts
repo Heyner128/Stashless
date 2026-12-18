@@ -1,5 +1,5 @@
 import { DialogLayoutComponent } from "../../../ui/dialog-layout/dialog-layout.component";
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, OnInit, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InventoriesService } from '../../../service/inventories.service';
@@ -9,15 +9,22 @@ import { ItemFormComponent } from "../item-form/item-form.component";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
-import { switchMap, forkJoin, defaultIfEmpty } from 'rxjs';
+import { switchMap, forkJoin, defaultIfEmpty, filter } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { ValidateDirective } from '../../../ui/validate/validate.directive';
+import { NoticeService } from '../../../ui/notice/notice.service';
+import { confirm, confirmDelete } from '../../../ui/confirm-dialog/confirm-dialog.component';
+import { DialogForm } from '../../route-dialog/route-dialog.component';
 
 @Component({
   selector: "app-details",
-  imports: [DialogLayoutComponent, ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [DialogLayoutComponent, ValidateDirective, ReactiveFormsModule, RouterLink, ItemFormComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./edit-inventory.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EditInventoryComponent implements OnInit {
+export class EditInventoryComponent implements OnInit, DialogForm {
+  private readonly dialog = inject(MatDialog);
+  private readonly notice = inject(NoticeService);
   inventoryId: string | undefined;
   inventoryForm = new FormGroup({
     name: new FormControl(""),
@@ -25,6 +32,8 @@ export class EditInventoryComponent implements OnInit {
   });
 
   inventoryItems: WritableSignal<Item[]> = signal([]);
+  /** False until the items arrive: placeholders instead of "No items yet". */
+  itemsLoaded = signal(false);
   onHand = computed(() => this.inventoryItems().reduce((sum, item) => sum + (item.quantity || 0), 0));
   /** Name, description and Delete stay folded away until asked for. */
   detailsOpen = signal(false);
@@ -32,6 +41,8 @@ export class EditInventoryComponent implements OnInit {
 
   statusMessage: WritableSignal<string | undefined> = signal(undefined)
   title = $localize`Edit Inventory`;
+  /** The form as loaded or last saved, to tell unsaved changes. */
+  private saved = this.state();
 
   constructor(
     private readonly router: Router,
@@ -53,6 +64,7 @@ export class EditInventoryComponent implements OnInit {
             name: inventory.name,
             description: inventory.description,
           });
+          this.saved = this.state();
           this.changeDetectorRef.detectChanges();
         },
         error: () => {
@@ -78,6 +90,8 @@ export class EditInventoryComponent implements OnInit {
               } as Item;
             })
           );
+          this.itemsLoaded.set(true);
+          this.saved = this.state();
           this.changeDetectorRef.detectChanges();
         },
         error: () => {
@@ -90,10 +104,11 @@ export class EditInventoryComponent implements OnInit {
   }
 
   update(): void {
-    if (!this.inventoryId || !this.inventoryForm.value.name) return;
+    const name = this.inventoryForm.value.name;
+    if (!this.inventoryId || !name) return;
     this.inventoriesService
       .updateInventory(this.inventoryId, {
-        name: this.inventoryForm.value.name,
+        name,
         description: this.inventoryForm.value.description ?? undefined,
       })
       .pipe(
@@ -121,6 +136,8 @@ export class EditInventoryComponent implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.saved = this.state();
+          this.notice.show($localize`Saved ${name}:name:`);
           this.router.navigate(["/inventories"]);
         },
         error: (error: Error) => (this.statusMessage.set(error.message)),
@@ -128,13 +145,27 @@ export class EditInventoryComponent implements OnInit {
   }
 
   delete(): void {
-    if (!this.inventoryId) return;
-    this.inventoriesService.deleteInventory(this.inventoryId).subscribe({
-      next: () => {
-        this.router.navigate(["/inventories"]);
-      },
-      error: (error: Error) => (this.statusMessage.set(error.message)),
-    });
+    const id = this.inventoryId;
+    if (!id) return;
+    const name = this.title;
+    confirmDelete(this.dialog, name, $localize`Its stock goes with it. This can’t be undone.`)
+      .pipe(filter(Boolean), switchMap(() => this.inventoriesService.deleteInventory(id)))
+      .subscribe({
+        next: () => {
+          this.saved = this.state();
+          this.notice.show($localize`Deleted ${name}:name:`);
+          this.router.navigate(["/inventories"]);
+        },
+        error: (error: Error) => (this.statusMessage.set(error.message)),
+      });
+  }
+
+  hasChanges() {
+    return this.state() !== this.saved;
+  }
+
+  private state() {
+    return JSON.stringify([this.inventoryForm.value, this.inventoryItems()]);
   }
 
   addItem() {
@@ -144,13 +175,27 @@ export class EditInventoryComponent implements OnInit {
     ]);
   }
 
+  /** A new item just goes; a saved one is deleted at once, after asking. */
   removeItem(index: number) {
     const item = this.inventoryItems()[index];
-    if (this.inventoryId && item?.uuid) {
-      this.inventoriesService.deleteInventoryItem(this.inventoryId, item.uuid).subscribe({
+    const id = this.inventoryId;
+    const drop = () => this.inventoryItems.update((items) => items.filter((other) => other !== item));
+    if (!id || !item?.uuid) return drop();
+    confirm(this.dialog, {
+      title: $localize`Remove ${item.name}:name:?`,
+      message: $localize`It leaves this inventory now, without Save. Its history stays.`,
+      action: $localize`Remove`,
+    })
+      .pipe(filter(Boolean), switchMap(() => this.inventoriesService.deleteInventoryItem(id, item.uuid)))
+      .subscribe({
+        next: () => {
+          // Already saved: not an unsaved change.
+          const [form, items] = JSON.parse(this.saved);
+          this.saved = JSON.stringify([form, items.filter((saved: Item) => saved.uuid !== item.uuid)]);
+          drop();
+          this.notice.show($localize`Removed ${item.name}:name:`);
+        },
         error: (error: Error) => this.statusMessage.set(error.message),
       });
-    }
-    this.inventoryItems.update((items) => items.filter((_, i) => i !== index));
   }
 }

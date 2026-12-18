@@ -188,6 +188,49 @@
     color: $color-danger;
 }
 
+// A field's error, under it (written by ValidateDirective, which also adds .field--invalid).
+.field-error {
+    font-size: 13px;
+    color: $color-danger;
+}
+
+.field--invalid app-multiple-input {
+    border-color: $color-danger;
+}
+
+// Grey placeholder lines while a list loads (in its *matNoDataRow, or as a list card's rows), with a
+// .visually-hidden "Loading…" for screen readers.
+.skeleton {
+    display: block;
+    height: 12px;
+    margin: 14px 0;
+    border-radius: 4px;
+    background-color: color-mix(in srgb, $color-ink 8%, transparent);
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+
+    &:nth-child(3n + 2) {
+        width: 80%;
+    }
+
+    &:nth-child(3n) {
+        width: 60%;
+    }
+
+    .list-card > & {
+        margin-inline: var(--size-medium);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes skeleton-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+
 // A button that reads as a link.
 .link-button {
     padding: 0;

@@ -199,6 +199,18 @@ describe('EditInventoryComponent', () => {
         await selectFirstOption('last');
     }
 
+    /** Answers the confirm dialog that Delete opens. */
+    async function answer(choice: 'delete' | 'cancel') {
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        const buttons = document.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button');
+        buttons[choice === 'delete' ? 1 : 0].click();
+        // The dialog reports its answer once its closing animation has run.
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+    }
+
     it("should create", () => {
         expect(component).toBeTruthy();
     });
@@ -234,17 +246,31 @@ describe('EditInventoryComponent', () => {
         expect(harness.routeNativeElement?.textContent).toContain(errorMessage);
     });
 
-    it("should delete the inventory and redirect to /inventories", async () => {
+    it("should delete the inventory after asking, and redirect to /inventories", async () => {
         deleteButton?.click();
-        await harness.fixture.whenStable();
+        await answer('delete');
+        expect(deleteInventorySpy).toHaveBeenCalledWith(MOCK_INVENTORY.id);
         expect(router.url).toBe("/inventories");
+    });
+
+    it("should change nothing when the delete is cancelled", async () => {
+        deleteButton?.click();
+        await answer('cancel');
+        expect(deleteInventorySpy).not.toHaveBeenCalled();
+        expect(router.url).toBe(`/inventories/${MOCK_INVENTORY.id}`);
+    });
+
+    it("should tell unsaved changes", () => {
+        expect(component.hasChanges()).toBe(false);
+        InputTesting.insertText(nameInput!, "Renamed");
+        expect(component.hasChanges()).toBe(true);
     });
 
     it("should show an error message if the delete fails", async () => {
         const errorMessage = "Error deleting inventory";
         deleteInventorySpy.mockReturnValue(throwError(() => new Error(errorMessage)));
         deleteButton?.click();
-        await harness.fixture.whenStable();
+        await answer('delete');
         harness.detectChanges();
         expect(harness.routeNativeElement?.textContent).toContain(errorMessage);
     });

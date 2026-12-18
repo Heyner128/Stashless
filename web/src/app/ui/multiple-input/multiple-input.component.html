@@ -1,4 +1,4 @@
-<!-- Lets the browser's native form validation (ngNativeValidate) require at least one value. -->
+<!-- Lets the form's native validation (appValidate) require at least one value. -->
 <input
     class="values__native-input"
     aria-hidden="true"
@@ -6,6 +6,7 @@
     [attr.name]="name()"
     [value]="values().join(';')"
     [required]="required()"
+    data-error="Add at least one value" i18n-data-error
     (invalid)="input.focus()"
 />
 <input

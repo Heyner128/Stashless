@@ -5,19 +5,22 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
 import { UpdateUser, User } from '../../../shared/model/user';
+import { ValidateDirective } from '../../ui/validate/validate.directive';
+import { NoticeService } from '../../ui/notice/notice.service';
 
 type Status = { message?: string; error?: boolean; saving?: boolean };
 
 /** The signed-in user's profile: their email, and a password change that needs the current one. */
 @Component({
   selector: 'app-edit-user',
-  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule, DatePipe],
+  imports: [ReactiveFormsModule, ValidateDirective, MatButtonModule, MatInputModule, DatePipe],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditUserComponent implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly notice = inject(NoticeService);
 
   /** Demo accounts can't be changed: the page only says when it's deleted. */
   readonly demoExpiresAt = this.authenticationService.demoExpiresAt();
@@ -70,7 +73,8 @@ export class EditUserComponent implements OnInit {
     }).subscribe({
       next: (user) => {
         then(user);
-        status.set({ message: done });
+        status.set({});
+        this.notice.show(done);
       },
       error: (error: Error) => status.set({ message: error.message, error: true }),
     });

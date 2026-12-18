@@ -6,6 +6,7 @@ import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { of, throwError } from 'rxjs';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
 import { User } from '../../../shared/model/user';
+import { NoticeService } from '../../ui/notice/notice.service';
 
 const MOCK_USER: User = {
   username: 'test_user',
@@ -17,6 +18,7 @@ describe('EditUserComponent', () => {
   let component: EditUserComponent;
   let fixture: ComponentFixture<EditUserComponent>;
   let authentication: AuthenticationService;
+  let notice: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,6 +27,7 @@ describe('EditUserComponent', () => {
     }).compileComponents();
 
     authentication = TestBed.inject(AuthenticationService);
+    notice = vi.spyOn(TestBed.inject(NoticeService), 'show').mockImplementation(() => {});
     // Otherwise ngOnInit calls the real auth server.
     vi.spyOn(authentication, 'getCurrentUser').mockReturnValue(of(MOCK_USER));
 
@@ -45,7 +48,8 @@ describe('EditUserComponent', () => {
     component.saveAccount();
 
     expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: 'new@test.com' });
-    expect(component.account()).toEqual({ message: 'Email saved.' });
+    expect(notice).toHaveBeenCalledWith('Email saved.');
+    expect(component.account()).toEqual({});
     expect(component.accountForm.pristine).toBe(true);
   });
 
@@ -57,7 +61,7 @@ describe('EditUserComponent', () => {
     component.changePassword();
 
     expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: MOCK_USER.email, ...passwords });
-    expect(component.password().message).toBe('Password changed.');
+    expect(notice).toHaveBeenCalledWith('Password changed.');
     expect(component.passwordForm.getRawValue().oldPassword).toBe('');
   });
 

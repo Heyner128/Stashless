@@ -186,9 +186,21 @@ describe('EditProductComponent', () => {
         expect(harness.routeNativeElement?.textContent).toContain(errorMessage);
     });
 
+    /** Answers the confirm dialog that Delete opens. */
+    async function answer(choice: 'delete' | 'cancel') {
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        const buttons = document.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button');
+        buttons[choice === 'delete' ? 1 : 0].click();
+        // The dialog reports its answer once its closing animation has run.
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+    }
+
     it('should delete the product and redirect to /products', async () => {
         deleteButton!.click();
-        await harness.fixture.whenStable();
+        await answer('delete');
 
         expect(router.url).toBe('/products');
     });
@@ -197,6 +209,7 @@ describe('EditProductComponent', () => {
         const errorMessage = 'Delete failed';
         deleteProductSpy.mockReturnValue(throwError(() => new Error(errorMessage)));
         deleteButton!.click();
+        await answer('delete');
 
         harness.detectChanges();
         await harness.fixture.whenStable();

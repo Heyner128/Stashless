@@ -9,6 +9,11 @@
     border-radius: $radius;
     background-color: $color-surface;
     overflow: hidden;
+
+    // Empty when the form was submitted (ValidateDirective).
+    &:has(input[aria-invalid]) {
+        border-color: $color-danger;
+    }
 }
 
 button {

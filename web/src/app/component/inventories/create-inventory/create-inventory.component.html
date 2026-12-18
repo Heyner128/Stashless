@@ -1,4 +1,4 @@
-<form class="inventory-form" [formGroup]="inventoryForm" (submit)="create()" ngNativeValidate>
+<form class="inventory-form" [formGroup]="inventoryForm" (submit)="create()" appValidate>
     <app-dialog-layout heading="New inventory" i18n-heading closeLink="/inventories" [status]="statusMessage()">
         <section class="inventory-form__fields card">
             <div class="field">

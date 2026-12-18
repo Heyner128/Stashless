@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 let nextId = 0;
@@ -27,4 +27,10 @@ export class DisclosureRowComponent {
   open = model(false);
   /** The panel's id, for aria-controls. */
   panelId = input(`disclosure-${nextId++}`);
+
+  constructor() {
+    // A field inside that fails validation (`invalid` doesn't bubble, so listen while capturing)
+    // opens the row, so its error shows.
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener('invalid', () => this.open.set(true), true);
+  }
 }

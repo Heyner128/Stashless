@@ -1,4 +1,4 @@
-<form class="product-form" [formGroup]="productForm" (submit)="update()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" ngNativeValidate>
+<form class="product-form" [formGroup]="productForm" (submit)="update()" (keydown.enter)="preventEnterSubmit($event)" (keyup.enter)="preventEnterSubmit($event)" appValidate>
     <app-dialog-layout [heading]="title" [subtitle]="subtitle()" [(detailsOpen)]="detailsOpen" closeLink="/products" [status]="statusMessage()">
         <section class="product-form__fields card" [hidden]="!detailsOpen()">
             <div class="field-row">
@@ -28,14 +28,20 @@
                 <h2 i18n>Options</h2>
                 <span class="field-hint" i18n>{{ variants() }} variants</span>
             </div>
+            @if (!optionsLoaded()) {
+                <span class="skeleton"></span><span class="skeleton"></span>
+                <span class="visually-hidden" i18n>Loading…</span>
+            }
             @for(option of options(); track option.name) {
                 <div class="options-form__row list-card__row">
                     <span class="options-form__item-title">{{option.name}}</span>
-                    <app-multiple-input
-                        [name]="option.name"
-                        [values]="option.values"
-                        [required]="true"
-                    />
+                    <div class="field">
+                        <app-multiple-input
+                            [name]="option.name"
+                            [values]="option.values"
+                            [required]="true"
+                        />
+                    </div>
                 </div>
             }
             <div class="options-form__input list-card__row">

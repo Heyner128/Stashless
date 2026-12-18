@@ -1,5 +1,5 @@
 import { DialogLayoutComponent } from "../../../ui/dialog-layout/dialog-layout.component";
-import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProductsService } from '../../../service/products.service';
 import { Option } from '../../../model/option';
@@ -10,15 +10,19 @@ import { MultiInputComponent } from "../../../ui/multiple-input/multiple-input.c
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
+import { ValidateDirective } from "../../../ui/validate/validate.directive";
+import { NoticeService } from "../../../ui/notice/notice.service";
+import { DialogForm } from "../../route-dialog/route-dialog.component";
 
 @Component({
   selector: "app-create",
-  imports: [DialogLayoutComponent, ReactiveFormsModule, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
+  imports: [DialogLayoutComponent, ValidateDirective, ReactiveFormsModule, MultiInputComponent, MatButtonModule, MatIconModule, MatInputModule],
   templateUrl: "./create-product.component.html",
   styleUrl: "../product-form.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CreateProductComponent {
+export class CreateProductComponent implements DialogForm {
+  private readonly notice = inject(NoticeService);
   productForm = new FormGroup({
     name: new FormControl(""),
     description: new FormControl(""),
@@ -27,6 +31,7 @@ export class CreateProductComponent {
   });
   options: WritableSignal<Option[]> = signal([]);
   statusMessage: WritableSignal<string | undefined> = signal(undefined);
+  private saved = this.state();
 
   constructor(
     private readonly productsService: ProductsService,
@@ -35,14 +40,15 @@ export class CreateProductComponent {
   ) {}
 
   create() {
-    if (!this.productForm.value.name) return;
+    const name = this.productForm.value.name;
+    if (!name) return;
     if(this.options().length === 0) {
       this.statusMessage.set($localize`Product must have at least one option`);
       return;
     }
     this.productsService
       .createProduct({
-        name: this.productForm.value.name,
+        name,
         description: this.productForm.value.description ?? "",
         brand: this.productForm.value.brand ?? "",
       })
@@ -60,6 +66,8 @@ export class CreateProductComponent {
       )
       .subscribe({
         next: () => {
+          this.saved = this.state();
+          this.notice.show($localize`Created ${name}:name:`);
           this.router.navigateByUrl("/products");
         },
         error: (error) => {
@@ -81,6 +89,14 @@ export class CreateProductComponent {
       values: [],
     });
     this.productForm.patchValue({ optionName: "" });
+  }
+
+  hasChanges() {
+    return this.state() !== this.saved;
+  }
+
+  private state() {
+    return JSON.stringify([this.productForm.value, this.options()]);
   }
 
   preventEnterSubmit(event: Event) {

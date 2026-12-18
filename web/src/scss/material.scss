@@ -166,6 +166,31 @@ html {
     item-hover-state-layer-color: color-mix(in srgb, $color-ink 8%, transparent),
   ));
 
+  // Notices (NoticeService): one dark line at the bottom, like the top bar, 8px radius.
+  @include mat.snack-bar-overrides((
+    container-color: $color-topbar,
+    container-shape: $radius,
+    supporting-text-color: $color-on-topbar,
+    supporting-text-font: $font,
+    supporting-text-size: $size-small,
+  ));
+
+  // Dialogs: 16px radius, 16px titles and 14px text (the confirm dialog; form dialogs add .form-dialog).
+  @include mat.dialog-overrides((
+    container-shape: $radius-dialog,
+    container-color: $color-surface,
+    container-elevation-shadow: $shadow-overlay,
+    subhead-font: $font-display,
+    subhead-size: $size-medium,
+    subhead-weight: 600,
+    subhead-tracking: normal,
+    subhead-color: $color-ink,
+    supporting-text-font: $font,
+    supporting-text-size: $size-small,
+    supporting-text-tracking: normal,
+    supporting-text-color: $color-ink,
+  ));
+
   // App shell: dark 56px top bar, grey side navigation (a drawer on phones).
   @include mat.toolbar-overrides((
     container-background-color: $color-topbar,
@@ -283,6 +308,14 @@ html {
 }
 .field {
   @include field;
+}
+
+// A field with an error under it (ValidateDirective): red outline.
+.field--invalid {
+  @include mat.form-field-overrides((
+    outlined-outline-color: $color-danger,
+    outlined-hover-outline-color: $color-danger,
+  ));
 }
 
 // Select panels: compact options, small radius.

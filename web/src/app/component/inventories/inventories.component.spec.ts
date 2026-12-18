@@ -105,6 +105,19 @@ describe('InventoriesComponent', () => {
         });
     });
 
+    it('should show placeholder rows while loading, then an empty state with the next action', () => {
+        component.inventories.set(undefined);
+        harness.detectChanges();
+        const element = harness.routeNativeElement!;
+        expect(element.querySelectorAll('.list-table__empty .skeleton').length).toBe(3);
+        expect(element.textContent).not.toContain('No inventories yet');
+
+        component.inventories.set([]);
+        harness.detectChanges();
+        expect(element.querySelector('.skeleton')).toBeNull();
+        expect(element.querySelector('.list-table__empty a')!.getAttribute('href')).toBe('/inventories/create');
+    });
+
     it('should show an error component if there is an error', async () => {
         inventoriesSpy.mockReturnValue(throwError(() => new Error('Error getting inventories')));
         component.ngOnInit();

@@ -17,7 +17,7 @@
     </div>
 } @else {
     <div class="profile">
-        <form class="card profile__section" [formGroup]="accountForm" (ngSubmit)="saveAccount()" aria-labelledby="account-title">
+        <form class="card profile__section" [formGroup]="accountForm" (ngSubmit)="saveAccount()" appValidate aria-labelledby="account-title">
             <h2 id="account-title" i18n>Account</h2>
             <div class="field">
                 <span class="profile__label" i18n>Username</span>
@@ -35,7 +35,7 @@
             </div>
         </form>
 
-        <form class="card profile__section" [formGroup]="passwordForm" (ngSubmit)="changePassword()" aria-labelledby="password-title">
+        <form class="card profile__section" [formGroup]="passwordForm" (ngSubmit)="changePassword()" appValidate aria-labelledby="password-title">
             <h2 id="password-title" i18n>Password</h2>
             <div class="field">
                 <label for="old-password" i18n>Current password</label>

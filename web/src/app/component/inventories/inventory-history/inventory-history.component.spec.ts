@@ -85,7 +85,7 @@ describe('InventoryHistoryComponent', () => {
     vi.spyOn(service, 'getMovements').mockReturnValue(of({ items: [], page: 0, totalPages: 0 }));
     const element = await open('/inventories/inv/history');
 
-    expect(element.textContent).toContain('No changes yet.');
+    expect(element.textContent).toContain('No stock changes yet.');
     expect(element.querySelector('.history__pages')).toBeNull();
   });
 

@@ -1,4 +1,4 @@
-<form class="inventory-form" [formGroup]="inventoryForm" (submit)="update()" ngNativeValidate>
+<form class="inventory-form" [formGroup]="inventoryForm" (submit)="update()" appValidate>
     <app-dialog-layout [heading]="title" [subtitle]="description()" [(detailsOpen)]="detailsOpen" closeLink="/inventories" [status]="statusMessage()">
         @if (inventoryId) {
             <a dialogActions matButton="outlined" class="inventory-form__history" [routerLink]="['/inventories', inventoryId, 'history']" i18n>History</a>
@@ -23,10 +23,16 @@
                 <h2 i18n>Stock</h2>
                 <span class="field-hint" i18n>{{ inventoryItems().length }} items · {{ onHand() }} on hand</span>
             </div>
+            @if (!itemsLoaded()) {
+                <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+                <span class="visually-hidden" i18n>Loading…</span>
+            }
             @for(item of inventoryItems(); track item.uuid ?? $index) {
                 <app-item-form [(item)]="inventoryItems()[$index]" [inventoryId]="inventoryId" (remove)="removeItem($index)" />
             } @empty {
-                <p class="empty-state inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
+                @if (itemsLoaded()) {
+                    <p class="empty-state inventory-form__empty" i18n>No items yet. Add one to start counting its stock.</p>
+                }
             }
             <button type="button" class="add-row inventory-form__add-item" (click)="addItem()">
                 <mat-icon>add</mat-icon>

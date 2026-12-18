@@ -33,7 +33,14 @@
                 <tr mat-header-row *matHeaderRowDef="columns"></tr>
                 <tr mat-row *matRowDef="let row; columns: columns" class="history__row"></tr>
                 <tr class="mat-mdc-row list-table__empty" *matNoDataRow>
-                    <td class="mat-mdc-cell" [attr.colspan]="columns.length">@if (movements()) {<span i18n>No changes yet.</span>} @else {<span i18n>Loading history...</span>}</td>
+                    <td class="mat-mdc-cell" [attr.colspan]="columns.length">
+                        @if (movements()) {
+                            <span i18n>No stock changes yet. Every change to a quantity in this inventory shows up here.</span>
+                        } @else {
+                            <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+                            <span class="visually-hidden" i18n>Loading history...</span>
+                        }
+                    </td>
                 </tr>
             </table>
         </section>
