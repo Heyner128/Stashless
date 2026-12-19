@@ -1,34 +1,37 @@
 <section class="card auth-card signup-form">
-    <h1 i18n>Create an Stashless account</h1>
+    <h1 i18n>Create your account</h1>
 
-    <form [formGroup]="signupForm" (submit)="signup()" ngNativeValidate>
-        <div class="field signup-form__input">
+    <form [formGroup]="signupForm" (submit)="signup()" appValidate>
+        <div class="field">
             <label for="email" i18n>Email</label>
             <mat-form-field>
-                <input matInput type="text" id="email" name="email" [formControl]="signupForm.controls.email" required>
+                <input matInput type="email" id="email" name="email" autocomplete="email" [formControl]="signupForm.controls.email" required>
             </mat-form-field>
         </div>
-        <div class="field signup-form__input">
+        <div class="field">
             <label for="username" i18n>Username</label>
             <mat-form-field>
-                <input matInput type="text" id="username" name="username" [formControl]="signupForm.controls.username" required>
+                <input matInput type="text" id="username" name="username" autocomplete="username" minlength="4" [formControl]="signupForm.controls.username" required>
             </mat-form-field>
+            <span class="field-hint" i18n>At least 4 characters. You log in with it.</span>
         </div>
-        <div class="field signup-form__input">
+        <div class="field">
             <label for="password" i18n>Password</label>
             <mat-form-field>
-                <input matInput type="password" id="password" name="password" [formControl]="signupForm.controls.password" required>
+                <input matInput type="password" id="password" name="password" autocomplete="new-password" #password (input)="check(password, matching)" [pattern]="passwordPattern" [attr.data-pattern-error]="passwordRules" aria-describedby="password-rules" [formControl]="signupForm.controls.password" required>
             </mat-form-field>
+            <span class="field-hint" id="password-rules">{{ passwordRules }}</span>
         </div>
-        <div class="field signup-form__input">
-            <label for="matchingPassword" i18n>Password Confirmation</label>
+        <div class="field">
+            <label for="matchingPassword" i18n>Confirm password</label>
             <mat-form-field>
-                <input matInput type="password" id="matchingPassword" name="matchingPassword" [formControl]="signupForm.controls.matchingPassword" required>
+                <input matInput type="password" id="matchingPassword" name="matchingPassword" autocomplete="new-password" #matching (input)="check(password, matching)" [formControl]="signupForm.controls.matchingPassword" required>
             </mat-form-field>
         </div>
         @if (statusMessage()) {
-            <span class="status status--error signup-form__status">{{statusMessage()}}</span>
+            <span class="status status--error signup-form__status" role="alert">{{statusMessage()}}</span>
         }
-        <button matButton="filled" class="signup-form__submit" type="submit" i18n>Signup</button>
+        <button matButton="filled" type="submit" [disabled]="saving()" i18n>Create account</button>
     </form>
+    <p class="auth-card__switch" i18n>Already have an account? <a routerLink="/login">Log in</a></p>
 </section>

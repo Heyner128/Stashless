@@ -5,17 +5,17 @@ test('the profile page changes the email and the password', async ({ page }) => 
   const password = 'Secret@pass1';
   const newPassword = 'Changed@pass2';
   await page.goto('/');
-  await page.getByRole('link', { name: 'sign up' }).click();
-  await expect(page.getByRole('heading', { name: 'Create an Stashless account' })).toBeVisible();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Email').fill(`${username}@example.com`);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Password Confirmation').fill(password);
-  await page.getByRole('button', { name: 'Signup' }).click();
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await page.getByLabel('Confirm password').fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
 
   await page.getByRole('button', { name: 'User menu' }).click();
   await page.getByRole('menuitem', { name: 'Profile' }).click();
@@ -42,11 +42,11 @@ test('the profile page changes the email and the password', async ({ page }) => 
   await expect(page.getByLabel('Email')).toHaveValue(`${username}@changed.example.com`);
   await page.getByRole('button', { name: 'User menu' }).click();
   await page.getByRole('menuitem', { name: 'Logout' }).click();
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(newPassword);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('button', { name: 'User menu' })).toBeVisible();
 });

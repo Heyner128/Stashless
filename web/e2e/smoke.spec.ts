@@ -6,21 +6,21 @@ test('sign up, log in through OIDC and create a product', async ({ page }) => {
 
   // The SPA's login guard sends us to the auth server's login page.
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'sign up' }).click();
+  await page.getByRole('link', { name: 'Create an account' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Create an Stashless account' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Email').fill(`${username}@example.com`);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Password Confirmation').fill(password);
-  await page.getByRole('button', { name: 'Signup' }).click();
+  await page.getByLabel('Confirm password').fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
 
   // Back in the SPA with a token.
   await expect(page).toHaveURL('/');

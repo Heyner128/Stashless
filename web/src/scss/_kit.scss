@@ -194,6 +194,11 @@
     color: $color-danger;
 }
 
+// The error takes the hint's place (a pattern's error repeats what the hint asks for).
+.field--invalid > .field-hint {
+    display: none;
+}
+
 .field--invalid app-multiple-input {
     border-color: $color-danger;
 }
@@ -321,6 +326,34 @@
     display: flow-root;
 }
 
+// The logo and word mark above the sign-in card (auth.component.html).
+.auth-brand {
+    display: flex;
+    gap: var(--size-xsmall);
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--size-xxlarge);
+    font-family: $font-display;
+    font-size: var(--size-xlarge);
+    font-weight: 700;
+
+    img {
+        height: 32px;
+    }
+
+    + .auth-card {
+        margin-top: var(--size-large);
+    }
+
+    @media (max-width: $breakpoint-sm) {
+        margin-top: var(--size-large);
+
+        + .auth-card {
+            margin-top: var(--size-medium);
+        }
+    }
+}
+
 // The login and signup card (auth project): one narrow card, centred, title on top, full-width
 // fields and buttons.
 .auth-card {
@@ -355,5 +388,32 @@
         flex: none;
         font-weight: 600;
         font-size: var(--size-small);
+        text-align: center;
+    }
+
+    .field-hint {
+        align-self: stretch;
+    }
+}
+
+// "Don't have an account? Create one": the way to the other page, under the form.
+.auth-card__switch {
+    margin: var(--size-medium) 0 0;
+    text-align: center;
+}
+
+// A second way in (the demo): its own section under a rule, a sentence and an outlined button.
+.auth-card__alt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-small);
+    margin-top: var(--size-medium);
+    padding-top: var(--size-medium);
+    border-top: 1px solid $color-border;
+    text-align: center;
+
+    p {
+        margin: 0;
+        color: $color-ink-muted;
     }
 }

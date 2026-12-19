@@ -5,26 +5,26 @@ import { expect, test } from './fixtures';
 const languages = [
   {
     browser: 'es-ES', path: 'es',
-    login: 'Inicia sesión en Stashless', loginButton: 'Iniciar sesión', signupLink: 'regístrate',
-    signup: 'Crea una cuenta de Stashless', signupButton: 'Registrarse',
+    login: 'Iniciar sesión', loginButton: 'Iniciar sesión', signupLink: 'Crea una cuenta',
+    signup: 'Crea tu cuenta', signupButton: 'Crear cuenta',
     email: 'Correo electrónico', username: 'Usuario', password: 'Contraseña', confirmation: 'Confirmar contraseña',
-    usernameTooShort: 'El usuario debe tener al menos 4 caracteres.',
+    created: 'Cuenta creada.', taken: 'Ese correo o nombre de usuario ya está en uso.',
     wrongLogin: 'Usuario o contraseña incorrectos.',
   },
   {
     browser: 'fr-FR', path: 'fr',
-    login: 'Connexion à Stashless', loginButton: 'Se connecter', signupLink: 'inscrivez-vous',
-    signup: 'Créer un compte Stashless', signupButton: 'S’inscrire',
+    login: 'Se connecter', loginButton: 'Se connecter', signupLink: 'Créer un compte',
+    signup: 'Créez votre compte', signupButton: 'Créer le compte',
     email: 'E-mail', username: 'Nom d’utilisateur', password: 'Mot de passe', confirmation: 'Confirmer le mot de passe',
-    usernameTooShort: 'Le nom d’utilisateur doit contenir au moins 4 caractères.',
+    created: 'Compte créé.', taken: 'Cette adresse e-mail ou ce nom d’utilisateur est déjà utilisé.',
     wrongLogin: 'Nom d’utilisateur ou mot de passe incorrect.',
   },
   {
     browser: 'de-DE', path: 'en',
-    login: 'Login to Stashless', loginButton: 'Login', signupLink: 'sign up',
-    signup: 'Create an Stashless account', signupButton: 'Signup',
-    email: 'Email', username: 'Username', password: 'Password', confirmation: 'Password Confirmation',
-    usernameTooShort: 'The username must have at least 4 characters.',
+    login: 'Log in', loginButton: 'Log in', signupLink: 'Create an account',
+    signup: 'Create your account', signupButton: 'Create account',
+    email: 'Email', username: 'Username', password: 'Password', confirmation: 'Confirm password',
+    created: 'Account created.', taken: 'That email or username is already taken.',
     wrongLogin: 'Wrong username or password.',
   },
 ];
@@ -38,16 +38,24 @@ for (const l of languages) {
       await expect(page).toHaveURL(new RegExp(`/auth/${l.path}/login`));
       await expect(page.getByRole('heading', { name: l.login })).toBeVisible();
 
-      // Rejected by the authorization server's Bean Validation, rendered in the page's language.
-      await page.getByRole('link', { name: l.signupLink }).click();
-      await expect(page).toHaveURL(new RegExp(`/auth/${l.path}/signup`));
-      await expect(page.getByRole('heading', { name: l.signup })).toBeVisible();
-      await page.getByLabel(l.email).fill(`short${Date.now()}@example.com`);
-      await page.getByLabel(l.username).fill('ab');
-      await page.getByLabel(l.password, { exact: true }).fill('Secret@pass1');
-      await page.getByLabel(l.confirmation).fill('Secret@pass1');
-      await page.getByRole('button', { name: l.signupButton }).click();
-      await expect(page.getByText(l.usernameTooShort)).toBeVisible();
+      // Signing up twice with one username: the second is refused by the authorization server,
+      // in the page's language.
+      const username = `taken${l.path}${Date.now()}${Math.floor(Math.random() * 1000)}`;
+      for (const attempt of [1, 2]) {
+        await page.getByRole('link', { name: l.signupLink }).click();
+        await expect(page).toHaveURL(new RegExp(`/auth/${l.path}/signup`));
+        await expect(page.getByRole('heading', { name: l.signup })).toBeVisible();
+        // The form's first update (bindings, and the controls writing their empty values) comes
+        // just after the page shows: wait for it, or it wipes what was already typed.
+        await expect(page.getByLabel(l.password, { exact: true })).toHaveAttribute('pattern', /.+/);
+        await page.getByLabel(l.email).fill(`${username}${attempt}@example.com`);
+        await page.getByLabel(l.username).fill(username);
+        await page.getByLabel(l.password, { exact: true }).fill('Secret@pass1');
+        await page.getByLabel(l.confirmation).fill('Secret@pass1');
+        await page.getByRole('button', { name: l.signupButton }).click();
+        if (attempt === 1) await expect(page.getByText(l.created)).toBeVisible();
+      }
+      await expect(page.getByText(l.taken)).toBeVisible();
 
       // Spring Security sends a failed login back to /login?error.
       await page.goto('http://localhost:8090/auth/login');

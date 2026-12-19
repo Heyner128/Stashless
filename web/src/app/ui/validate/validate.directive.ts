@@ -6,8 +6,9 @@ type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
  * Checks a form's fields when it is submitted and shows each error under its field (in the
  * `.field` holding the control: red outline, 13px red text) instead of the browser's bubbles.
  * The submit handler only runs once every field is valid. Constraints stay the native ones
- * (`required`, `min`, `type="email"`); a control's `data-error` attribute replaces the "required"
- * message (e.g. the hidden inputs of app-select and app-multiple-input). Errors update as the
+ * (`required`, `min`, `minlength`, `pattern`, `type="email"`, `setCustomValidity()`); a control's
+ * `data-error` attribute replaces the "required" message (e.g. the hidden inputs of app-select and
+ * app-multiple-input) and `data-pattern-error` says what a `pattern` asks for. Errors update as the
  * person types, once the form has been submitted.
  *
  * `<form [formGroup]="form" (submit)="save()" appValidate>`
@@ -84,6 +85,8 @@ export class ValidateDirective {
     if (validity.typeMismatch && control.type === 'email') return $localize`Enter an email address`;
     if (validity.rangeUnderflow) return $localize`At least ${(control as HTMLInputElement).min}:min:`;
     if (validity.rangeOverflow) return $localize`At most ${(control as HTMLInputElement).max}:max:`;
+    if (validity.tooShort) return $localize`At least ${(control as HTMLInputElement).minLength}:min: characters`;
+    if (validity.patternMismatch) return control.dataset['patternError'] ?? control.validationMessage;
     return control.validationMessage;
   }
 }

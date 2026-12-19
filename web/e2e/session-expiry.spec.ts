@@ -4,17 +4,17 @@ async function signUpAndLogIn(page: Page) {
   const username = `expiry${Date.now()}${test.info().workerIndex}`;
   const password = 'Secret@pass1';
   await page.goto('/');
-  await page.getByRole('link', { name: 'sign up' }).click();
-  await expect(page.getByRole('heading', { name: 'Create an Stashless account' })).toBeVisible();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await page.getByLabel('Email').fill(`${username}@example.com`);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Password Confirmation').fill(password);
-  await page.getByRole('button', { name: 'Signup' }).click();
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await page.getByLabel('Confirm password').fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('navigation', { name: 'main-navigation' })).toBeVisible();
   return { username, password };
 }
@@ -36,10 +36,10 @@ test('a token the API rejects sends the user to log in again, then back to the p
   await page.evaluate(() => sessionStorage.setItem('access_token', 'not-a-jwt'));
   await context.clearCookies({ name: 'JSESSIONID' }); // the auth server's session is gone too: the login page must show
   await productsLink(page).click();
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/\/products$/);
   await expect(page.getByRole('link', { name: 'New Product' })).toBeVisible();
 });

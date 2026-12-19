@@ -128,6 +128,7 @@
     "9029653882318205703": "Enter an email address",
     "5121360413337785776": "At least {$min}",
     "8072212496741671941": "At most {$max}",
+    "5318467496847401729": "At least {$min} characters",
     "3256848539137261489": "The server can’t be reached. Check your connection and try again.",
     "2657043015926552641": "Unknown error"
   }

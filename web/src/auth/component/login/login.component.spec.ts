@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from '../../../shared/interceptor/error.interceptor';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { LoginComponent } from './login.component';
 import { environment } from '../../../environments/environment';
 
@@ -11,6 +11,7 @@ describe('LoginComponent', () => {
 
   function create() {
     const fixture = TestBed.createComponent(LoginComponent);
+    http = TestBed.inject(HttpTestingController);
     fixture.autoDetectChanges();
     return fixture;
   }
@@ -20,7 +21,6 @@ describe('LoginComponent', () => {
       imports: [LoginComponent],
       providers: [provideRouter([]), provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting()],
     });
-    http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => http.verify());
@@ -33,7 +33,7 @@ describe('LoginComponent', () => {
     http.expectOne(`${environment.authUrl}/demo?auto=true`).flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(element.querySelector('h1')?.textContent).toContain('Login to Stashless');
+    expect(element.querySelector('h1')?.textContent).toContain('Log in');
     expect(element.textContent).toContain('Try the demo');
   });
 
@@ -55,8 +55,18 @@ describe('LoginComponent', () => {
     http.expectOne(`${environment.authUrl}/demo?auto=true`).flush(null, { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
-    expect(element.querySelector('h1')?.textContent).toContain('Login to Stashless');
+    expect(element.querySelector('h1')?.textContent).toContain('Log in');
     expect(element.textContent).not.toContain('Try the demo');
     expect(element.querySelector('.login-form__status')).toBeNull();
+  });
+
+  it('should say the account was created, without opening the demo, after signing up', async () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { queryParamMap: convertToParamMap({ created: '' }) } } });
+    const fixture = create();
+    await fixture.whenStable();
+
+    const status = fixture.nativeElement.querySelector('.login-form__status') as HTMLElement;
+    expect(status.textContent).toContain('Account created');
+    expect(status.classList).not.toContain('status--error');
   });
 });

@@ -17,8 +17,8 @@ test('a first visit opens a demo account that the visitor keeps', async ({ page 
   // Logging out shows the login page, which offers the demo again: the same account.
   await page.getByRole('button', { name: 'User menu' }).click();
   await page.getByRole('menuitem', { name: 'Logout' }).click();
-  await expect(page.getByRole('heading', { name: 'Login to Stashless' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'sign up' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
   await page.getByRole('button', { name: 'Try the demo' }).click();
   await expect(banner).toBeVisible();
   await page.goto('/user');

@@ -2,33 +2,33 @@
     @if (openingDemo()) {
         <p class="login-form__opening" role="status" i18n>Opening the demo…</p>
     } @else {
-        <h1 i18n>Login to Stashless</h1>
+        <h1 i18n>Log in</h1>
 
-        <form method="post" action="{{environment.authUrl}}/login" (submit)="csrf.value = xsrfToken()" ngNativeValidate>
+        <form method="post" action="{{environment.authUrl}}/login" (submit)="csrf.value = xsrfToken()" appValidate>
             <input type="hidden" name="_csrf" #csrf>
-            <div class="field login-form__input">
+            <div class="field">
                 <label for="username" i18n>Username</label>
                 <mat-form-field>
-                    <input matInput type="text" id="username" name="username" [formControl]="loginForm.controls.username" required>
+                    <input matInput type="text" id="username" name="username" autocomplete="username" [formControl]="loginForm.controls.username" required>
                 </mat-form-field>
             </div>
-            <div class="field login-form__input">
+            <div class="field">
                 <label for="password" i18n>Password</label>
                 <mat-form-field>
-                    <input matInput type="password" id="password" name="password" [formControl]="loginForm.controls.password" required>
+                    <input matInput type="password" id="password" name="password" autocomplete="current-password" [formControl]="loginForm.controls.password" required>
                 </mat-form-field>
             </div>
-            <span i18n>Don't have an account? <a class="login-form__signup" routerLink="/signup">sign up</a></span>
             @if (statusMessage()) {
-                <span class="status status--error login-form__status">{{statusMessage()}}</span>
+                <span class="status login-form__status" [class.status--error]="!created" role="status">{{statusMessage()}}</span>
             }
-            <button matButton="filled" class="login-form__submit" type="submit" i18n>Login</button>
+            <button matButton="filled" type="submit" i18n>Log in</button>
         </form>
+        <p class="auth-card__switch" i18n>Don’t have an account? <a routerLink="/signup">Create an account</a></p>
 
         @if (demoAvailable()) {
-            <div class="login-form__demo">
-                <button matButton="outlined" class="login-form__submit" type="button" (click)="tryDemo()" i18n>Try the demo</button>
-                <p class="login-form__note" i18n>No account needed. Demo accounts and their data are deleted 7 days after they’re created.</p>
+            <div class="auth-card__alt">
+                <p i18n>Just looking? Try Stashless with sample data, no account needed. The demo is deleted after 7 days.</p>
+                <button matButton="outlined" type="button" (click)="tryDemo()" i18n>Try the demo</button>
             </div>
         }
     }

@@ -16,7 +16,7 @@ describe('SignupComponent', () => {
         email: 'testuser@test.com',
         authorities: ['USER'],
     };
-    const MOCK_PASSWORD = 'testpassword';
+    const MOCK_PASSWORD = 'Secret@pass1';
 
     let nativeElement: HTMLElement | null;
     let signupButton: HTMLButtonElement;
@@ -73,11 +73,11 @@ describe('SignupComponent', () => {
         await harness.fixture.whenStable();
 
 
-        expect(router.url).toBe("/login");
+        expect(router.url).toBe("/login?created=");
     });
 
-    it('should show an error message if the passwords do not match', async () => {
-        vi.spyOn(authenticationService, "signup").mockReturnValue(of(MOCK_USER));
+    it('should show an error under the confirmation if the passwords do not match', async () => {
+        const signup = vi.spyOn(authenticationService, "signup").mockReturnValue(of(MOCK_USER));
 
         InputTesting.insertText(emailInput, MOCK_USER.email);
         InputTesting.insertText(usernameInput, MOCK_USER.username);
@@ -87,8 +87,23 @@ describe('SignupComponent', () => {
         signupButton.click();
         await harness.fixture.whenStable();
 
-        const statusMessage = nativeElement!.querySelector(".signup-form__status") as HTMLDivElement;
-        expect(statusMessage?.textContent).toBe("Passwords do not match");
+        expect(matchingPasswordInput.closest('.field')?.querySelector('.field-error')?.textContent).toBe("The passwords don’t match");
+        expect(signup).not.toHaveBeenCalled();
+    });
+
+    it('should explain the password rules under the password when they are not met', async () => {
+        const signup = vi.spyOn(authenticationService, "signup").mockReturnValue(of(MOCK_USER));
+
+        InputTesting.insertText(emailInput, MOCK_USER.email);
+        InputTesting.insertText(usernameInput, MOCK_USER.username);
+        InputTesting.insertText(passwordInput, 'password');
+        InputTesting.insertText(matchingPasswordInput, 'password');
+
+        signupButton.click();
+        await harness.fixture.whenStable();
+
+        expect(passwordInput.closest('.field')?.querySelector('.field-error')?.textContent).toContain('At least 8 characters');
+        expect(signup).not.toHaveBeenCalled();
     });
 
     it('should show an error message if the signup fails', async () => {

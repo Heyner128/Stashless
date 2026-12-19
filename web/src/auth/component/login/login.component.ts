@@ -6,20 +6,24 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { xsrfToken } from '../../../shared/util/xsrf-token';
+import { ValidateDirective } from '../../../app/ui/validate/validate.directive';
 
 /** Where the auth server sends a signed-in demo visitor next (the authorize request, or the app). */
 type DemoResponse = { redirect: string } | null;
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatInputModule, ValidateDirective],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit {
   private readonly httpClient = inject(HttpClient);
-  private readonly failedLogin = inject(ActivatedRoute).snapshot.queryParamMap.has('error');
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly failedLogin = this.query.has('error');
+  /** Just signed up (signup sends ?created): say so, and don't open the demo. */
+  protected readonly created = this.query.has('created');
 
   loginForm = new FormGroup({
     username: new FormControl(''),
@@ -30,14 +34,18 @@ export class LoginComponent implements OnInit {
   protected readonly xsrfToken = xsrfToken;
 
   /** Until the server says whether this visitor goes straight to the demo, the form stays hidden. */
-  readonly openingDemo = signal(!this.failedLogin);
+  readonly openingDemo = signal(!this.failedLogin && !this.created);
 
   /** False once the server answers 404: the demo is turned off there. */
   readonly demoAvailable = signal(true);
 
   // Spring Security sends a failed login back to /login?error.
   readonly statusMessage = signal<string | undefined>(
-    this.failedLogin ? $localize`Wrong username or password.` : undefined,
+    this.failedLogin
+      ? $localize`Wrong username or password.`
+      : this.created
+        ? $localize`Account created. Log in with your username and password.`
+        : undefined,
   );
 
   /** A first visit opens the demo by itself; after logging out, or in with an account, it doesn't. */

@@ -1,55 +1,51 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
-import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
-import { Router } from '@angular/router';
+import { ValidateDirective } from '../../../app/ui/validate/validate.directive';
 
 @Component({
   selector: 'auth-signup',
-  imports: [ReactiveFormsModule, MatButtonModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatInputModule, ValidateDirective],
   templateUrl: './signup.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignupComponent {
+  private readonly authenticationService = inject(AuthenticationService);
+  private readonly router = inject(Router);
+
+  /** The server's rule (RegisterUserDto), checked before submitting. */
+  protected readonly passwordPattern = '(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}';
+  protected readonly passwordRules = $localize`At least 8 characters, with an uppercase letter, a lowercase letter, a digit and one of @$!%*?&.`;
+
   signupForm = new FormGroup({
     email: new FormControl(''),
     username: new FormControl(''),
     password: new FormControl(''),
-    matchingPassword: new FormControl('')
+    matchingPassword: new FormControl(''),
   });
 
-  statusMessage: WritableSignal<string | undefined> = signal(undefined)
+  readonly statusMessage = signal<string | undefined>(undefined);
+  readonly saving = signal(false);
 
-  constructor(
-    private readonly authenticationService: AuthenticationService,
-    private readonly router: Router
-  ) {}
+  /** Marks the confirmation invalid while it differs, so appValidate shows the error under it. */
+  check(password: HTMLInputElement, matching: HTMLInputElement) {
+    matching.setCustomValidity(matching.value && matching.value !== password.value ? $localize`The passwords don’t match` : '');
+  }
 
   signup() {
-    if (
-      !this.signupForm.value.email ||
-      !this.signupForm.value.username ||
-      !this.signupForm.value.password ||
-      !this.signupForm.value.matchingPassword
-    ) {
-      return;
-    }
-    if (this.signupForm.value.password !== this.signupForm.value.matchingPassword) {
-      this.statusMessage.set($localize`Passwords do not match`);
-      return;
-    }
-
-    this.authenticationService
-      .signup({
-        email: this.signupForm.value.email,
-        username: this.signupForm.value.username,
-        password: this.signupForm.value.password,
-        matchingPassword: this.signupForm.value.matchingPassword,
-      })
-      .subscribe({
-        next: () => {this.router.navigate(["/login"])},
-        error: (error: Error) => this.statusMessage.set(error.message),
-      });
+    const { email, username, password, matchingPassword } = this.signupForm.value;
+    if (!email || !username || !password || password !== matchingPassword) return;
+    this.saving.set(true);
+    this.statusMessage.set(undefined);
+    this.authenticationService.signup({ email, username, password, matchingPassword }).subscribe({
+      next: () => this.router.navigate(['/login'], { queryParams: { created: '' } }),
+      error: (error: Error) => {
+        this.statusMessage.set(error.message);
+        this.saving.set(false);
+      },
+    });
   }
 }
