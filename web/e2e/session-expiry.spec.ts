@@ -28,7 +28,7 @@ test('an expired access token sends the user to log in again, then back to the p
   await page.evaluate(() => sessionStorage.setItem('expires_at', '1'));
   await productsLink(page).click();
   await expect(page).toHaveURL(/\/products$/);
-  await expect(page.getByRole('link', { name: 'New Product' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'New product' })).toBeVisible();
 });
 
 test('a token the API rejects sends the user to log in again, then back to the page', async ({ page, context }) => {
@@ -41,5 +41,5 @@ test('a token the API rejects sends the user to log in again, then back to the p
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/\/products$/);
-  await expect(page.getByRole('link', { name: 'New Product' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'New product' })).toBeVisible();
 });

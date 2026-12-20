@@ -51,19 +51,19 @@
     }
     <div class="field-row">
         <div class="field item__sku">
-            <label [for]="id + '-name'" i18n>SKU Name</label>
+            <label [for]="id + '-name'" i18n>SKU name</label>
             <mat-form-field>
                 <input matInput type="text" [id]="id + '-name'" name="name" [defaultValue]="item().name ? item().name : ''" (change)="onNameChange($event)" (input)="onNameChange($event)" required>
             </mat-form-field>
         </div>
         <div class="field">
-            <label [for]="id + '-costPrice'" i18n>Cost Price</label>
+            <label [for]="id + '-costPrice'" i18n>Cost price</label>
             <mat-form-field>
                 <input matInput type="number" [id]="id + '-costPrice'" name="costPrice" step="0.01" min="0" [defaultValue]="item().costPrice" (change)="onCostPriceChange($event)" (input)="onCostPriceChange($event)" required>
             </mat-form-field>
         </div>
         <div class="field">
-            <label [for]="id + '-marginPercentage'" i18n>Margin Percentage</label>
+            <label [for]="id + '-marginPercentage'" i18n>Margin percentage</label>
             <mat-form-field>
                 <input matInput type="number" [id]="id + '-marginPercentage'" name="marginPercentage" [defaultValue]="item().marginPercentage" (change)="onMarginPercentageChange($event)" (input)="onMarginPercentageChange($event)" required>
             </mat-form-field>

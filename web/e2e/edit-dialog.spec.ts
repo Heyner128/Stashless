@@ -28,7 +28,7 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
 test('creating opens over the list in the same dialog', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation', { name: 'main-navigation' }).getByRole('link', { name: 'Inventories' }).click();
-  await page.getByRole('link', { name: 'New Inventory' }).click();
+  await page.getByRole('link', { name: 'New inventory' }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'New inventory' })).toBeVisible();

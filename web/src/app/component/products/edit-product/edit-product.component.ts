@@ -38,7 +38,7 @@ export class EditProductComponent implements OnInit, DialogForm {
   /** False until the options arrive: placeholders instead of an empty list. */
   optionsLoaded = signal(false);
   statusMessage: WritableSignal<string | undefined> = signal(undefined);
-  title = $localize`Edit Product`;
+  title = $localize`Edit product`;
   /** Brand and description under the title; the fields (and Delete) stay folded away until asked for. */
   subtitle = signal('');
   detailsOpen = signal(false);

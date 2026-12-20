@@ -5,7 +5,7 @@
         </a>
     }
     <div class="dialog__heading">
-        <h1>{{ heading() }}</h1>
+        <h1 id="dialog-title">{{ heading() }}</h1>
         @if (subtitle() || detailsOpen() !== undefined) {
             <span class="dialog__subtitle">
                 @if (subtitle()) {

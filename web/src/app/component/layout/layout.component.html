@@ -1,4 +1,4 @@
-<mat-toolbar class="header">
+<mat-toolbar class="header" role="banner">
     <button matIconButton type="button" class="header__menu" aria-label="menu" i18n-aria-label (click)="sideNav.toggle()">
         <mat-icon>menu</mat-icon>
     </button>
@@ -32,7 +32,8 @@
             }
         </mat-nav-list>
     </mat-sidenav>
-    <mat-sidenav-content class="content">
+    <mat-sidenav-content>
+        <main class="content">
         @if (demoExpiresAt; as expiresAt) {
             <div class="demo-banner" role="status">
                 <mat-icon class="demo-banner__icon" aria-hidden="true">schedule</mat-icon>
@@ -41,6 +42,7 @@
             </div>
         }
         <router-outlet></router-outlet>
+        </main>
     </mat-sidenav-content>
 </mat-sidenav-container>
 </div>

@@ -45,6 +45,8 @@ export class RouteDialogComponent implements OnDestroy {
         maxWidth: 'calc(100vw - 32px)',
         maxHeight: 'calc(100dvh - 64px)',
         autoFocus: 'dialog',
+        // app-dialog-layout's heading names the dialog for screen readers.
+        ariaLabelledBy: 'dialog-title',
         // Escape and clicks outside leave the route instead (below), past the guard.
         disableClose: true,
       });

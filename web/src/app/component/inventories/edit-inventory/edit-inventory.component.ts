@@ -41,7 +41,7 @@ export class EditInventoryComponent implements OnInit, DialogForm {
   description = signal('');
 
   statusMessage: WritableSignal<string | undefined> = signal(undefined)
-  title = $localize`Edit Inventory`;
+  title = $localize`Edit inventory`;
   /** The form as loaded or last saved, to tell unsaved changes. */
   private saved = this.state();
 
