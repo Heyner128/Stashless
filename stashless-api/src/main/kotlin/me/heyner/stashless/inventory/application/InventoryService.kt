@@ -180,18 +180,23 @@ class InventoryService(
       inventory: Inventory,
       skus: Map<UUID, SKU>,
       optionNames: Map<UUID, String>,
-    ) =
-      InventoryOutputDto(
+    ): InventoryOutputDto {
+      val items =
+        inventory.items.mapNotNull { (skuId, quantity) ->
+          skus[skuId]?.let { toItemDto(it, quantity, optionNames) }
+        }
+      return InventoryOutputDto(
         id = inventory.id,
         name = inventory.name,
         description = inventory.description,
-        items =
-          inventory.items.mapNotNull { (skuId, quantity) ->
-            skus[skuId]?.let { toItemDto(it, quantity, optionNames) }
-          },
+        items = items,
+        itemCount = items.size,
+        onHand = items.sumOf { it.quantity },
+        outOfStock = items.count { it.quantity <= 0 },
         createdAt = inventory.createdAt,
         updatedAt = inventory.updatedAt,
       )
+    }
 
     private fun toItemDto(sku: SKU, quantity: Int, optionNames: Map<UUID, String>) =
       InventoryItemOutputDto(

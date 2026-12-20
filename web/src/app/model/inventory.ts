@@ -6,6 +6,9 @@ export type Inventory = {
     name: string;
     description: string;
     items: Item[];
+    itemCount: number;
+    onHand: number;
+    outOfStock: number;
     user: User;
     createdAt: Date;
     updatedAt: Date;

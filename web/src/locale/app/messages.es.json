@@ -130,6 +130,8 @@
     "9029653882318205703": "Escribe un correo electrónico",
     "5121360413337785776": "Al menos {$min}",
     "8072212496741671941": "Como máximo {$max}",
-    "5318467496847401729": "Al menos {$min} caracteres"
+    "5318467496847401729": "Al menos {$min} caracteres",
+    "6162691442834560200": "Artículos",
+    "1673748171753017859": "Agotados"
   }
 }

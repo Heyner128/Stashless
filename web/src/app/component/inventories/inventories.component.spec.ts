@@ -27,6 +27,9 @@ const MOCK_INVENTORIES: Inventory[] = [
         name: "Inventory 1",
         description: "Description 1",
         items: [],
+        itemCount: 3,
+        onHand: 1250,
+        outOfStock: 1,
         user: MOCK_USER,
         createdAt: MOCK_DATE,
         updatedAt: MOCK_DATE,
@@ -36,6 +39,9 @@ const MOCK_INVENTORIES: Inventory[] = [
         name: "Inventory 2",
         description: "Description 2",
         items: [],
+        itemCount: 2,
+        onHand: 40,
+        outOfStock: 0,
         user: MOCK_USER,
         createdAt: MOCK_DATE,
         updatedAt: MOCK_DATE,
@@ -103,6 +109,15 @@ describe('InventoriesComponent', () => {
             const componentText = harness.routeNativeElement?.textContent;
             expect(componentText).toContain(inventory.description);
         });
+    });
+
+    it('should show each inventory\'s stock, out of stock in red only when not 0', () => {
+        const rows = harness.routeNativeElement!.querySelectorAll('tr.mat-mdc-row');
+        const cells = (row: Element) => [...row.querySelectorAll('td.numeric')].map((td) => td.textContent!.trim());
+        expect(cells(rows[0])).toEqual(['3', '1,250', '1']);
+        expect(cells(rows[1])).toEqual(['2', '40', '0']);
+        expect(rows[0].querySelector('.numeric--danger')!.textContent!.trim()).toBe('1');
+        expect(rows[1].querySelector('.numeric--danger')).toBeNull();
     });
 
     it('should show placeholder rows while loading, then an empty state with the next action', () => {

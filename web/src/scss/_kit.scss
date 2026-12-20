@@ -123,7 +123,7 @@
 // ---- Tables -------------------------------------------------------------------------------------
 
 // A mat-table in a list card: grey header row, rows that open something (.list-table__row--link),
-// numbers right-aligned (.numeric), and a one-line empty row (*matNoDataRow, .list-table__empty).
+// numbers right-aligned (.numeric; .numeric--danger in red for a count that needs attention), and a one-line empty row (*matNoDataRow, .list-table__empty).
 .list-table {
     width: 100%;
 
@@ -138,6 +138,12 @@
 
     th.numeric, td.numeric {
         text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    td.numeric--danger {
+        color: $color-danger;
+        font-weight: 600;
     }
 
     .mat-mdc-row:last-of-type td {

@@ -280,6 +280,29 @@ class InventoryIntegrationTests {
 
   @Test
   @WithMockUser(username = "test")
+  fun inventoryListShowsStock() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    addItem(inventory.id, itemInput(product, option))
+    addItem(
+      inventory.id,
+      itemInput(product, option).apply {
+        name = "Empty"
+        quantity = 0
+      },
+    )
+
+    mvc
+      .perform(get("/users/test/inventory"))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$[0].itemCount").value(2))
+      .andExpect(jsonPath("$[0].onHand").value(99))
+      .andExpect(jsonPath("$[0].outOfStock").value(1))
+  }
+
+  @Test
+  @WithMockUser(username = "test")
   fun addInventoryItem() {
     val inventory = createInventory()
     val product = createProduct()
