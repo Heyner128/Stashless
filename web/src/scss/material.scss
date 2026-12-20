@@ -318,6 +318,22 @@ html {
   ));
 }
 
+// Icon buttons: Material sizes an <img>/<svg> to icon-size but leaves a <mat-icon> at 24px, which
+// overflows the padding worked out for 20px and sits 2px right and down in its 32px button. An <a>
+// icon button also sets its icon on the text baseline, 2px low: centre it with flex instead (the
+// element in the selector outweighs Material's own .mat-mdc-icon-button { display: inline-block }).
+a.mat-mdc-icon-button, button.mat-mdc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mat-mdc-icon-button .mat-icon {
+  width: var(--mat-icon-button-icon-size);
+  height: var(--mat-icon-button-icon-size);
+  font-size: var(--mat-icon-button-icon-size);
+}
+
 // Select panels: compact options, small radius.
 .app-select-panel {
   margin-top: 10px;
