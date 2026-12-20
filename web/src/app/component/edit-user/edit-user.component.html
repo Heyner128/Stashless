@@ -6,8 +6,8 @@
         <section class="card profile__section" aria-labelledby="demo-title">
             <h2 id="demo-title" i18n>Demo account</h2>
             <div class="field">
-                <span class="profile__label" i18n>Username</span>
-                <span class="profile__value">{{ username() }}</span>
+                <span class="field-label" i18n>Username</span>
+                <span class="field-value">{{ username() }}</span>
             </div>
             <p i18n>This account and everything in it will be deleted on {{ expiresAt | date: 'longDate' }}. Its email and password can’t be changed.</p>
             <div class="card__footer">
@@ -20,8 +20,8 @@
         <form class="card profile__section" [formGroup]="accountForm" (ngSubmit)="saveAccount()" appValidate aria-labelledby="account-title">
             <h2 id="account-title" i18n>Account</h2>
             <div class="field">
-                <span class="profile__label" i18n>Username</span>
-                <span class="profile__value">{{ username() }}</span>
+                <span class="field-label" i18n>Username</span>
+                <span class="field-value">{{ username() }}</span>
             </div>
             <div class="field">
                 <label for="email" i18n>Email</label>
@@ -46,14 +46,14 @@
             <div class="field">
                 <label for="new-password" i18n>New password</label>
                 <mat-form-field>
-                    <input matInput type="password" id="new-password" formControlName="newPassword" autocomplete="new-password" required>
+                    <input matInput type="password" id="new-password" #newPassword (input)="check(newPassword, matching)" formControlName="newPassword" autocomplete="new-password" required>
                 </mat-form-field>
                 <span class="field-hint" i18n>At least 8 characters, with an uppercase letter, a lowercase letter, a digit and one of &#64;$!%*?&amp;.</span>
             </div>
             <div class="field">
                 <label for="new-matching-password" i18n>Confirm new password</label>
                 <mat-form-field>
-                    <input matInput type="password" id="new-matching-password" formControlName="newMatchingPassword" autocomplete="new-password" required>
+                    <input matInput type="password" id="new-matching-password" #matching (input)="check(newPassword, matching)" formControlName="newMatchingPassword" autocomplete="new-password" required>
                 </mat-form-field>
             </div>
             <div class="card__footer">

@@ -50,12 +50,14 @@ export class EditUserComponent implements OnInit {
     this.save(this.account, {}, $localize`Email saved.`, (user) => this.show(user));
   }
 
+  /** Marks the confirmation invalid while it differs, so appValidate shows the error under it. */
+  check(password: HTMLInputElement, matching: HTMLInputElement) {
+    matching.setCustomValidity(matching.value && matching.value !== password.value ? $localize`The new passwords don’t match.` : '');
+  }
+
   changePassword() {
     const passwords = this.passwordForm.getRawValue();
-    if (passwords.newPassword !== passwords.newMatchingPassword) {
-      this.password.set({ message: $localize`The new passwords don’t match.`, error: true });
-      return;
-    }
+    if (passwords.newPassword !== passwords.newMatchingPassword) return;
     this.save(this.password, passwords, $localize`Password changed.`, () => this.passwordForm.reset());
   }
 

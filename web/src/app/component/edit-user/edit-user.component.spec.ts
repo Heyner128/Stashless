@@ -72,7 +72,19 @@ describe('EditUserComponent', () => {
     component.changePassword();
 
     expect(update).not.toHaveBeenCalled();
-    expect(component.password().error).toBe(true);
+  });
+
+  it('should mark a different confirmation invalid, for the error under the field', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    const password = element.querySelector<HTMLInputElement>('#new-password')!;
+    const matching = element.querySelector<HTMLInputElement>('#new-matching-password')!;
+    password.value = 'New@pass1';
+    matching.value = 'Other@pass1';
+    matching.dispatchEvent(new Event('input'));
+    expect(matching.validationMessage).toBe('The new passwords don’t match.');
+    matching.value = 'New@pass1';
+    matching.dispatchEvent(new Event('input'));
+    expect(matching.validity.valid).toBe(true);
   });
 
   it("should show the server's message when the change is rejected", () => {

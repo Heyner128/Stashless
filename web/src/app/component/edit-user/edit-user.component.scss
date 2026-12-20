@@ -1,20 +1,9 @@
-@use 'variables' as *;
-
 // Two cards, one per job: the account (email) and the password.
 .profile {
     display: flex;
     flex-direction: column;
     gap: var(--size-medium);
     max-width: 560px;
-}
-
-.profile__label {
-    font-size: 13px;
-    color: $color-ink-muted;
-}
-
-.profile__value {
-    font-family: $font-mono;
 }
 
 .profile__section p {

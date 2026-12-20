@@ -286,6 +286,15 @@
     }
 }
 
+// A value that can't be changed, in place of a field's control (under a .field-label span, since
+// there is no control to label): same height as a control, so it lines up with fields next to it.
+.field-value {
+    display: flex;
+    align-items: center;
+    min-height: $control-height;
+    overflow-wrap: anywhere;
+}
+
 // ---- Dialogs ------------------------------------------------------------------------------------
 
 // Forms opened over their list (RouteDialogComponent, panel class form-dialog): a 16px-rounded

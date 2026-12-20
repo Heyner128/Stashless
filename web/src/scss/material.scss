@@ -301,7 +301,7 @@ html {
   min-width: 0;
   margin: 0;
 
-  > label {
+  > label, > .field-label {
     font-size: 13px;
     font-weight: 400;
   }

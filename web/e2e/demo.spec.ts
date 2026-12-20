@@ -10,8 +10,8 @@ test('a first visit opens a demo account that the visitor keeps', async ({ page 
   await expect(page.getByText('Classic T-shirt')).toBeVisible();
 
   await page.goto('/user');
-  await expect(page.locator('.profile__value')).toHaveText(/^demo-/);
-  const username = await page.locator('.profile__value').textContent();
+  await expect(page.locator('.field-value')).toHaveText(/^demo-/);
+  const username = await page.locator('.field-value').textContent();
   await expect(page.getByLabel('Email')).toHaveCount(0);
 
   // Logging out shows the login page, which offers the demo again: the same account.
@@ -22,5 +22,5 @@ test('a first visit opens a demo account that the visitor keeps', async ({ page 
   await page.getByRole('button', { name: 'Try the demo' }).click();
   await expect(banner).toBeVisible();
   await page.goto('/user');
-  await expect(page.locator('.profile__value')).toHaveText(username!);
+  await expect(page.locator('.field-value')).toHaveText(username!);
 });
