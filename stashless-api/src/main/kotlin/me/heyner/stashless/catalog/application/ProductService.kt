@@ -27,9 +27,23 @@ class ProductService(
 ) {
 
   fun getProducts(username: String): List<ProductOutputDto> {
-    val products = productRepository.findByUserId(userService.idOf(username))
+    val userId = userService.idOf(username)
+    val products = productRepository.findByUserId(userId)
     logger.info("{} products found for user {}", products.size, username)
-    return products.map(catalogMapper::toDto)
+    if (products.isEmpty()) return emptyList()
+    val skusByProduct =
+      skuRepository.findByProductIdIn(products.map { it.id!! }).groupBy { it.productId }
+    val onHandBySku = HashMap<UUID, Int>()
+    inventoryRepository.findByUserId(userId).forEach { inventory ->
+      inventory.items.forEach { (skuId, quantity) -> onHandBySku.merge(skuId, quantity, Int::plus) }
+    }
+    return products.map { product ->
+      val skus = skusByProduct[product.id].orEmpty()
+      catalogMapper.toDto(product).apply {
+        variants = skus.size
+        onHand = skus.sumOf { onHandBySku[it.id] ?: 0 }
+      }
+    }
   }
 
   fun createProduct(username: String, productDto: ProductInputDto): ProductOutputDto {

@@ -25,6 +25,8 @@ const MOCK_PRODUCTS: Product[] = [
         name: "Product 1",
         description: "Description 1",
         brand: "Brand 1",
+        variants: 3,
+        onHand: 1250,
         user: MOCK_USER,
         createdAt: MOCK_DATE,
         updatedAt: MOCK_DATE,
@@ -34,6 +36,8 @@ const MOCK_PRODUCTS: Product[] = [
         name: "Product 2",
         description: "Description 2",
         brand: "Brand 2",
+        variants: 2,
+        onHand: 0,
         user: MOCK_USER,
         createdAt: MOCK_DATE,
         updatedAt: MOCK_DATE,
@@ -113,5 +117,13 @@ describe('ProductsComponent', () => {
         createButton!.click();
         await harness.fixture.whenStable();
         expect(router.url).toBe('/products/create');
+    });
+    it('should show each product\'s variants and stock, red when its variants have none', () => {
+        const rows = harness.routeNativeElement!.querySelectorAll('tr.mat-mdc-row');
+        const cells = (row: Element) => [...row.querySelectorAll('td.numeric')].map((td) => td.textContent!.trim());
+        expect(cells(rows[0])).toEqual(['3', '1,250']);
+        expect(cells(rows[1])).toEqual(['2', '0']);
+        expect(rows[0].querySelector('.numeric--danger')).toBeNull();
+        expect(rows[1].querySelector('.numeric--danger')!.textContent!.trim()).toBe('0');
     });
 });

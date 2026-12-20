@@ -18,13 +18,14 @@
             <th mat-header-cell *matHeaderCellDef i18n>Brand</th>
             <td mat-cell *matCellDef="let row">{{ row.brand }}</td>
         </ng-container>
-        <ng-container matColumnDef="createdAt">
-            <th mat-header-cell *matHeaderCellDef i18n>Created</th>
-            <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.createdAt"></relative-time></td>
+        <ng-container matColumnDef="variants">
+            <th mat-header-cell *matHeaderCellDef class="numeric" i18n>Variants</th>
+            <td mat-cell *matCellDef="let row" class="numeric">{{ row.variants | number }}</td>
         </ng-container>
-        <ng-container matColumnDef="updatedAt">
-            <th mat-header-cell *matHeaderCellDef i18n>Updated</th>
-            <td mat-cell *matCellDef="let row"><relative-time [attr.datetime]="row.updatedAt"></relative-time></td>
+        <ng-container matColumnDef="onHand">
+            <th mat-header-cell *matHeaderCellDef class="numeric" i18n>On hand</th>
+            <!-- Red when it has variants but none in stock. -->
+            <td mat-cell *matCellDef="let row" class="numeric" [class.numeric--danger]="row.variants > 0 && row.onHand === 0">{{ row.onHand | number }}</td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns" class="list-table__row--link" [routerLink]="['/products', row.id]"></tr>

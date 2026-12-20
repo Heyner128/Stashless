@@ -7,7 +7,7 @@
 
     // Narrow screens keep only the main columns.
     @media (max-width: $breakpoint-md) {
-        .mat-column-description, .mat-column-updatedAt {
+        .mat-column-description, .mat-column-variants {
             display: none;
         }
     }

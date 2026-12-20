@@ -303,6 +303,33 @@ class InventoryIntegrationTests {
 
   @Test
   @WithMockUser(username = "test")
+  fun productListShowsVariantsAndStockAcrossInventories() {
+    val product = createProduct()
+    val option = createOption(product.id)
+    addItem(createInventory().id, itemInput(product, option))
+    val backRoom =
+      mvc
+        .perform(
+          post("/users/test/inventory")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"name": "Back room"}""")
+        )
+        .andExpect(status().isCreated())
+        .andReturn()
+        .response
+        .contentAsString
+        .let { objectMapper.readValue(it, InventoryOutputDto::class.java) }
+    addItem(backRoom.id, itemInput(product, option).apply { quantity = 1 })
+
+    mvc
+      .perform(get("/users/test/products"))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$[0].variants").value(2))
+      .andExpect(jsonPath("$[0].onHand").value(100))
+  }
+
+  @Test
+  @WithMockUser(username = "test")
   fun addInventoryItem() {
     val inventory = createInventory()
     val product = createProduct()

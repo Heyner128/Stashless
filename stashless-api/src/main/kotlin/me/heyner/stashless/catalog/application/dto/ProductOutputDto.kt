@@ -8,6 +8,10 @@ data class ProductOutputDto(
   var name: String? = null,
   var description: String? = null,
   var brand: String? = null,
+  /** Number of variants (SKUs); filled in the product list only. */
+  var variants: Int = 0,
+  /** Units on hand across every inventory; filled in the product list only. */
+  var onHand: Int = 0,
   var createdAt: Date? = null,
   var updatedAt: Date? = null,
 )
