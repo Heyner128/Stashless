@@ -15,6 +15,7 @@ import { ValidateDirective } from '../../../ui/validate/validate.directive';
 import { NoticeService } from '../../../ui/notice/notice.service';
 import { confirm, confirmDelete } from '../../../ui/confirm-dialog/confirm-dialog.component';
 import { DialogForm } from '../../route-dialog/route-dialog.component';
+import { showErrorPage } from '../../../../shared/util/error-page';
 
 @Component({
   selector: "app-details",
@@ -67,11 +68,7 @@ export class EditInventoryComponent implements OnInit, DialogForm {
           this.saved = this.state();
           this.changeDetectorRef.detectChanges();
         },
-        error: () => {
-          this.router.navigate(["/error"], {
-            skipLocationChange: true,
-          });
-        },
+        error: (error) => showErrorPage(this.router, error),
       });
 
       this.inventoriesService.getInventoryItems(this.inventoryId).subscribe({
@@ -94,11 +91,7 @@ export class EditInventoryComponent implements OnInit, DialogForm {
           this.saved = this.state();
           this.changeDetectorRef.detectChanges();
         },
-        error: () => {
-          this.router.navigate(["/error"], {
-            skipLocationChange: true,
-          });
-        },
+        error: (error) => showErrorPage(this.router, error),
       });
     });
   }

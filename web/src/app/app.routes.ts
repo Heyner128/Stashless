@@ -70,6 +70,16 @@ export const routes: Routes = [
         path: 'error',
         loadComponent: () => import('./component/error/error.component').then((m) => m.ErrorComponent),
       },
+      {
+        path: 'not-found',
+        loadComponent: () => import('./component/error/error.component').then((m) => m.ErrorComponent),
+        data: { notFound: true },
+      },
+      {
+        path: '**',
+        loadComponent: () => import('./component/error/error.component').then((m) => m.ErrorComponent),
+        data: { notFound: true },
+      },
     ],
   },
 ];

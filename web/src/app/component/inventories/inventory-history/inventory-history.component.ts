@@ -10,6 +10,7 @@ import { MovementPage, MovementReason } from '../../../model/movement';
 import { SelectComponent } from '../../../ui/select/select.component';
 import { DialogLayoutComponent } from '../../../ui/dialog-layout/dialog-layout.component';
 import { SelectOption } from '../../../model/selectOption';
+import { showErrorPage } from '../../../../shared/util/error-page';
 
 /** An inventory's stock history: every quantity change, newest first. */
 @Component({
@@ -55,7 +56,7 @@ export class InventoryHistoryComponent implements OnInit {
         .getMovements(id, { sku: this.sku() || undefined, page: Number(query.get('page') ?? 0) })
         .subscribe({
           next: (page) => this.movements.set(page),
-          error: () => this.router.navigate(['/error'], { skipLocationChange: true }),
+          error: (error) => showErrorPage(this.router, error),
         });
     });
   }
@@ -79,7 +80,7 @@ export class InventoryHistoryComponent implements OnInit {
   private loadInventory() {
     this.inventoriesService.getInventory(this.inventoryId).subscribe({
       next: (inventory) => this.inventoryName.set(inventory.name),
-      error: () => this.router.navigate(['/error'], { skipLocationChange: true }),
+      error: (error) => showErrorPage(this.router, error),
     });
     this.inventoriesService.getInventoryItems(this.inventoryId).subscribe((items) =>
       this.items.set([

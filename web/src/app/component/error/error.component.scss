@@ -1,21 +1,12 @@
-:host {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+.error {
+    max-width: 480px;
+    margin: var(--size-xlarge) auto 0;
+
+    h1, p {
+        margin: 0;
+    }
 }
 
-.error__image {
-    height: 160px;
-    max-width: 60vw;
-    width: auto;
-    object-fit: contain;
-}
-
-.error__message {
-    text-align: center;
-    padding: 0 var(--size-medium);
-    font-weight: bold;
-    color: var(--color-danger)
+.error__home {
+    margin-right: auto;
 }

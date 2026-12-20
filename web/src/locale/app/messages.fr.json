@@ -18,8 +18,6 @@
     "2124756745522304731": "E-mail enregistré.",
     "5097874523651763478": "Les nouveaux mots de passe ne correspondent pas.",
     "8666615009060969246": "Mot de passe modifié.",
-    "7613547722320094977": "Dessin d’une boîte triste",
-    "2219772357572067091": "Aïe ! Une erreur s’est produite, ne partez pas chez Shopify =(",
     "2821179408673282599": "Accueil",
     "4154600929163408530": "Inventaires",
     "7087215566259048334": "Gérez plusieurs inventaires pour suivre le stock de vos boutiques",
@@ -135,6 +133,13 @@
     "4901790529703340453": "{VAR_PLURAL, plural, =1 {1 article} other {{INTERPOLATION} articles}}",
     "2877647734924820635": "{$INTERPOLATION} en stock",
     "1167731486155838648": "{$INTERPOLATION} en rupture",
-    "3579648622393790233": "{VAR_PLURAL, plural, =1 {1 variante} other {{INTERPOLATION} variantes}}"
+    "3579648622393790233": "{VAR_PLURAL, plural, =1 {1 variante} other {{INTERPOLATION} variantes}}",
+    "2275328567992347600": "Page introuvable",
+    "3811400989740246875": "Cette page n’existe pas, ou ce qu’elle montrait a été supprimé.",
+    "3754729295562748338": "Aller à l’accueil",
+    "734934965373819800": "Retour",
+    "960665565485640516": "Une erreur s’est produite",
+    "4255803702156596630": "Cette page n’a pas pu se charger. Réessayez dans un instant.",
+    "6650633628037596693": "Réessayer"
   }
 }

@@ -1,2 +1,17 @@
-<img class="error__image" src="error_box.png" alt="A sad box drawing" i18n-alt/>
-<h1 class="error__message" i18n>Ouch! an error happened, please don't go to Shopify =(</h1>
+<section class="card error" role="alert">
+    @if (notFound) {
+        <h1 i18n>Page not found</h1>
+        <p i18n>This page doesn’t exist, or what it showed was deleted.</p>
+        <div class="card__footer">
+            <a class="error__home" routerLink="/" i18n>Go to Home</a>
+            <button matButton="filled" type="button" (click)="back()" i18n>Go back</button>
+        </div>
+    } @else {
+        <h1 i18n>Something went wrong</h1>
+        <p i18n>This page couldn’t load. Try again in a moment.</p>
+        <div class="card__footer">
+            <a class="error__home" routerLink="/" i18n>Go to Home</a>
+            <button matButton="filled" type="button" (click)="retry()" i18n>Try again</button>
+        </div>
+    }
+</section>

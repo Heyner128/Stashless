@@ -15,6 +15,7 @@ import { ValidateDirective } from "../../../ui/validate/validate.directive";
 import { NoticeService } from "../../../ui/notice/notice.service";
 import { confirmDelete } from "../../../ui/confirm-dialog/confirm-dialog.component";
 import { DialogForm } from "../../route-dialog/route-dialog.component";
+import { showErrorPage } from '../../../../shared/util/error-page';
 
 @Component({
   selector: "app-edit",
@@ -74,20 +75,12 @@ export class EditProductComponent implements OnInit, DialogForm {
               this.optionsLoaded.set(true);
               this.saved = this.state();
             },
-            error: () => {
-              this.router.navigate(["/error"], {
-                skipLocationChange: true,
-              });
-            },
+            error: (error) => showErrorPage(this.router, error),
           });
           this.saved = this.state();
           this.changeDetectorRef.markForCheck()
         },
-        error: () => {
-          this.router.navigate(["/error"], {
-            skipLocationChange: true,
-          });
-        },
+        error: (error) => showErrorPage(this.router, error),
       });
     });
   }

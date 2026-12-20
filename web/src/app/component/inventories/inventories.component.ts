@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { Inventory } from '../../model/inventory';
 import { InventoriesService } from '../../service/inventories.service';
+import { showErrorPage } from '../../../shared/util/error-page';
 
 @Component({
   selector: "app-inventories",
@@ -26,11 +27,7 @@ export class InventoriesComponent implements OnInit {
   ngOnInit(): void {
     this.inventoriesService.getInventories().subscribe({
       next: (inventories) => this.inventories.set(inventories),
-      error: () => {
-        this.router.navigate(["/error"], {
-          skipLocationChange: true,
-        });
-      },
+      error: (error) => showErrorPage(this.router, error),
     });
   }
 }

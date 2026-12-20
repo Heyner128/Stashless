@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { Product } from '../../model/product';
 import { ProductsService } from '../../service/products.service';
+import { showErrorPage } from '../../../shared/util/error-page';
 
 @Component({
   selector: "app-products",
@@ -26,11 +27,7 @@ export class ProductsComponent implements OnInit {
   ngOnInit(): void {
     this.productsService.getProducts().subscribe({
       next: (products) => this.products.set(products),
-      error: () => {
-        this.router.navigate(["/error"], {
-          skipLocationChange: true,
-        });
-      },
+      error: (error) => showErrorPage(this.router, error),
     });
   }
 }

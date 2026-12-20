@@ -18,8 +18,6 @@
     "2124756745522304731": "Correo guardado.",
     "5097874523651763478": "Las contraseñas nuevas no coinciden.",
     "8666615009060969246": "Contraseña cambiada.",
-    "7613547722320094977": "Dibujo de una caja triste",
-    "2219772357572067091": "¡Ay! Ocurrió un error, por favor no te vayas a Shopify =(",
     "2821179408673282599": "Inicio",
     "4154600929163408530": "Inventarios",
     "7087215566259048334": "Gestiona varios inventarios para controlar el stock de tus tiendas",
@@ -135,6 +133,13 @@
     "4901790529703340453": "{VAR_PLURAL, plural, =1 {1 artículo} other {{INTERPOLATION} artículos}}",
     "2877647734924820635": "{$INTERPOLATION} en existencia",
     "1167731486155838648": "{$INTERPOLATION} agotados",
-    "3579648622393790233": "{VAR_PLURAL, plural, =1 {1 variante} other {{INTERPOLATION} variantes}}"
+    "3579648622393790233": "{VAR_PLURAL, plural, =1 {1 variante} other {{INTERPOLATION} variantes}}",
+    "2275328567992347600": "Página no encontrada",
+    "3811400989740246875": "Esta página no existe, o lo que mostraba se eliminó.",
+    "3754729295562748338": "Ir al inicio",
+    "734934965373819800": "Volver",
+    "960665565485640516": "Algo salió mal",
+    "4255803702156596630": "Esta página no se pudo cargar. Inténtalo de nuevo en un momento.",
+    "6650633628037596693": "Reintentar"
   }
 }
