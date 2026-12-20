@@ -141,7 +141,7 @@
         font-variant-numeric: tabular-nums;
     }
 
-    td.numeric--danger {
+    .numeric--danger {
         color: $color-danger;
         font-weight: 600;
     }
@@ -150,6 +150,20 @@
         border-bottom: none;
     }
 
+}
+
+// On phones a row reads as two lines: the name, then its other values (.list-table__sub, in the
+// name cell) in place of the columns the screen hides at $breakpoint-sm.
+.list-table__sub {
+    display: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: $color-ink-muted;
+    font-variant-numeric: tabular-nums;
+
+    @media (max-width: $breakpoint-sm) {
+        display: block;
+    }
 }
 
 .list-table__row--link {

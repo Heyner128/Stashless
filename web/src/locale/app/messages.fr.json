@@ -131,6 +131,10 @@
     "5318467496847401729": "Au moins {$min} caractères",
     "6162691442834560200": "Articles",
     "1673748171753017859": "En rupture",
-    "8760380136442491374": "Variantes"
+    "8760380136442491374": "Variantes",
+    "4901790529703340453": "{VAR_PLURAL, plural, =1 {1 article} other {{INTERPOLATION} articles}}",
+    "2877647734924820635": "{$INTERPOLATION} en stock",
+    "1167731486155838648": "{$INTERPOLATION} en rupture",
+    "3579648622393790233": "{VAR_PLURAL, plural, =1 {1 variante} other {{INTERPOLATION} variantes}}"
   }
 }

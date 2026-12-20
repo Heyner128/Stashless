@@ -123,7 +123,12 @@ describe('ProductsComponent', () => {
         const cells = (row: Element) => [...row.querySelectorAll('td.numeric')].map((td) => td.textContent!.trim());
         expect(cells(rows[0])).toEqual(['3', '1,250']);
         expect(cells(rows[1])).toEqual(['2', '0']);
-        expect(rows[0].querySelector('.numeric--danger')).toBeNull();
-        expect(rows[1].querySelector('.numeric--danger')!.textContent!.trim()).toBe('0');
+        expect(rows[0].querySelector('td.numeric--danger')).toBeNull();
+        expect(rows[1].querySelector('td.numeric--danger')!.textContent!.trim()).toBe('0');
+    });
+
+    it('should repeat brand, variants and stock under the name for phones', () => {
+        const subs = [...harness.routeNativeElement!.querySelectorAll('.list-table__sub')].map((s) => s.textContent!.replace(/\s+/g, ' ').trim());
+        expect(subs).toEqual(['Brand 1 · 3 variants · 1,250 on hand', 'Brand 2 · 2 variants · 0 on hand']);
     });
 });

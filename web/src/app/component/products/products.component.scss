@@ -12,7 +12,7 @@
         }
     }
     @media (max-width: $breakpoint-sm) {
-        .mat-column-brand {
+        .mat-column-brand, .mat-column-onHand {
             display: none;
         }
     }

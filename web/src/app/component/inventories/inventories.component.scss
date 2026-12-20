@@ -11,4 +11,10 @@
             display: none;
         }
     }
+    // Phones: the numbers move under the name (.list-table__sub).
+    @media (max-width: $breakpoint-sm) {
+        .mat-column-onHand, .mat-column-outOfStock {
+            display: none;
+        }
+    }
 }

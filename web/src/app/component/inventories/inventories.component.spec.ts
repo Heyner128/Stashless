@@ -116,8 +116,13 @@ describe('InventoriesComponent', () => {
         const cells = (row: Element) => [...row.querySelectorAll('td.numeric')].map((td) => td.textContent!.trim());
         expect(cells(rows[0])).toEqual(['3', '1,250', '1']);
         expect(cells(rows[1])).toEqual(['2', '40', '0']);
-        expect(rows[0].querySelector('.numeric--danger')!.textContent!.trim()).toBe('1');
-        expect(rows[1].querySelector('.numeric--danger')).toBeNull();
+        expect(rows[0].querySelector('td.numeric--danger')!.textContent!.trim()).toBe('1');
+        expect(rows[1].querySelector('td.numeric--danger')).toBeNull();
+    });
+
+    it('should repeat the numbers under the name for phones', () => {
+        const subs = [...harness.routeNativeElement!.querySelectorAll('.list-table__sub')].map((s) => s.textContent!.replace(/\s+/g, ' ').trim());
+        expect(subs).toEqual(['3 items · 1,250 on hand · 1 out of stock', '2 items · 40 on hand · 0 out of stock']);
     });
 
     it('should show placeholder rows while loading, then an empty state with the next action', () => {

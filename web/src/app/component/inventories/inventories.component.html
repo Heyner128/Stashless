@@ -8,7 +8,14 @@
     <table mat-table class="inventories__table list-table" [dataSource]="inventories() ?? []">
         <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef i18n>Name</th>
-            <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            <td mat-cell *matCellDef="let row">
+                {{ row.name }}
+                <span class="list-table__sub">
+                    <span i18n>{row.itemCount, plural, =1 {1 item} other {{{ row.itemCount | number }} items}}</span> ·
+                    <span i18n>{{ row.onHand | number }} on hand</span> ·
+                    <span [class.numeric--danger]="row.outOfStock > 0" i18n>{{ row.outOfStock | number }} out of stock</span>
+                </span>
+            </td>
         </ng-container>
         <ng-container matColumnDef="description">
             <th mat-header-cell *matHeaderCellDef i18n>Description</th>

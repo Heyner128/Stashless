@@ -8,7 +8,14 @@
     <table mat-table class="products__table list-table" [dataSource]="products() ?? []">
         <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef i18n>Name</th>
-            <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            <td mat-cell *matCellDef="let row">
+                {{ row.name }}
+                <span class="list-table__sub">
+                    @if (row.brand) {<span>{{ row.brand }}</span> · }
+                    <span i18n>{row.variants, plural, =1 {1 variant} other {{{ row.variants | number }} variants}}</span> ·
+                    <span [class.numeric--danger]="row.variants > 0 && row.onHand === 0" i18n>{{ row.onHand | number }} on hand</span>
+                </span>
+            </td>
         </ng-container>
         <ng-container matColumnDef="description">
             <th mat-header-cell *matHeaderCellDef i18n>Description</th>
