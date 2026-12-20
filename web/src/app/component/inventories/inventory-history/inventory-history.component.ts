@@ -40,6 +40,8 @@ export class InventoryHistoryComponent implements OnInit {
   /** The filter: "All items" first, then the items stocked today. */
   items = signal<{ uuid: string; name: string }[]>([]);
   sku = signal('');
+  /** The filtered item's name, '' for all items. */
+  skuName = computed(() => (this.sku() && this.items().find((item) => item.uuid === this.sku())?.name) || '');
   /** undefined while loading. */
   movements = signal<MovementPage | undefined>(undefined);
 

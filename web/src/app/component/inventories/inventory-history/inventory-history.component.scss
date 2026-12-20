@@ -16,30 +16,12 @@
             display: none;
         }
     }
+    // Phones: date and reason move under the item (.list-table__sub).
     @media (max-width: $breakpoint-sm) {
-        .mat-column-reason {
+        .mat-column-createdAt, .mat-column-reason {
             display: none;
         }
-
-        // Tighter cells so the remaining columns fit.
-        th, td {
-            padding: var(--size-xxsmall);
-        }
-
-        th:first-child, td:first-child {
-            padding-left: var(--size-xsmall);
-        }
     }
-}
-
-.history__change--in {
-    color: $color-success;
-    font-weight: 600;
-}
-
-.history__change--out {
-    color: $color-danger;
-    font-weight: 600;
 }
 
 .history__pages {

@@ -62,6 +62,10 @@ describe('InventoryHistoryComponent', () => {
     expect(rows[0]).toContain('Adjusted');
     expect(rows[1]).toContain('+12');
     expect(rows[1]).toContain('Received');
+    expect(element.querySelector('tr.history__row .numeric--down')?.textContent).toBe('−3');
+    expect(element.querySelector('tr.history__row:nth-child(2) .numeric--up')?.textContent).toBe('+12');
+    // On phones the reason sits under the item.
+    expect(element.querySelector('tr.history__row .list-table__sub')?.textContent).toContain('Adjusted');
   });
 
   it('filters by the item and page in the URL', async () => {
@@ -87,6 +91,13 @@ describe('InventoryHistoryComponent', () => {
 
     expect(element.textContent).toContain('No stock changes yet.');
     expect(element.querySelector('.history__pages')).toBeNull();
+  });
+
+  it('names the filtered item when it has no changes', async () => {
+    vi.spyOn(service, 'getMovements').mockReturnValue(of({ items: [], page: 0, totalPages: 0 }));
+    const element = await open('/inventories/inv/history?sku=s1');
+
+    expect(element.textContent).toContain('No changes to Shirt, M yet.');
   });
 
   it('shows the error page when the history cannot be loaded', async () => {
