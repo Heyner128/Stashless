@@ -1,22 +1,8 @@
-import { expect, test } from './fixtures';
+import { expect, signUpAndLogIn, test } from './fixtures';
 
 test('the profile page changes the email and the password', async ({ page }) => {
-  const username = `profile${Date.now()}`;
-  const password = 'Secret@pass1';
+  const { username, password } = await signUpAndLogIn(page, 'profile');
   const newPassword = 'Changed@pass2';
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Create an account' }).click();
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-  await page.getByLabel('Email').fill(`${username}@example.com`);
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Confirm password').fill(password);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Log in' }).click();
-
   await page.getByRole('button', { name: 'User menu' }).click();
   await page.getByRole('menuitem', { name: 'Profile' }).click();
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();

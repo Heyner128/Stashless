@@ -1,29 +1,10 @@
-import { expect, Page, test } from './fixtures';
-
-async function signUpAndLogIn(page: Page, prefix: string) {
-  const username = `${prefix}${Date.now()}`;
-  const password = 'Secret@pass1';
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Create an account' }).click();
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-  await page.getByLabel('Email').fill(`${username}@example.com`);
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Confirm password').fill(password);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByRole('button', { name: 'User menu' })).toBeVisible();
-  return username;
-}
+import { expect, signUpAndLogIn, test } from './fixtures';
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('the side menu closes from outside, the user menu is a full-width sheet', async ({ page }) => {
-    const username = await signUpAndLogIn(page, 'phone');
+    const { username } = await signUpAndLogIn(page, 'phone');
 
     const nav = page.getByRole('navigation', { name: 'main-navigation' });
     await page.getByRole('button', { name: 'menu', exact: true }).click();
