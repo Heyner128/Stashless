@@ -26,7 +26,8 @@ class SKUService(
 
   /** Creates a SKU for an already owner-checked product. */
   fun createSKU(product: Product, skuDto: SKUInputDto): SKU {
-    val sku = SKU(product.id!!, skuDto.name, skuDto.costPrice, skuDto.marginPercentage, skuDto.reorderPoint)
+    val sku =
+      SKU(product.id!!, skuDto.name, skuDto.costPrice, skuDto.marginPercentage, skuDto.reorderPoint)
     select(sku, skuDto.options)
     return skuRepository.save(sku).also { logger.info("SKU created: {}", it) }
   }

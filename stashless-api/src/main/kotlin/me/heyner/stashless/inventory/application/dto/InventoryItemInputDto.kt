@@ -17,7 +17,8 @@ class InventoryItemInputDto {
 
   var options: Map<String, String>? = null
 
-  @field:PositiveOrZero(message = "{validation.reorderPoint.positiveOrZero}") var reorderPoint: Int? = null
+  @field:PositiveOrZero(message = "{validation.reorderPoint.positiveOrZero}")
+  var reorderPoint: Int? = null
 
   var quantity: Int = 0
 }

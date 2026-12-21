@@ -17,5 +17,6 @@ class SKUInputDto {
 
   var options: Map<String, String>? = null
 
-  @field:PositiveOrZero(message = "{validation.reorderPoint.positiveOrZero}") var reorderPoint: Int? = null
+  @field:PositiveOrZero(message = "{validation.reorderPoint.positiveOrZero}")
+  var reorderPoint: Int? = null
 }

@@ -104,10 +104,11 @@ class DemoAccountService(
       listOf("S" to "Black", "M" to "Black", "L" to "Black", "M" to "White", "L" to "White").map {
         (s, c) ->
         skuRepository.save(
-          SKU(shirt.id!!, "TSHIRT-$s-${c.uppercase()}", BigDecimal("6.50"), 120, reorderPoint = 10).apply {
-            select(size, s)
-            select(colour, c)
-          }
+          SKU(shirt.id!!, "TSHIRT-$s-${c.uppercase()}", BigDecimal("6.50"), 120, reorderPoint = 10)
+            .apply {
+              select(size, s)
+              select(colour, c)
+            }
         )
       }
 
@@ -125,7 +126,10 @@ class DemoAccountService(
 
     val notebook =
       productRepository.save(Product(userId, "Dot grid notebook", "A5, 120 pages", "Paperhouse"))
-    val notebookSku = skuRepository.save(SKU(notebook.id!!, "NOTEBOOK-A5", BigDecimal("2.80"), 200, reorderPoint = 20))
+    val notebookSku =
+      skuRepository.save(
+        SKU(notebook.id!!, "NOTEBOOK-A5", BigDecimal("2.80"), 200, reorderPoint = 20)
+      )
 
     val warehouse = inventoryRepository.save(Inventory(userId, "Warehouse", "Main stock"))
     val shop = inventoryRepository.save(Inventory(userId, "Shop", "Front of store"))
