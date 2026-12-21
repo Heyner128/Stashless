@@ -26,7 +26,7 @@ class SKUService(
 
   /** Creates a SKU for an already owner-checked product. */
   fun createSKU(product: Product, skuDto: SKUInputDto): SKU {
-    val sku = SKU(product.id!!, skuDto.name, skuDto.costPrice, skuDto.marginPercentage)
+    val sku = SKU(product.id!!, skuDto.name, skuDto.costPrice, skuDto.marginPercentage, skuDto.reorderPoint)
     select(sku, skuDto.options)
     return skuRepository.save(sku).also { logger.info("SKU created: {}", it) }
   }
@@ -48,7 +48,7 @@ class SKUService(
   fun updateSKU(skuUuid: UUID, skuDto: SKUInputDto): SKU {
     val sku = getSKU(skuUuid)
     require(skuDto.productUuid == sku.productId) { "A SKU can't be moved to another product" }
-    sku.update(skuDto.name, skuDto.costPrice, skuDto.marginPercentage)
+    sku.update(skuDto.name, skuDto.costPrice, skuDto.marginPercentage, skuDto.reorderPoint)
     skuDto.options?.let {
       sku.clearSelections()
       select(sku, it)
@@ -125,6 +125,7 @@ class SKUService(
         costPrice = sku.costPrice,
         marginPercentage = sku.marginPercentage,
         options = selectionsByName(sku, optionNames),
+        reorderPoint = sku.reorderPoint,
         createdAt = sku.createdAt,
         updatedAt = sku.updateAt,
       )

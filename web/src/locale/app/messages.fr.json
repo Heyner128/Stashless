@@ -149,6 +149,9 @@
     "5445647392908930392": "Introuvable (404)",
     "4458025272273061158": "Erreur du serveur ({$status})",
     "7715731654922015529": "Le serveur n’a pas répondu",
-    "4953303857810320470": "Détails copiés"
+    "4953303857810320470": "Détails copiés",
+    "802458941707537739": "Bas",
+    "8822106440845158340": "Seuil de réapprovisionnement",
+    "5403152264162898211": "Au seuil de réapprovisionnement ou en dessous, l’article apparaît comme bas. Laissez vide pour qu’il ne le soit jamais."
   }
 }

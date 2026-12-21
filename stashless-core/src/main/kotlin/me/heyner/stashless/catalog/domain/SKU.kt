@@ -24,11 +24,21 @@ import org.hibernate.annotations.UpdateTimestamp
 
 /**
  * Aggregate root: a sellable variant of a [Product], i.e. the product plus one chosen value per
- * [Option]. Stored as option id → value text.
+ * [Option]. Stored as option id → value text. At or under its [reorderPoint] its stock is low.
  */
 @Entity
 @Table(name = "sku")
-class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage: Int) {
+class SKU(
+  productId: UUID,
+  name: String,
+  costPrice: BigDecimal,
+  marginPercentage: Int,
+  reorderPoint: Int? = null,
+) {
+  init {
+    requireValidReorderPoint(reorderPoint)
+  }
+
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   var id: UUID? = null
@@ -44,6 +54,10 @@ class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage
 
   @Column(nullable = false)
   var marginPercentage: Int = marginPercentage
+    protected set
+
+  /** At or under this quantity the stock is low; `null`: never low. */
+  var reorderPoint: Int? = reorderPoint
     protected set
 
   @Column(name = "product_id", nullable = false)
@@ -69,11 +83,16 @@ class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage
   val options: Map<UUID, String>
     get() = Collections.unmodifiableMap(_options)
 
-  /** Partial update: `null` arguments leave the field unchanged. */
-  fun update(name: String?, costPrice: BigDecimal?, marginPercentage: Int) {
+  /**
+   * Partial update: `null` [name] and [costPrice] leave them unchanged; [marginPercentage] and
+   * [reorderPoint] are always set (`null` clears the reorder point).
+   */
+  fun update(name: String?, costPrice: BigDecimal?, marginPercentage: Int, reorderPoint: Int?) {
+    requireValidReorderPoint(reorderPoint)
     name?.let { this.name = it }
     costPrice?.let { this.costPrice = it }
     this.marginPercentage = marginPercentage
+    this.reorderPoint = reorderPoint
   }
 
   /**
@@ -103,6 +122,9 @@ class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage
     }
   }
 
+  private fun requireValidReorderPoint(reorderPoint: Int?) =
+    require(reorderPoint == null || reorderPoint >= 0) { "A reorder point can't be negative" }
+
   final override fun equals(other: Any?): Boolean =
     this === other ||
       (other is SKU && effectiveClass() == other.effectiveClass() && id != null && id == other.id)
@@ -111,5 +133,6 @@ class SKU(productId: UUID, name: String, costPrice: BigDecimal, marginPercentage
 
   override fun toString(): String =
     "SKU(id=$id, name=$name, costPrice=$costPrice, marginPercentage=$marginPercentage, " +
+      "reorderPoint=$reorderPoint, " +
       "productId=$productId, options=$_options, createdAt=$createdAt, updateAt=$updateAt)"
 }

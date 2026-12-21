@@ -137,4 +137,30 @@ describe('ItemForm', () => {
         component.ngOnInit();
         expect(component.open()).toBe(true);
     });
+
+    it('shows Low at or under the reorder point and Out at zero', () => {
+        const state = () => fixture.nativeElement.querySelector('.item__state')?.textContent.trim();
+        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 6, reorderPoint: 5 });
+        fixture.detectChanges();
+        expect(state()).toBeUndefined();
+        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 5, reorderPoint: 5 });
+        fixture.detectChanges();
+        expect(state()).toBe('Low');
+        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 0, reorderPoint: 5 });
+        fixture.detectChanges();
+        expect(state()).toBe('Out');
+        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 3, reorderPoint: null });
+        fixture.detectChanges();
+        expect(state()).toBeUndefined();
+    });
+
+    it('saves the reorder point typed, and clears it when emptied', () => {
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('input[name="reorderPoint"]');
+        input.value = '4';
+        input.dispatchEvent(new Event('input'));
+        expect(component.item().reorderPoint).toBe(4);
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        expect(component.item().reorderPoint).toBeNull();
+    });
 });

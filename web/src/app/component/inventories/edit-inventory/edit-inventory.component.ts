@@ -82,6 +82,7 @@ export class EditInventoryComponent implements OnInit, DialogForm {
                 costPrice: item.costPrice,
                 marginPercentage: item.marginPercentage,
                 quantity: item.quantity,
+                reorderPoint: item.reorderPoint,
                 productUuid: item.productUuid,
                 options: item.options,
               } as Item;

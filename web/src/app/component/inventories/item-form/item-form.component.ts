@@ -68,6 +68,13 @@ export class ItemFormComponent implements OnInit {
   open = signal(false);
   readonly newItemLabel = $localize`New item`;
   uuid = computed(() => (this.item() as Partial<Item>).uuid);
+  /** Out at 0, low at or under its reorder point, otherwise nothing to show. */
+  state = computed(() => {
+    const { quantity, reorderPoint } = this.item();
+    if (quantity === 0) return 'out';
+    if (reorderPoint != null && quantity <= reorderPoint) return 'low';
+    return undefined;
+  });
   /** Its option values, e.g. "White / M". */
   variant = computed(() => Object.values(this.item().options ?? {}).join(' / '));
 
@@ -115,6 +122,12 @@ export class ItemFormComponent implements OnInit {
       ...item,
       marginPercentage: parseFloat(inputElement.value),
     }));
+  }
+
+  /** An empty field clears the reorder point. */
+  onReorderPointChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.item.update((item) => ({ ...item, reorderPoint: value === '' ? null : parseInt(value, 10) }));
   }
 
   refreshProducts() {

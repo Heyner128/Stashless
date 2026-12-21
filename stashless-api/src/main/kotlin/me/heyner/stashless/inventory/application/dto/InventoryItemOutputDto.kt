@@ -11,4 +11,5 @@ data class InventoryItemOutputDto(
   var name: String? = null,
   var options: Map<String, String>? = null,
   var quantity: Int = 0,
+  var reorderPoint: Int? = null,
 )

@@ -149,6 +149,9 @@
     "5445647392908930392": "No encontrada (404)",
     "4458025272273061158": "Error del servidor ({$status})",
     "7715731654922015529": "El servidor no respondió",
-    "4953303857810320470": "Detalles copiados"
+    "4953303857810320470": "Detalles copiados",
+    "802458941707537739": "Bajo",
+    "8822106440845158340": "Punto de pedido",
+    "5403152264162898211": "Con el punto de pedido o menos, el artículo aparece como bajo. Déjalo vacío para que nunca aparezca bajo."
   }
 }

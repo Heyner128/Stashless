@@ -523,4 +523,54 @@ class InventoryIntegrationTests {
       .perform(get("/users/test/inventory/${inventory.id}/movements"))
       .andExpect(status().isForbidden())
   }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun reorderPointIsSavedChangedAndCleared() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+    val item = addItem(inventory.id, itemInput(product, option).apply { reorderPoint = 5 })
+    assertEquals(5, item.reorderPoint)
+
+    putItem(inventory.id, item.uuid, itemInput(product, option).apply { reorderPoint = 0 })
+    assertEquals(0, items(inventory.id).single().reorderPoint)
+
+    putItem(inventory.id, item.uuid, itemInput(product, option).apply { reorderPoint = null })
+    assertEquals(null, items(inventory.id).single().reorderPoint)
+  }
+
+  @Test
+  @WithMockUser(username = "test")
+  fun negativeReorderPointIsRejected() {
+    val inventory = createInventory()
+    val product = createProduct()
+    val option = createOption(product.id)
+
+    mvc
+      .perform(
+        post("/users/test/inventory/${inventory.id}/item")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content(
+            objectMapper.writeValueAsString(itemInput(product, option).apply { reorderPoint = -1 })
+          )
+      )
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.detail").value("The reorder point can’t be negative."))
+    assertEquals(0, skuRepository.count())
+  }
+
+  @Test
+  @WithMockUser(username = "other")
+  fun cannotSetAnotherUsersReorderPoint() {
+    val inventory = inventoryRepository.save(Inventory(userService.idOf("test"), "Private", null))
+
+    mvc
+      .perform(
+        put("/users/test/inventory/${inventory.id}/item/${UUID.randomUUID()}")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("""{"reorderPoint": 3}""")
+      )
+      .andExpect(status().isForbidden())
+  }
 }

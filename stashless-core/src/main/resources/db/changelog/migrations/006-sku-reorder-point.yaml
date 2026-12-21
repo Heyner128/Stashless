@@ -1,0 +1,12 @@
+databaseChangeLog:
+  # Reorder point: at or under it an item's stock shows as low. Empty means never low.
+  - changeSet:
+      id: sku-reorder-point
+      author: heyner
+      changes:
+        - addColumn:
+            tableName: sku
+            columns:
+              - column:
+                  name: reorder_point
+                  type: INTEGER

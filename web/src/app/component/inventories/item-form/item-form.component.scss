@@ -20,12 +20,24 @@
     color: $color-danger;
 }
 
+.item__state--low {
+    color: $color-warning;
+}
+
 .item__count {
     display: none;
     min-width: 2ch;
     text-align: right;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+.item__count--out {
+    color: $color-danger;
+}
+
+.item__count--low {
+    color: $color-warning;
 }
 
 .items-form__products-select {

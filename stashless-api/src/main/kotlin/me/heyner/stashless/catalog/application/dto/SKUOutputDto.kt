@@ -11,6 +11,7 @@ data class SKUOutputDto(
   var costPrice: BigDecimal? = null,
   var marginPercentage: Int = 0,
   var options: Map<String, String>? = null,
+  var reorderPoint: Int? = null,
   var createdAt: Date? = null,
   var updatedAt: Date? = null,
 )

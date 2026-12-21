@@ -6,10 +6,12 @@
             <span class="item__variant">{{ variant() }}</span>
         }
     </ng-container>
-    @if (item().quantity === 0) {
+    @if (state() === 'out') {
         <span end class="item__state" i18n>Out</span>
+    } @else if (state() === 'low') {
+        <span end class="item__state item__state--low" i18n>Low</span>
     }
-    <span end class="item__count" aria-hidden="true">{{ item().quantity ?? 0 }}</span>
+    <span end class="item__count" [class.item__count--out]="state() === 'out'" [class.item__count--low]="state() === 'low'" aria-hidden="true">{{ item().quantity ?? 0 }}</span>
     <app-stepper end class="item__stepper" [value]="item().quantity" (valueChange)="setQuantity($event)" [inputId]="id + '-quantity'" name="quantity" />
     <div class="field item__product">
             <label [for]="id + '-product'" i18n>Product</label>
@@ -68,7 +70,14 @@
                 <input matInput type="number" [id]="id + '-marginPercentage'" name="marginPercentage" [defaultValue]="item().marginPercentage" (change)="onMarginPercentageChange($event)" (input)="onMarginPercentageChange($event)" required>
             </mat-form-field>
         </div>
+        <div class="field">
+            <label [for]="id + '-reorderPoint'" i18n>Reorder point</label>
+            <mat-form-field>
+                <input matInput type="number" [id]="id + '-reorderPoint'" name="reorderPoint" min="0" step="1" [defaultValue]="item().reorderPoint ?? ''" (input)="onReorderPointChange($event)" [attr.aria-describedby]="id + '-reorderPoint-hint'">
+            </mat-form-field>
+        </div>
     </div>
+    <span class="field-hint" [id]="id + '-reorderPoint-hint'" i18n>At or under the reorder point, the item shows as low. Leave it empty to never show it low.</span>
     <div class="item__links">
         @if (uuid() && inventoryId()) {
             <a [routerLink]="['/inventories', inventoryId(), 'history']" [queryParams]="{ sku: uuid() }" i18n>History of this item</a>

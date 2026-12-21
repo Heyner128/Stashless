@@ -7,6 +7,8 @@ export type Item = {
   name: string;
   options: Record<string, string>;
   quantity: number;
+  /** At or under it the stock is low; empty: never low. */
+  reorderPoint?: number | null;
 }
 
 

@@ -207,6 +207,7 @@ class InventoryService(
         name = sku.name,
         options = SKUService.selectionsByName(sku, optionNames),
         quantity = quantity,
+        reorderPoint = sku.reorderPoint,
       )
 
     private fun toSkuInput(item: InventoryItemInputDto) =
@@ -216,6 +217,7 @@ class InventoryService(
         marginPercentage = item.marginPercentage
         name = item.name
         options = item.options
+        reorderPoint = item.reorderPoint
       }
   }
 }
