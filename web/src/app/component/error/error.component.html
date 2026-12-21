@@ -1,17 +1,29 @@
 <section class="card error" role="alert">
     @if (notFound) {
         <h1 i18n>Page not found</h1>
-        <p i18n>This page doesn’t exist, or what it showed was deleted.</p>
-        <div class="card__footer">
-            <a class="error__home" routerLink="/" i18n>Go to Home</a>
-            <button matButton="filled" type="button" (click)="back()" i18n>Go back</button>
-        </div>
+        <p i18n>Nothing lives at this address. It may have been deleted, or the link has a typo.</p>
     } @else {
-        <h1 i18n>Something went wrong</h1>
-        <p i18n>This page couldn’t load. Try again in a moment.</p>
-        <div class="card__footer">
-            <a class="error__home" routerLink="/" i18n>Go to Home</a>
-            <button matButton="filled" type="button" (click)="retry()" i18n>Try again</button>
-        </div>
+        <h1 i18n>This page couldn’t load</h1>
+        <p i18n>Something went wrong on our side. Nothing was changed.</p>
     }
+    <dl class="details">
+        <dt i18n>Address</dt>
+        <dd class="details__code">{{ address }}</dd>
+        <dt i18n>What</dt>
+        <dd>{{ what }}</dd>
+        <dt i18n>When</dt>
+        <dd>{{ time | date: 'd MMM, HH:mm' }}</dd>
+    </dl>
+    @if (!notFound) {
+        <p class="field-hint" aria-live="off" i18n>Trying again by itself in {secondsLeft(), plural, =1 {1 second} other {{{ secondsLeft() }} seconds}}.</p>
+    }
+    <div class="card__footer">
+        <button class="link-button error__copy" type="button" (click)="copyDetails()" i18n>Copy details</button>
+        <a matButton="outlined" routerLink="/" i18n>Go to Home</a>
+        @if (notFound) {
+            <button matButton="filled" type="button" (click)="back()" i18n>Go back</button>
+        } @else {
+            <button matButton="filled" type="button" (click)="retry()" i18n>Try now</button>
+        }
+    </div>
 </section>

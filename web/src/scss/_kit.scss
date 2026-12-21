@@ -262,6 +262,33 @@
     }
 }
 
+// Facts about something, label beside value, in a grey framed block inside a card (the error page's
+// address, what happened and when). A <dl> of dt/dd pairs; .details__code for a URL or code.
+.details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--size-xxsmall) var(--size-small);
+    margin: 0;
+    padding: var(--size-small);
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background-color: $color-canvas-subtle;
+    font-size: 13px;
+
+    dt {
+        color: $color-ink-muted;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.details__code {
+    font-family: $font-mono;
+}
+
 // A button that reads as a link.
 .link-button {
     padding: 0;
