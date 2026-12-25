@@ -104,11 +104,10 @@ class DemoAccountService(
       listOf("S" to "Black", "M" to "Black", "L" to "Black", "M" to "White", "L" to "White").map {
         (s, c) ->
         skuRepository.save(
-          SKU(shirt.id!!, "TSHIRT-$s-${c.uppercase()}", BigDecimal("6.50"), 120, reorderPoint = 10)
-            .apply {
-              select(size, s)
-              select(colour, c)
-            }
+          SKU(shirt.id!!, "TSHIRT-$s-${c.uppercase()}", BigDecimal("6.50"), 120).apply {
+            select(size, s)
+            select(colour, c)
+          }
         )
       }
 
@@ -118,7 +117,7 @@ class DemoAccountService(
     val mugs =
       listOf("Green", "Cream").map { c ->
         skuRepository.save(
-          SKU(mug.id!!, "MUG-${c.uppercase()}", BigDecimal("3.20"), 150, reorderPoint = 15).apply {
+          SKU(mug.id!!, "MUG-${c.uppercase()}", BigDecimal("3.20"), 150).apply {
             select(mugColour, c)
           }
         )
@@ -126,23 +125,21 @@ class DemoAccountService(
 
     val notebook =
       productRepository.save(Product(userId, "Dot grid notebook", "A5, 120 pages", "Paperhouse"))
-    val notebookSku =
-      skuRepository.save(
-        SKU(notebook.id!!, "NOTEBOOK-A5", BigDecimal("2.80"), 200, reorderPoint = 20)
-      )
+    val notebookSku = skuRepository.save(SKU(notebook.id!!, "NOTEBOOK-A5", BigDecimal("2.80"), 200))
 
     val warehouse = inventoryRepository.save(Inventory(userId, "Warehouse", "Main stock"))
     val shop = inventoryRepository.save(Inventory(userId, "Shop", "Front of store"))
+    // The warehouse reorders at twice the shop's reorder point: each inventory sets its own.
     val stock =
       listOf(
-        shirts.mapIndexed { i, sku -> Triple(warehouse, sku, 40 + i * 12) },
-        mugs.map { Triple(warehouse, it, 60) },
+        shirts.mapIndexed { i, sku -> Stocked(warehouse, sku, 40 + i * 12, 20) },
+        mugs.map { Stocked(warehouse, it, 60, 30) },
         listOf(
-          Triple(warehouse, notebookSku, 150),
-          Triple(shop, shirts[1], 6),
-          Triple(shop, shirts[3], 3),
-          Triple(shop, mugs[0], 12),
-          Triple(shop, notebookSku, 0),
+          Stocked(warehouse, notebookSku, 150, 40),
+          Stocked(shop, shirts[1], 6, 10),
+          Stocked(shop, shirts[3], 3, 10),
+          Stocked(shop, mugs[0], 12, 15),
+          Stocked(shop, notebookSku, 0, 20),
         ),
         moreSampleItems(userId).flatMapIndexed { i, (sku, reorderPoint) ->
           // Plenty in the warehouse except every 7th item; the shop has two in three items, a mix
@@ -150,19 +147,29 @@ class DemoAccountService(
           val inWarehouse = if (i % 7 == 3) reorderPoint / 2 else reorderPoint * 3 + (i * 17) % 40
           val inShop = listOf(reorderPoint + 8, reorderPoint - 2, reorderPoint * 2, 0, reorderPoint)
           listOfNotNull(
-            Triple(warehouse, sku, inWarehouse),
-            if (i % 3 == 2) null else Triple(shop, sku, inShop[i % inShop.size].coerceAtLeast(0)),
+            Stocked(warehouse, sku, inWarehouse, reorderPoint * 2),
+            if (i % 3 == 2) null
+            else Stocked(shop, sku, inShop[i % inShop.size].coerceAtLeast(0), reorderPoint),
           )
         },
       )
     movementRepository.saveAll(
-      stock.flatten().flatMapIndexed { i, (inventory, sku, quantity) ->
-        sampleHistory(inventory, sku, quantity, user.username, now, i)
+      stock.flatten().flatMapIndexed { i, (inventory, sku, quantity, reorderPoint) ->
+        sampleHistory(inventory, sku, quantity, user.username, now, i).also {
+          inventory.setReorderPoint(sku.id!!, reorderPoint)
+        }
       }
     )
   }
 
-  /** A small shop's other products, with their SKUs and each SKU's reorder point. */
+  private data class Stocked(
+    val inventory: Inventory,
+    val sku: SKU,
+    val quantity: Int,
+    val reorderPoint: Int,
+  )
+
+  /** A small shop's other products, with their SKUs and the shop's reorder point for each. */
   private fun moreSampleItems(userId: Long): List<Pair<SKU, Int>> =
     listOf(
         SampleProduct(
@@ -275,7 +282,7 @@ class DemoAccountService(
         values.map { value ->
           val name =
             listOfNotNull(sample.code, value?.uppercase()?.replace(' ', '-')).joinToString("-")
-          val sku = SKU(product.id!!, name, BigDecimal(sample.cost), 120, sample.reorderPoint)
+          val sku = SKU(product.id!!, name, BigDecimal(sample.cost), 120)
           if (option != null && value != null) sku.select(option, value)
           skuRepository.save(sku) to sample.reorderPoint
         }

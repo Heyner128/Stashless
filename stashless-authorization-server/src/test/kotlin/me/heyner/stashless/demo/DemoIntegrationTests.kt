@@ -93,7 +93,8 @@ class DemoIntegrationTests {
     assertTrue(history.size > 20)
     assertTrue(history.all { it.userId == user.id && it.createdBy == user.username })
     inventoryRepository.findByUserId(user.id!!).forEach { inventory ->
-      inventory.items.forEach { (skuId, quantity) ->
+      inventory.items.forEach { (skuId, item) ->
+        val quantity = item.quantity
         val own = history.filter { it.inventoryId == inventory.id && it.skuId == skuId }
         assertEquals(quantity, own.maxBy { it.createdAt }.quantityAfter)
         assertEquals(quantity, own.sumOf { it.change })

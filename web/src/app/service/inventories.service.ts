@@ -1,179 +1,50 @@
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { AuthenticationService } from '../../shared/service/authentication.service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { map, Observable, switchMap } from 'rxjs';
+import { AuthenticationService } from '../../shared/service/authentication.service';
 import type { Inventory } from '../model/inventory';
-import { Item, NewItem } from '../model/item';
+import type { ItemInput } from '../model/item';
 import type { MovementPage } from '../model/movement';
 
-@Injectable({
-  providedIn: "root",
-})
+/** What a form saves: the inventory and, when given, every item it holds (missing ones are removed). */
+export type InventoryInput = { name: string; description?: string; items?: ItemInput[] };
+
+@Injectable({ providedIn: 'root' })
 export class InventoriesService {
-  constructor(
-    private readonly httpClient: HttpClient,
-    private readonly authenticationService: AuthenticationService
-  ) {}
+  private readonly http = inject(HttpClient);
+  private readonly authentication = inject(AuthenticationService);
+
+  private url(path = '') {
+    return `${environment.apiBaseUrl}/users/${this.authentication.getUsername()}/inventory${path}`;
+  }
 
   getInventories(): Observable<Inventory[]> {
-    return this.httpClient.get<Inventory[]>(
-      `${
-        environment.apiBaseUrl
-      }/users/${this.authenticationService.getUsername()}/inventory`,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Inventory[]>) => {
-        return response.body || [];
-      })
-    );
+    return this.http.get<Inventory[]>(this.url());
   }
 
-  getInventory(uuid: string): Observable<Inventory> {
-    return this.httpClient.get<Inventory>(
-      `${
-        environment.apiBaseUrl
-      }/users/${this.authenticationService.getUsername()}/inventory/${uuid}`,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Inventory>) => {
-        return response.body || {} as Inventory;
-      })
-    );
+  getInventory(id: string): Observable<Inventory> {
+    return this.http.get<Inventory>(this.url(`/${id}`));
   }
 
-  createInventory(inventory: {
-    name: string,
-    description?: string
-  }): Observable<Inventory> {
-    return this.httpClient.post<Inventory>(
-      `${
-        environment.apiBaseUrl
-      }/users/${this.authenticationService.getUsername()}/inventory`,
-      inventory,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Inventory>) => {
-        return response.body || {} as Inventory;
-      })
-    );
+  /** Creates the inventory with its items in one request: all or nothing. */
+  createInventory(inventory: InventoryInput): Observable<Inventory> {
+    return this.http.post<Inventory>(this.url(), inventory);
   }
 
-  updateInventory(
-    uuid: string,
-    inventory: {
-      name: string,
-      description?: string
-    }  
-  ): Observable<Inventory> {
-    return this.httpClient.put<Inventory>(
-      `${
-        environment.apiBaseUrl
-      }/users/${this.authenticationService.getUsername()}/inventory/${uuid}`,
-      inventory,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Inventory>) => {
-        return response.body || {} as Inventory;
-      })
-    );
+  /** Saves the inventory with its items in one request: all or nothing. */
+  updateInventory(id: string, inventory: InventoryInput): Observable<Inventory> {
+    return this.http.put<Inventory>(this.url(`/${id}`), inventory);
   }
 
-  deleteInventory(
-    uuid: string
-  ): Observable<{}> {
-    return this.httpClient.delete<{}>(
-      `${
-        environment.apiBaseUrl
-      }/users/${this.authenticationService.getUsername()}/inventory/${uuid}`,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map(() => ({})),
-    );
+  deleteInventory(id: string): Observable<unknown> {
+    return this.http.delete(this.url(`/${id}`));
   }
 
   /** The inventory's stock history, newest first; only one item's when `sku` is given. */
-  getMovements(inventoryUuid: string, query: { sku?: string; page?: number } = {}): Observable<MovementPage> {
+  getMovements(id: string, query: { sku?: string; page?: number } = {}): Observable<MovementPage> {
     const params: Record<string, string | number> = { page: query.page ?? 0 };
     if (query.sku) params['sku'] = query.sku;
-    return this.httpClient.get<MovementPage>(
-      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/movements`,
-      { params },
-    );
-  }
-
-  getInventoryItems(inventoryUuid: string): Observable<Item[]> {
-    return this.httpClient.get<Item[]>(
-      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/item`,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Item[]>) => {
-        return response.body || [] as Item[];
-      })
-    );
-  }
-
-  createInventoryItem(
-    inventoryUuid: string,
-    newInventoryItem: NewItem
-  ) {
-    return this.httpClient
-      .post<Item>(
-        `${
-          environment.apiBaseUrl
-        }/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/item`,
-        newInventoryItem,
-        {
-          observe: "response",
-        }
-      )
-      .pipe(
-        map((response: HttpResponse<Item>) => {
-          return response.body || ({} as Item);
-        })
-      );
-  }
-
-  updateInventoryItem(
-    inventoryUuid: string,
-    item: Item
-  ): Observable<Item> {
-    return this.httpClient.put<Item>(
-      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/item/${item.uuid}`,
-      item,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map((response: HttpResponse<Item>) => {
-        return response.body || ({} as Item);
-      })
-    );
-  }
-
-  deleteInventoryItem(
-    inventoryUuid: string,
-    itemUuid: string
-  ): Observable<{}> {
-    return this.httpClient.delete<{}>(
-      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/inventory/${inventoryUuid}/item/${itemUuid}`,
-      {
-        observe: "response",
-      }
-    ).pipe(
-      map(() => ({}))
-    )
+    return this.http.get<MovementPage>(this.url(`/${id}/movements`), { params });
   }
 }

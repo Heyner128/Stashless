@@ -3,7 +3,7 @@
         <section class="history__section list-card">
             <div class="history__toolbar card__header">
                 <label for="sku" i18n>Item</label>
-                <app-select class="history__filter" name="sku" [objects]="items()" valueAttribute="uuid" labelAttribute="name" [defaultValue]="sku()" (select)="filter($event)" />
+                <app-select class="history__filter" name="sku" [objects]="items()" valueAttribute="skuId" labelAttribute="name" [defaultValue]="sku()" (select)="filter($event)" />
             </div>
             <table mat-table class="history__table list-table" [dataSource]="movements()?.items ?? []">
                 <ng-container matColumnDef="createdAt">

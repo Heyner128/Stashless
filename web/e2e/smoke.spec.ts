@@ -1,6 +1,6 @@
 import { expect, test, uniqueName } from './fixtures';
 
-test('sign up, log in through OIDC and create a product', async ({ page }) => {
+test('sign up, log in through OIDC, create a product with a SKU and stock it', async ({ page }) => {
   const username = uniqueName('e2e');
   const password = 'Secret@pass1';
 
@@ -35,8 +35,32 @@ test('sign up, log in through OIDC and create a product', async ({ page }) => {
   await page.getByLabel('New option name').press('Enter');
   await page.getByPlaceholder('size values').fill('M');
   await page.getByPlaceholder('size values').press('Enter');
+  // One SKU: size M, with its code and price.
+  await page.getByRole('button', { name: 'Add SKU' }).click();
+  await page.locator('mat-select#sku-0-Size').click();
+  await page.getByRole('option', { name: 'M', exact: true }).click();
+  await page.getByLabel('SKU code').fill(`SHIRT-M-${username}`);
+  await page.getByLabel('Cost price').fill('4');
   await page.getByRole('button', { name: 'Create' }).click();
 
   await expect(page).toHaveURL(/\/products$/);
   await expect(page.getByRole('cell', { name: product })).toBeVisible();
+
+  // Stock 2 of it in a new inventory, reordering at 5: home lists it as low.
+  await page.getByRole('navigation', { name: 'main-navigation' }).getByRole('link', { name: 'Inventories' }).click();
+  await page.getByRole('link', { name: 'New inventory' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').first().fill('Back room');
+  await dialog.locator('app-item-form mat-select').click();
+  await page.getByRole('option', { name: new RegExp(`SHIRT-M-${username}`) }).click();
+  await dialog.getByRole('button', { name: 'One more' }).click();
+  await dialog.getByRole('button', { name: 'One more' }).click();
+  await dialog.getByLabel('Reorder point').fill('5');
+  await dialog.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByText('Created Back room')).toBeVisible();
+
+  await page.locator('.header__logo').click();
+  const row = page.getByRole('table', { name: 'Items' }).getByRole('row').filter({ hasText: `SHIRT-M-${username}` });
+  await expect(row).toContainText('Back room');
+  await expect(row).toContainText('Low');
 });

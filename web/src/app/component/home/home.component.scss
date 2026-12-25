@@ -1,13 +1,10 @@
 @use 'variables' as *;
 
-// Cards in a grid; one column on phones.
-.home__grid {
+// First run: the two places to start, side by side.
+.home__start {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: var(--size-medium);
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 .home__tabs {
@@ -15,7 +12,6 @@
 }
 
 .home__tile {
-    height: 100%;
     color: $color-ink;
     text-decoration: none;
 
@@ -24,50 +20,55 @@
     }
 }
 
-.home__top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--size-xsmall);
-}
-
-.home__icon {
+.home__icon,
+.home__description,
+.home__point {
     color: $color-ink-muted;
 }
 
-.home__title {
+.home__title,
+.home__name {
     font-weight: 600;
+}
+
+.home__name {
+    color: inherit;
+    text-decoration: none;
     overflow-wrap: anywhere;
 }
 
-.home__description {
-    color: $color-ink-muted;
-}
-
-.home__state {
-    flex: none;
-    font-size: 13px;
+.home__count {
     font-weight: 600;
 }
 
-.home__state--out,
-.home__count--out {
-    color: $color-danger;
-}
-
-.home__state--low,
 .home__count--low {
     color: $color-warning;
 }
 
-.home__count {
-    margin-top: auto;
-    padding-top: var(--size-xxsmall);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+// Under the name: the variant and, on narrow screens, the inventory.
+.home__sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--size-xxsmall);
+    font-size: 13px;
+    color: $color-ink-muted;
 }
 
-.home__empty {
-    color: $color-ink-muted;
-    text-align: center;
+.home__inventory-sub {
+    display: none;
+}
+
+span + .home__inventory-sub::before {
+    content: '·';
+    margin-right: var(--size-xxsmall);
+}
+
+@media (max-width: $breakpoint-md) {
+    .home__table .mat-column-inventory {
+        display: none;
+    }
+
+    .home__inventory-sub {
+        display: inline;
+    }
 }

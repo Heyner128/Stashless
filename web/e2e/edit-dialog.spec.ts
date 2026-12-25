@@ -5,7 +5,7 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
   // The demo opens on a first visit, with sample inventories.
   await page.goto('/');
   await page.getByRole('navigation', { name: 'main-navigation' }).getByRole('link', { name: 'Inventories' }).click();
-  await page.getByRole('cell', { name: DEMO.warehouse }).click();
+  await page.locator('.inventories__table').getByRole('cell', { name: DEMO.warehouse }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: DEMO.warehouse, level: 1 })).toBeVisible();
@@ -20,7 +20,7 @@ test('editing opens over the list in a dialog that keeps its own URL', async ({ 
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/inventories$/);
 
-  await page.getByRole('cell', { name: DEMO.warehouse }).click();
+  await page.locator('.inventories__table').getByRole('cell', { name: DEMO.warehouse }).click();
   await dialog.getByRole('link', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/inventories$/);

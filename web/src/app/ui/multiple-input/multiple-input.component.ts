@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, input, InputS
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 
-/** Free-text values as removable Material chips. Edits the given array in place. */
+/** Free-text values as removable Material chips; bind `[(values)]`. */
 @Component({
   selector: 'app-multiple-input',
   imports: [MatChipsModule, MatIconModule],
@@ -32,7 +32,7 @@ export class MultiInputComponent {
   addValue() {
     const value = this.currentInput().trim();
     if (!value || this.values().includes(value)) return;
-    this.values().push(value);
+    this.values.set([...this.values(), value]);
     this.currentInput.set('');
     const inputElement = this.inputElement();
     if (inputElement) {
@@ -41,9 +41,6 @@ export class MultiInputComponent {
   }
 
   removeValue(value: string) {
-    const index = this.values().indexOf(value);
-    if (index > -1) {
-      this.values().splice(index, 1);
-    }
+    this.values.set(this.values().filter((other) => other !== value));
   }
 }

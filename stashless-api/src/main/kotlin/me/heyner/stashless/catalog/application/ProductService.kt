@@ -3,6 +3,7 @@ package me.heyner.stashless.catalog.application
 import java.util.UUID
 import me.heyner.stashless.catalog.application.dto.ProductInputDto
 import me.heyner.stashless.catalog.application.dto.ProductOutputDto
+import me.heyner.stashless.catalog.domain.Option
 import me.heyner.stashless.catalog.domain.OptionRepository
 import me.heyner.stashless.catalog.domain.Product
 import me.heyner.stashless.catalog.domain.ProductRepository
@@ -22,6 +23,7 @@ class ProductService(
   private val optionRepository: OptionRepository,
   private val skuRepository: SKURepository,
   private val inventoryRepository: InventoryRepository,
+  private val skuService: SKUService,
   private val userService: UserService,
   private val catalogMapper: CatalogMapper,
 ) {
@@ -35,7 +37,9 @@ class ProductService(
       skuRepository.findByProductIdIn(products.map { it.id!! }).groupBy { it.productId }
     val onHandBySku = HashMap<UUID, Int>()
     inventoryRepository.findByUserId(userId).forEach { inventory ->
-      inventory.items.forEach { (skuId, quantity) -> onHandBySku.merge(skuId, quantity, Int::plus) }
+      inventory.items.forEach { (skuId, item) ->
+        onHandBySku.merge(skuId, item.quantity, Int::plus)
+      }
     }
     return products.map { product ->
       val skus = skusByProduct[product.id].orEmpty()
@@ -46,27 +50,33 @@ class ProductService(
     }
   }
 
+  /** Creates the product with its options and SKUs, all or nothing. */
   fun createProduct(username: String, productDto: ProductInputDto): ProductOutputDto {
     val product =
-      Product(
-        userService.idOf(username),
-        productDto.name,
-        productDto.description,
-        productDto.brand,
+      productRepository.save(
+        Product(
+          userService.idOf(username),
+          productDto.name,
+          productDto.description,
+          productDto.brand,
+        )
       )
-    val savedProduct = productRepository.save(product)
+    saveContents(product.id!!, productDto)
     logger.info("{} Product successfully created", product.name)
-    return catalogMapper.toDto(savedProduct)
+    return withContents(product)
   }
 
+  /** The product with its options and SKUs. */
   fun getProduct(username: String, uuid: UUID): ProductOutputDto =
-    catalogMapper.toDto(findOwnedProduct(username, uuid))
+    withContents(findOwnedProduct(username, uuid))
 
+  /** Changes the product and, when given, its options and SKUs, all or nothing. */
   fun updateProduct(username: String, uuid: UUID, productDto: ProductInputDto): ProductOutputDto {
     val product = findOwnedProduct(username, uuid)
     product.update(productDto.name, productDto.description, productDto.brand)
+    saveContents(uuid, productDto)
     logger.info("{} Product successfully updated", product.name)
-    return catalogMapper.toDto(productRepository.save(product))
+    return withContents(productRepository.save(product))
   }
 
   /**
@@ -86,6 +96,40 @@ class ProductService(
     productRepository.delete(product)
     logger.info("{} Product successfully deleted", uuid)
   }
+
+  /**
+   * Options matched by name (same name → values replaced, absent → deleted, new → created), then
+   * SKUs. Without SKUs in the request, choices of options or values that are gone are dropped.
+   */
+  private fun saveContents(productId: UUID, dto: ProductInputDto) {
+    val options =
+      dto.options?.let { optionDtos ->
+        val existing =
+          optionRepository.findByProductId(productId).associateByTo(HashMap()) { it.name }
+        val saved = optionDtos.map {
+          val values = it.values.orEmpty()
+          optionRepository.save(
+            existing.remove(it.name)?.apply { replaceValues(values) }
+              ?: Option(productId, it.name, values)
+          )
+        }
+        optionRepository.deleteAll(existing.values)
+        saved
+      } ?: optionRepository.findByProductId(productId)
+    val skus = dto.skus
+    if (skus != null) skuService.replaceSkus(productId, options, skus)
+    else if (dto.options != null) {
+      skuRepository.saveAll(
+        skuRepository.findByProductId(productId).onEach { it.retainValidSelections(options) }
+      )
+    }
+  }
+
+  private fun withContents(product: Product): ProductOutputDto =
+    catalogMapper.toDto(product).apply {
+      options = optionRepository.findByProductId(product.id!!).map { catalogMapper.toDto(it) }
+      skus = skuService.toDtos(skuRepository.findByProductId(product.id!!))
+    }
 
   /**
    * Loads a product only if it belongs to [username]; a foreign id is "not found".

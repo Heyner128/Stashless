@@ -40,8 +40,7 @@ describe('InventoryHistoryComponent', () => {
     service = TestBed.inject(InventoriesService);
     router = TestBed.inject(Router);
     vi.spyOn(TestBed.inject(AuthenticationService), 'isAuthenticated').mockReturnValue(true);
-    vi.spyOn(service, 'getInventory').mockReturnValue(of({ id: 'inv', name: 'Warehouse' } as Inventory));
-    vi.spyOn(service, 'getInventoryItems').mockReturnValue(of([{ uuid: 's1', name: 'Shirt, M' } as Item]));
+    vi.spyOn(service, 'getInventory').mockReturnValue(of({ id: 'inv', name: 'Warehouse', items: [{ skuId: 's1', name: 'Shirt, M' } as Item] } as Inventory));
     harness = await RouterTestingHarness.create();
   });
 

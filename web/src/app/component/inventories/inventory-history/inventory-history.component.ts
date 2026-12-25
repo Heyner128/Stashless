@@ -38,10 +38,10 @@ export class InventoryHistoryComponent implements OnInit {
   inventoryName = signal('');
   heading = computed(() => $localize`History · ${this.inventoryName()}:name:`);
   /** The filter: "All items" first, then the items stocked today. */
-  items = signal<{ uuid: string; name: string }[]>([]);
+  items = signal<{ skuId: string; name: string }[]>([]);
   sku = signal('');
   /** The filtered item's name, '' for all items. */
-  skuName = computed(() => (this.sku() && this.items().find((item) => item.uuid === this.sku())?.name) || '');
+  skuName = computed(() => (this.sku() && this.items().find((item) => item.skuId === this.sku())?.name) || '');
   /** undefined while loading. */
   movements = signal<MovementPage | undefined>(undefined);
 
@@ -81,14 +81,14 @@ export class InventoryHistoryComponent implements OnInit {
 
   private loadInventory() {
     this.inventoriesService.getInventory(this.inventoryId).subscribe({
-      next: (inventory) => this.inventoryName.set(inventory.name),
+      next: (inventory) => {
+        this.inventoryName.set(inventory.name);
+        this.items.set([
+          { skuId: '', name: $localize`All items` },
+          ...inventory.items.map((item) => ({ skuId: item.skuId, name: item.name })),
+        ]);
+      },
       error: (error) => showErrorPage(this.router, error),
     });
-    this.inventoriesService.getInventoryItems(this.inventoryId).subscribe((items) =>
-      this.items.set([
-        { uuid: '', name: $localize`All items` },
-        ...items.map((item) => ({ uuid: item.uuid, name: item.name })),
-      ]),
-    );
   }
 }

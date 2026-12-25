@@ -5,7 +5,7 @@ test("an inventory's history records every quantity change", async ({ page }) =>
   // The demo opens on a first visit, with sample stock and a few weeks of history.
   await page.goto('/');
   await page.getByRole('navigation', { name: 'main-navigation' }).getByRole('link', { name: 'Inventories' }).click();
-  await page.getByRole('cell', { name: DEMO.warehouse }).click();
+  await page.locator('.inventories__table').getByRole('cell', { name: DEMO.warehouse }).click();
 
   await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: `History · ${DEMO.warehouse}` })).toBeVisible();
@@ -22,7 +22,7 @@ test("an inventory's history records every quantity change", async ({ page }) =>
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/inventories$/);
 
-  await page.getByRole('cell', { name: DEMO.warehouse }).click();
+  await page.locator('.inventories__table').getByRole('cell', { name: DEMO.warehouse }).click();
   await page.getByRole('link', { name: 'History', exact: true }).click();
   const newest = page.locator('tr.history__row').first();
   await expect(newest).toContainText('+5');

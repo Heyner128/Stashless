@@ -6,8 +6,6 @@ import jakarta.validation.Valid
 import java.util.UUID
 import me.heyner.stashless.inventory.application.InventoryService
 import me.heyner.stashless.inventory.application.dto.InventoryInputDto
-import me.heyner.stashless.inventory.application.dto.InventoryItemInputDto
-import me.heyner.stashless.inventory.application.dto.InventoryItemOutputDto
 import me.heyner.stashless.inventory.application.dto.InventoryOutputDto
 import me.heyner.stashless.inventory.application.dto.MovementPageDto
 import org.springframework.http.HttpStatus
@@ -29,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController
 class InventoryController(private val inventoryService: InventoryService) {
 
   @GetMapping
-  fun getMethodName(@PathVariable username: String): List<InventoryOutputDto> =
+  fun getInventories(@PathVariable username: String): List<InventoryOutputDto> =
     inventoryService.getInventoriesByUsername(username)
 
   @PostMapping
@@ -59,30 +57,6 @@ class InventoryController(private val inventoryService: InventoryService) {
     inventoryService.deleteInventory(username, inventoryUuid)
   }
 
-  @GetMapping("/{inventoryUuid}/item")
-  fun getInventoryItem(
-    @PathVariable username: String,
-    @PathVariable inventoryUuid: UUID,
-  ): List<InventoryItemOutputDto> = inventoryService.getInventoryItems(username, inventoryUuid)
-
-  @PostMapping("/{inventoryUuid}/item")
-  @ResponseStatus(HttpStatus.CREATED)
-  fun addInventoryItem(
-    @PathVariable username: String,
-    @PathVariable inventoryUuid: UUID,
-    @RequestBody @Valid inventoryItemInputDto: InventoryItemInputDto,
-  ): InventoryItemOutputDto =
-    inventoryService.addInventoryItem(username, inventoryUuid, inventoryItemInputDto)
-
-  @PutMapping("/{inventoryUuid}/item/{itemUuid}")
-  fun updateInventoryItem(
-    @PathVariable username: String,
-    @PathVariable inventoryUuid: UUID,
-    @PathVariable itemUuid: UUID,
-    @RequestBody @Valid inventoryItemInputDto: InventoryItemInputDto,
-  ): InventoryItemOutputDto =
-    inventoryService.updateInventoryItem(username, inventoryUuid, itemUuid, inventoryItemInputDto)
-
   /** The inventory's stock history, newest first; `sku` keeps one item's. */
   @GetMapping("/{inventoryUuid}/movements")
   fun getMovements(
@@ -92,14 +66,4 @@ class InventoryController(private val inventoryService: InventoryService) {
     @RequestParam(defaultValue = "0") page: Int,
     @RequestParam(defaultValue = "50") size: Int,
   ): MovementPageDto = inventoryService.getMovements(username, inventoryUuid, sku, page, size)
-
-  @DeleteMapping("/{inventoryUuid}/item/{itemUuid}")
-  @ResponseStatus(HttpStatus.NO_CONTENT)
-  fun deleteInventoryItem(
-    @PathVariable username: String,
-    @PathVariable inventoryUuid: UUID,
-    @PathVariable itemUuid: UUID,
-  ) {
-    inventoryService.deleteInventoryItem(username, inventoryUuid, itemUuid)
-  }
 }

@@ -39,7 +39,7 @@ flowchart LR
 |---|---|
 | **web** | Serves the Angular single-page app, rendered on the server first (SSR) and then run in the browser. |
 | **auth** | An OpenID Connect provider. It owns accounts: signup, login pages, profile, demo accounts. It issues signed JWTs and serves its own small Angular app for the login and signup pages. |
-| **api** | The REST API for products, options, SKUs and inventories. It accepts only JWTs signed by the auth server. |
+| **api** | The REST API for products (saved with their options and SKUs) and inventories (saved with their items). It accepts only JWTs signed by the auth server. |
 | **PostgreSQL** | One database shared by both Spring apps. The schema is managed by Liquibase. |
 | **Caddy** | Routes by path, so the whole app lives on one origin: no CORS in production, and cookies stay first-party. Adds security headers. |
 
@@ -68,7 +68,7 @@ flowchart TB
         SKU
     end
     subgraph inventory["inventory"]
-        Inventory["Inventory<br/>(SKU id → quantity)"]
+        Inventory["Inventory<br/>(SKU id → item: quantity, reorder point)"]
     end
     shared["shared<br/>domain exceptions, error handling, security config"]
 
@@ -82,13 +82,14 @@ flowchart TB
 |---|---|---|
 | **identity** | `User` (+ `Authority`) | Accounts, passwords, profiles, demo accounts |
 | **catalog** | `Product`, `Option`, `SKU` | What a user sells: products, their options and values, and the SKUs (one value per option, a cost price and a margin) |
-| **inventory** | `Inventory` (+ `StockMovement`) | Where stock is: each inventory maps SKU ids to quantities, and every change to one is recorded as a movement |
+| **inventory** | `Inventory` (+ `Item`, `StockMovement`) | Where stock is: each inventory maps SKU ids to items (quantity and reorder point, which give the item's status: out of stock, low or fine), and every change to a quantity is recorded as a movement. One SKU can be an item in several inventories; removing an item never deletes the SKU (ADR-0001) |
 | **shared** | none | Domain exceptions, the problem-details error handler, CORS, localization and security configuration |
 
 Aggregates reference each other **by id, not by object**:
 - `Product.userId` and `Inventory.userId` point to the owner.
 - `SKU.productId` and `Option.productId` point to the product.
 - An inventory's items are keyed by SKU id.
+- A product is saved with its options and SKUs, and an inventory with all its items, in one request: one transaction, so a failed save changes nothing.
 
 So each aggregate loads and saves on its own, and no JPA relationship crosses a context boundary.
 

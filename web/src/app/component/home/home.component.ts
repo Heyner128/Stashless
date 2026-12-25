@@ -3,36 +3,28 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
 import { tap } from 'rxjs';
-import { Item } from '../../model/item';
+import { Item, StockStatus } from '../../model/item';
 import { InventoriesService } from '../../service/inventories.service';
 import { SegmentedComponent } from '../../ui/segmented/segmented.component';
 import { showErrorPage } from '../../../shared/util/error-page';
 
-type State = 'out' | 'low' | 'ok';
 type Tab = 'all' | 'reorder' | 'out';
 
-/** One item in one inventory, with its stock state. */
+/** One item in one inventory. */
 export interface StockEntry {
   item: Item;
   inventoryId: string;
   inventoryName: string;
-  state: State;
 }
 
-/** Out at 0, low at or under its reorder point (the item form's rule). */
-export function stateOf({ quantity, reorderPoint }: Item): State {
-  if (quantity === 0) return 'out';
-  if (reorderPoint != null && quantity <= reorderPoint) return 'low';
-  return 'ok';
-}
+const ORDER: Record<StockStatus, number> = { OUT: 0, LOW: 1, OK: 2 };
 
-const ORDER: Record<State, number> = { out: 0, low: 1, ok: 2 };
-
-/** The home page: every item as a card, what needs buying first. */
+/** The home page: a list of every item, what needs buying first. */
 @Component({
   selector: 'app-home',
-  imports: [DecimalPipe, RouterLink, MatIconModule, SegmentedComponent],
+  imports: [DecimalPipe, RouterLink, MatIconModule, MatTableModule, SegmentedComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,11 +45,11 @@ export class HomeComponent {
       ? this.inventories
           .value()
           .flatMap((inventory) =>
-            (inventory.items ?? []).map((item) => ({ item, inventoryId: inventory.id, inventoryName: inventory.name, state: stateOf(item) })),
+            (inventory.items ?? []).map((item) => ({ item, inventoryId: inventory.id, inventoryName: inventory.name })),
           )
           .sort(
             (a, b) =>
-              ORDER[a.state] - ORDER[b.state] ||
+              ORDER[a.item.status] - ORDER[b.item.status] ||
               ratio(a.item) - ratio(b.item) ||
               a.item.name.localeCompare(b.item.name),
           )
@@ -68,8 +60,8 @@ export class HomeComponent {
     const entries = this.entries() ?? [];
     return {
       all: entries.length,
-      reorder: entries.filter((e) => e.state !== 'ok').length,
-      out: entries.filter((e) => e.state === 'out').length,
+      reorder: entries.filter((e) => e.item.status !== 'OK').length,
+      out: entries.filter((e) => e.item.status === 'OUT').length,
     };
   });
 
@@ -84,8 +76,10 @@ export class HomeComponent {
 
   readonly shown = computed(() => {
     const tab = this.tab();
-    return (this.entries() ?? []).filter((e) => tab === 'all' || (tab === 'out' ? e.state === 'out' : e.state !== 'ok'));
+    return (this.entries() ?? []).filter((e) => tab === 'all' || (tab === 'out' ? e.item.status === 'OUT' : e.item.status !== 'OK'));
   });
+
+  readonly columns = ['item', 'inventory', 'stock'];
 
   variant(item: Item): string {
     return Object.values(item.options ?? {}).join(' / ');

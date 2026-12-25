@@ -1,9 +1,7 @@
 package me.heyner.stashless.inventory.application
 
 import java.util.UUID
-import me.heyner.stashless.catalog.application.ProductService
 import me.heyner.stashless.catalog.application.SKUService
-import me.heyner.stashless.catalog.application.dto.SKUInputDto
 import me.heyner.stashless.catalog.domain.SKU
 import me.heyner.stashless.catalog.domain.SKURepository
 import me.heyner.stashless.identity.application.UserService
@@ -15,8 +13,10 @@ import me.heyner.stashless.inventory.application.dto.MovementOutputDto
 import me.heyner.stashless.inventory.application.dto.MovementPageDto
 import me.heyner.stashless.inventory.domain.Inventory
 import me.heyner.stashless.inventory.domain.InventoryRepository
+import me.heyner.stashless.inventory.domain.Item
 import me.heyner.stashless.inventory.domain.MovementReason
 import me.heyner.stashless.inventory.domain.StockMovementRepository
+import me.heyner.stashless.inventory.domain.StockStatus
 import me.heyner.stashless.shared.domain.EntityNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.PageRequest
@@ -29,20 +29,25 @@ class InventoryService(
   private val inventoryRepository: InventoryRepository,
   private val skuRepository: SKURepository,
   private val skuService: SKUService,
-  private val productService: ProductService,
   private val userService: UserService,
   private val movementRepository: StockMovementRepository,
 ) {
 
-  /** A duplicate name surfaces as a `DataIntegrityViolationException` (409) on commit. */
+  /**
+   * Creates the inventory with its items, all or nothing. A duplicate name surfaces as a
+   * `DataIntegrityViolationException` (409) on commit.
+   */
   fun addInventory(username: String, inventoryInputDto: InventoryInputDto): InventoryOutputDto {
     val inventory =
-      Inventory(userService.idOf(username), inventoryInputDto.name, inventoryInputDto.description)
-    val savedInventory = inventoryRepository.save(inventory)
-    logger.info("Inventory saved: {}", savedInventory)
-    return toDto(savedInventory, emptyMap(), emptyMap())
+      inventoryRepository.save(
+        Inventory(userService.idOf(username), inventoryInputDto.name, inventoryInputDto.description)
+      )
+    inventoryInputDto.items?.let { setItems(username, inventory, it) }
+    logger.info("Inventory saved: {}", inventory)
+    return toDtos(listOf(inventory)).first()
   }
 
+  /** Changes the inventory and, when given, sets its items, all or nothing. */
   fun updateInventory(
     username: String,
     uuid: UUID,
@@ -50,69 +55,16 @@ class InventoryService(
   ): InventoryOutputDto {
     val inventory = findInventory(username, uuid)
     inventory.update(inventoryInputDto.name, inventoryInputDto.description)
+    inventoryInputDto.items?.let { setItems(username, inventory, it) }
     logger.info("Inventory updated: {}", inventory)
     return toDtos(listOf(inventoryRepository.save(inventory))).first()
   }
 
-  fun getInventoryItems(username: String, uuid: UUID): List<InventoryItemOutputDto> {
-    val inventory = findInventory(username, uuid)
-    val items = toDtos(listOf(inventory)).first().items!!
-    logger.info("Retrieved {} items from inventory {}", items.size, uuid)
-    return items
-  }
-
-  /** Creates a catalog SKU for the item and stocks it. */
-  fun addInventoryItem(
-    username: String,
-    uuid: UUID,
-    itemDto: InventoryItemInputDto,
-  ): InventoryItemOutputDto {
-    val inventory = findInventory(username, uuid)
-    val sku =
-      skuService.createSKU(
-        productService.findOwnedProduct(username, itemDto.productUuid),
-        toSkuInput(itemDto),
-      )
-    val skuId = sku.id!!
-    inventory
-      .stock(skuId, sku.name, itemDto.quantity, MovementReason.RECEIVED, username)
-      ?.let(movementRepository::save)
-    logger.info("Item {} added to inventory {}", sku.name, inventory.id)
-    return toItemDto(sku, inventory.quantityOf(skuId), skuService.optionNames(listOf(sku)))
-  }
-
-  fun updateInventoryItem(
-    username: String,
-    uuid: UUID,
-    itemUuid: UUID,
-    itemDto: InventoryItemInputDto,
-  ): InventoryItemOutputDto {
-    val inventory = findInventory(username, uuid)
-    inventory.quantityOf(itemUuid) // membership check before touching the SKU
-    val sku = skuService.updateSKU(itemUuid, toSkuInput(itemDto))
-    inventory
-      .stock(itemUuid, sku.name, itemDto.quantity, MovementReason.ADJUSTED, username)
-      ?.let(movementRepository::save)
-    logger.info("Item {} updated in inventory {}", sku.name, inventory.id)
-    return toItemDto(sku, inventory.quantityOf(itemUuid), skuService.optionNames(listOf(sku)))
-  }
-
-  /** Unstocks the item, keeping its history, and deletes its SKU. */
-  fun deleteInventoryItem(username: String, uuid: UUID, itemUuid: UUID) {
-    val inventory = findInventory(username, uuid)
-    val skuName = skuRepository.findById(itemUuid).map { it.name }.orElse("")
-    inventory.unstock(itemUuid, skuName, username)?.let(movementRepository::save)
-    skuRepository.deleteById(itemUuid)
-    logger.info("Item {} removed from inventory {}", itemUuid, inventory.id)
-  }
-
-  /** Deletes the inventory and the SKUs it stocked. */
+  /** Deletes the inventory and its history; its SKUs stay in the catalog. */
   fun deleteInventory(username: String, uuid: UUID) {
     val inventory = findInventory(username, uuid)
-    val skuIds = inventory.skuIds().toSet()
     movementRepository.deleteByInventoryId(uuid)
     inventoryRepository.delete(inventory)
-    skuRepository.deleteAllById(skuIds)
     logger.info("Inventory deleted: {}", uuid)
   }
 
@@ -158,6 +110,27 @@ class InventoryService(
     )
   }
 
+  /**
+   * Makes the inventory hold exactly [items]: new SKUs are received, changed quantities adjusted,
+   * missing items removed, each change saved as a movement.
+   */
+  private fun setItems(username: String, inventory: Inventory, items: List<InventoryItemInputDto>) {
+    val wanted = items.associateBy { it.skuId }
+    val skus = skuService.findOwnedSkus(username, wanted.keys)
+    val removed = inventory.skuIds() - wanted.keys
+    val removedNames = skuRepository.findAllById(removed).associate { it.id!! to it.name }
+    val movements =
+      removed.mapNotNull { inventory.unstock(it, removedNames[it].orEmpty(), username) } +
+        wanted.values.mapNotNull { item ->
+          val reason =
+            if (item.skuId in inventory.items) MovementReason.ADJUSTED else MovementReason.RECEIVED
+          inventory
+            .stock(item.skuId, skus.getValue(item.skuId).name, item.quantity, reason, username)
+            .also { inventory.setReorderPoint(item.skuId, item.reorderPoint) }
+        }
+    movementRepository.saveAll(movements)
+  }
+
   private fun findInventory(username: String, uuid: UUID): Inventory =
     inventoryRepository.findByIdAndUserId(uuid, userService.idOf(username))
       ?: throw EntityNotFoundException("error.inventory.notFound")
@@ -182,8 +155,8 @@ class InventoryService(
       optionNames: Map<UUID, String>,
     ): InventoryOutputDto {
       val items =
-        inventory.items.mapNotNull { (skuId, quantity) ->
-          skus[skuId]?.let { toItemDto(it, quantity, optionNames) }
+        inventory.items.mapNotNull { (skuId, item) ->
+          skus[skuId]?.let { toItemDto(it, item, optionNames) }
         }
       return InventoryOutputDto(
         id = inventory.id,
@@ -192,32 +165,23 @@ class InventoryService(
         items = items,
         itemCount = items.size,
         onHand = items.sumOf { it.quantity },
-        outOfStock = items.count { it.quantity <= 0 },
+        outOfStock = items.count { it.status == StockStatus.OUT },
         createdAt = inventory.createdAt,
         updatedAt = inventory.updatedAt,
       )
     }
 
-    private fun toItemDto(sku: SKU, quantity: Int, optionNames: Map<UUID, String>) =
+    private fun toItemDto(sku: SKU, item: Item, optionNames: Map<UUID, String>) =
       InventoryItemOutputDto(
-        uuid = sku.id,
+        skuId = sku.id,
         productUuid = sku.productId,
-        costPrice = sku.costPrice,
-        marginPercentage = sku.marginPercentage,
         name = sku.name,
         options = SKUService.selectionsByName(sku, optionNames),
-        quantity = quantity,
-        reorderPoint = sku.reorderPoint,
+        costPrice = sku.costPrice,
+        marginPercentage = sku.marginPercentage,
+        quantity = item.quantity,
+        reorderPoint = item.reorderPoint,
+        status = item.status,
       )
-
-    private fun toSkuInput(item: InventoryItemInputDto) =
-      SKUInputDto().apply {
-        productUuid = item.productUuid
-        costPrice = item.costPrice
-        marginPercentage = item.marginPercentage
-        name = item.name
-        options = item.options
-        reorderPoint = item.reorderPoint
-      }
   }
 }

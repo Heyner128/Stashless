@@ -1,6 +1,6 @@
 @use 'variables' as *;
 
-// Shared by the create and edit product dialogs.
+// The product dialog (create and edit).
 
 // One option per row: its name, then its values.
 .options-form__row {
@@ -31,4 +31,20 @@
 
 .options-form__add {
     flex: none;
+}
+
+// One SKU per row: its choices, code and price, then Remove.
+.skus-form__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--size-xxsmall);
+}
+
+.skus-form__code {
+    font-family: $font-mono;
+}
+
+.skus-form__remove {
+    align-self: flex-end;
 }

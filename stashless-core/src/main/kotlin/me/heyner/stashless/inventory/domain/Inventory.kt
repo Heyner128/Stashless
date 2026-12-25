@@ -24,8 +24,8 @@ import org.hibernate.annotations.FetchMode
 import org.hibernate.annotations.UpdateTimestamp
 
 /**
- * Aggregate root of the inventory context: a user's stock, as catalog SKU id → quantity. SKUs and
- * the owner are referenced by id only.
+ * Aggregate root of the inventory context: a place holding stock, as catalog SKU id → [Item]
+ * (quantity and reorder point). SKUs and the owner are referenced by id only.
  */
 @Entity
 @Table(uniqueConstraints = [UniqueConstraint(columnNames = ["user_id", "name"])])
@@ -46,8 +46,7 @@ class Inventory(ownerId: Long, name: String, description: String?) {
   @Fetch(FetchMode.SUBSELECT)
   @CollectionTable(name = "inventory_items", joinColumns = [JoinColumn(name = "inventory_id")])
   @MapKeyColumn(name = "sku_id")
-  @Column(name = "quantity", nullable = false)
-  private var _items: MutableMap<UUID, Int> = HashMap()
+  private var _items: MutableMap<UUID, Item> = HashMap()
 
   @Column(name = "user_id", nullable = false)
   var userId: Long = ownerId
@@ -61,8 +60,8 @@ class Inventory(ownerId: Long, name: String, description: String?) {
   var updatedAt: Date? = null
     protected set
 
-  /** SKU id → quantity. */
-  val items: Map<UUID, Int>
+  /** SKU id → item. */
+  val items: Map<UUID, Item>
     get() = Collections.unmodifiableMap(_items)
 
   /** Partial update: `null` arguments leave the field unchanged. */
@@ -75,7 +74,8 @@ class Inventory(ownerId: Long, name: String, description: String?) {
 
   /**
    * Adds the SKU or sets its quantity, the only way to change one: the change is returned as a
-   * movement for the caller to save, or `null` when the quantity stays the same.
+   * movement for the caller to save, or `null` when the quantity stays the same. A new item has no
+   * reorder point; an existing one keeps its own.
    */
   fun stock(
     skuId: UUID,
@@ -85,19 +85,21 @@ class Inventory(ownerId: Long, name: String, description: String?) {
     by: String,
     at: Instant = Instant.now(),
   ): StockMovement? {
-    require(quantity >= 0) { "A quantity can't be negative" }
-    val change = quantity - (_items[skuId] ?: 0)
-    _items[skuId] = quantity
+    val current = _items[skuId]
+    val change = quantity - (current?.quantity ?: 0)
+    _items[skuId] = Item(quantity, current?.reorderPoint)
     return if (change == 0) null else movement(skuId, skuName, change, quantity, reason, by, at)
   }
 
   /**
-   * Quantity stocked for the SKU.
+   * Sets the item's reorder point; `null`: never low.
    *
    * @throws EntityNotFoundException if the SKU is not stocked here
    */
-  fun quantityOf(skuId: UUID): Int =
-    _items[skuId] ?: throw EntityNotFoundException("error.inventory.itemNotFound")
+  fun setReorderPoint(skuId: UUID, reorderPoint: Int?) {
+    val item = _items[skuId] ?: throw EntityNotFoundException("error.inventory.itemNotFound")
+    _items[skuId] = Item(item.quantity, reorderPoint)
+  }
 
   /**
    * Removes the SKU from this inventory.
@@ -107,7 +109,8 @@ class Inventory(ownerId: Long, name: String, description: String?) {
    */
   fun unstock(skuId: UUID, skuName: String, by: String): StockMovement? {
     val quantity =
-      _items.remove(skuId) ?: throw EntityNotFoundException("error.inventory.itemNotFound")
+      _items.remove(skuId)?.quantity
+        ?: throw EntityNotFoundException("error.inventory.itemNotFound")
     return if (quantity == 0) null
     else movement(skuId, skuName, -quantity, 0, MovementReason.REMOVED, by, Instant.now())
   }

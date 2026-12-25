@@ -1,27 +1,28 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, model, OnInit, output, signal, WritableSignal } from '@angular/core';
-import { SelectComponent } from "../../../ui/select/select.component";
-import { DisclosureRowComponent } from "../../../ui/disclosure-row/disclosure-row.component";
-import { StepperComponent } from "../../../ui/stepper/stepper.component";
-import { OptionsService } from '../../../service/options.service';
-import { ProductsService } from '../../../service/products.service';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, model, OnInit, output, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { SelectComponent } from '../../../ui/select/select.component';
+import { DisclosureRowComponent } from '../../../ui/disclosure-row/disclosure-row.component';
+import { StepperComponent } from '../../../ui/stepper/stepper.component';
 import { SelectOption } from '../../../model/selectOption';
-import { Option } from '../../../model/option';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { ReactiveFormsModule } from '@angular/forms';
-import { Item, NewItem } from '../../../model/item';
-import { map, of } from 'rxjs';
-import { ActivatedRoute, RouterLink } from "@angular/router";
-import { MatButtonModule } from "@angular/material/button";
-import { MatIconModule } from "@angular/material/icon";
-import { MatInputModule } from "@angular/material/input";
+import { Item } from '../../../model/item';
+import { Sku } from '../../../model/sku';
 
 let nextId = 0;
 
+/** An item while it's edited: a new one has no SKU until one is picked. */
+export type ItemRow = Partial<Item> & { quantity: number };
+
+/** "White / M" */
+export const variantOf = (options?: Record<string, string>) => Object.values(options ?? {}).join(' / ');
+
+/** One item of an inventory form: its SKU (picked once), quantity and reorder point. */
 @Component({
-  selector: "app-item-form",
-  imports: [SelectComponent, DisclosureRowComponent, StepperComponent, ReactiveFormsModule, RouterLink, MatButtonModule, MatIconModule, MatInputModule],
-  templateUrl: "./item-form.component.html",
-  styleUrl: "./item-form.component.scss",
+  selector: 'app-item-form',
+  imports: [SelectComponent, DisclosureRowComponent, StepperComponent, RouterLink, MatButtonModule, MatInputModule],
+  templateUrl: './item-form.component.html',
+  styleUrl: './item-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.item--open]': 'open()' },
 })
@@ -32,36 +33,9 @@ export class ItemFormComponent implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  products = rxResource({
-    stream: () => this.productsService.getProducts(),
-    defaultValue: [],
-  });
-
-  item = model<NewItem>(
-    {} as NewItem
-  );
-
-  options = rxResource({
-    stream: () => {
-      if (!this.item().productUuid) {
-        return of([]);
-      }
-      return this.optionsService
-        .getOptions(this.item().productUuid)
-        .pipe(map((options: Option[]) => {
-          return options.map((option) => ({
-            ...option,
-            values: option.values.map((value) => ({
-              id: value.concat(option.id ?? ''),
-              optionId: option.id,
-              value: value
-            }))
-          }))
-        }))
-    },
-    defaultValue: []
-  });
-
+  item = model.required<ItemRow>();
+  /** The SKUs this item can pick: the catalog's, less those other items already hold. */
+  skus = input<Sku[]>([]);
   /** The inventory, for the link to this item's history. */
   inventoryId = input<string>();
   /** Asks the inventory form to remove this item. */
@@ -70,66 +44,33 @@ export class ItemFormComponent implements OnInit {
   /** Opened to show everything but the quantity; a new item starts open. */
   open = signal(false);
   readonly newItemLabel = $localize`New item`;
-  uuid = computed(() => (this.item() as Partial<Item>).uuid);
-  /** Out at 0, low at or under its reorder point, otherwise nothing to show. */
-  state = computed(() => {
-    const { quantity, reorderPoint } = this.item();
-    if (quantity === 0) return 'out';
-    if (reorderPoint != null && quantity <= reorderPoint) return 'low';
-    return undefined;
-  });
-  /** Its option values, e.g. "White / M". */
-  variant = computed(() => Object.values(this.item().options ?? {}).join(' / '));
-
-  statusMessage: WritableSignal<string | undefined> = signal(undefined)
+  /** Saved items keep their SKU; only a new one picks it. */
+  saved = computed(() => !!this.item().status);
+  variant = computed(() => variantOf(this.item().options));
+  choices = computed(() =>
+    this.skus().map((sku) => ({
+      id: sku.id,
+      label: [sku.productName, variantOf(sku.options), sku.name].filter(Boolean).join(' · '),
+    })),
+  );
 
   ngOnInit(): void {
-    if (!this.uuid()) this.open.set(true);
-    // Opened from the home page (?item=<uuid>): show this item.
-    if (this.uuid() && this.route.snapshot.queryParamMap.get('item') === this.uuid()) {
+    if (!this.saved()) this.open.set(true);
+    // Opened from the home page (?item=<SKU id>): show this item.
+    if (this.saved() && this.route.snapshot.queryParamMap.get('item') === this.item().skuId) {
       this.open.set(true);
       afterNextRender(() => this.host.nativeElement.scrollIntoView?.({ block: 'center' }), { injector: this.injector });
     }
   }
 
   setQuantity(quantity: number | undefined) {
-    this.item.update((item) => ({ ...item, quantity: quantity as number }));
+    this.item.update((item) => ({ ...item, quantity: quantity ?? 0 }));
   }
 
-  constructor(
-    private readonly productsService: ProductsService,
-    private readonly optionsService: OptionsService
-  ) {}
-
-  getDefaultOptionValue(option: Omit<Option, 'values'> & {values: {id: string, value: string, optionId: string | undefined}[]}): string | undefined {
-    if(!this.item()?.options) return;
-    return Object.entries(this.item().options).find(([name, _]) => (
-      name === option.name
-    ))?.at(1)?.concat(option.id ?? '')
-  }
-
-  onNameChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.item.update((item) => ({
-      ...item,
-      name: inputElement.value,
-    }))
-  }
-
-  onCostPriceChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.item.update((item) => ({
-      ...item,
-      costPrice: parseFloat(inputElement.value),
-    }));
-  }
-
-  onMarginPercentageChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.item.update((item) => ({
-      ...item,
-      marginPercentage: parseFloat(inputElement.value),
-    }));
+  selectSku({ value }: SelectOption) {
+    const sku = this.skus().find((s) => s.id === value);
+    if (!sku) return;
+    this.item.update((item) => ({ ...item, skuId: sku.id, name: sku.name, options: sku.options, productUuid: sku.productUuid }));
   }
 
   /** An empty field clears the reorder point. */
@@ -137,52 +78,4 @@ export class ItemFormComponent implements OnInit {
     const value = (event.target as HTMLInputElement).value;
     this.item.update((item) => ({ ...item, reorderPoint: value === '' ? null : parseInt(value, 10) }));
   }
-
-  refreshProducts() {
-    this.products.reload()
-  }
-
-  selectProduct(selectedProductOption: SelectOption) {
-    const productUuid = selectedProductOption.value;
-    this.item.update((item) => ({
-      ...item,
-      productUuid: productUuid.toString(),
-    }));
-    this.optionsService
-      .getOptions(productUuid.toString())
-      .pipe(
-        map((options: Option[]) => {
-          return options.map((option) => ({
-            ...option,
-            values: option.values.map((value) => ({
-              id: value.concat(option.id ?? ""),
-              optionId: option.id,
-              value: value,
-            })),
-          }));
-        })
-      )
-      .subscribe({
-        next: (options) => {
-          this.options.set(options);
-        },
-        error: (error: Error) => this.statusMessage.set(error.message),
-      });
-  }
-
-  selectOption(selectedOption: SelectOption) {
-    const option = this.options.value().find(
-      (opt) => selectedOption.value.toString().includes(opt.id!) 
-    );
-    if (option) {
-      this.item.update((item) => ({
-        ...item,
-        options: {
-          ...item.options,
-          [option.name]: selectedOption.text,
-        },
-      }));
-    }
-  }
 }
-

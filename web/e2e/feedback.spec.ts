@@ -25,7 +25,7 @@ test('forms show errors under fields, ask before losing changes or deleting, and
   await confirm.getByRole('button', { name: 'Discard' }).click();
   await expect(page).toHaveURL(/\/inventories$/);
 
-  // Creating and saving say so. (No items: the demo's inventories share SKUs, which can't be deleted.)
+  // Creating and saving say so.
   await page.getByRole('link', { name: 'New inventory' }).click();
   await dialog.getByLabel('Name').first().fill('Back room');
   await dialog.getByRole('button', { name: 'Remove item' }).click();

@@ -1,0 +1,19 @@
+databaseChangeLog:
+  # The reorder point belongs to the item (a SKU in one inventory), not to the SKU: see ADR-0001.
+  - changeSet:
+      id: item-reorder-point
+      author: heyner
+      changes:
+        - addColumn:
+            tableName: inventory_items
+            columns:
+              - column:
+                  name: reorder_point
+                  type: INTEGER
+        - sql:
+            sql: >
+              UPDATE inventory_items SET reorder_point =
+              (SELECT s.reorder_point FROM sku s WHERE s.id = inventory_items.sku_id)
+        - dropColumn:
+            tableName: sku
+            columnName: reorder_point

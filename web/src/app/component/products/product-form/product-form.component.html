@@ -1,0 +1,117 @@
+<form class="product-form" [formGroup]="form" (submit)="save()" (keydown.enter)="$any($event.target).tagName === 'INPUT' && $event.preventDefault()" appValidate>
+    <app-dialog-layout [heading]="title()" [subtitle]="subtitle()" [(detailsOpen)]="detailsOpen" closeLink="/products" [status]="statusMessage()">
+        <section class="product-form__fields card" [hidden]="detailsOpen() === false">
+            <div class="field-row">
+                <div class="field">
+                    <label for="name" i18n>Name</label>
+                    <mat-form-field>
+                        <input matInput type="text" id="name" name="name" [formControl]="form.controls.name" required>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label for="brand" i18n>Brand</label>
+                    <mat-form-field>
+                        <input matInput type="text" id="brand" name="brand" [formControl]="form.controls.brand" required>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="field">
+                <label for="description" i18n>Description</label>
+                <mat-form-field>
+                    <textarea matInput id="description" name="description" [formControl]="form.controls.description"></textarea>
+                </mat-form-field>
+            </div>
+            @if (productId) {
+                <button matButton="outlined" class="product-form__delete card__end button-danger" type="button" (click)="delete()" i18n>Delete product</button>
+            }
+        </section>
+        <section class="options-form__fields list-card">
+            <div class="card__header">
+                <h2 i18n>Options</h2>
+                <span class="field-hint" i18n>{{ combinations() }} combinations</span>
+            </div>
+            @if (!loaded()) {
+                <span class="skeleton"></span><span class="skeleton"></span>
+                <span class="visually-hidden" i18n>Loading…</span>
+            }
+            @for (option of options(); track option.name; let index = $index) {
+                <div class="options-form__row list-card__row">
+                    <span class="options-form__item-title">{{ option.name }}</span>
+                    <div class="field">
+                        <app-multiple-input [name]="option.name" [values]="option.values" (valuesChange)="setValues(index, $event)" [required]="true" />
+                    </div>
+                </div>
+            }
+            <div class="options-form__input list-card__row">
+                <mat-form-field>
+                    <input
+                        matInput
+                        aria-label="New option name" i18n-aria-label
+                        placeholder="New option, e.g. Size" i18n-placeholder
+                        type="text"
+                        id="optionName"
+                        name="optionName"
+                        [formControl]="form.controls.optionName"
+                        (keyup.enter)="addOption()"
+                    >
+                </mat-form-field>
+                <button matButton="outlined" class="options-form__add" type="button" (click)="addOption()">
+                    <mat-icon>add</mat-icon>
+                    <span i18n>Add option</span>
+                </button>
+            </div>
+        </section>
+        <section class="skus-form list-card">
+            <div class="card__header">
+                <h2 i18n>SKUs</h2>
+                <span class="field-hint" i18n>What you sell: one SKU for each version, with its price</span>
+            </div>
+            @for (sku of skus(); track sku.id ?? $index; let index = $index) {
+                <div class="skus-form__row list-card__row">
+                    <div class="field-row">
+                        @for (option of options(); track option.name) {
+                            <div class="field">
+                                <label [for]="'sku-' + index + '-' + option.name">{{ option.name }}</label>
+                                <app-select [name]="'sku-' + index + '-' + option.name" [objects]="option.values" [defaultValue]="sku.options[option.name]" (select)="chooseValue(index, option.name, $any($event.value))" [required]="true" />
+                            </div>
+                        }
+                        <div class="field">
+                            <label [for]="'sku-' + index + '-name'" i18n>SKU code</label>
+                            <mat-form-field>
+                                <input matInput type="text" class="skus-form__code" [id]="'sku-' + index + '-name'" [name]="'sku-' + index + '-name'" [value]="sku.name" (input)="updateSku(index, { name: textOf($event) })" required>
+                            </mat-form-field>
+                        </div>
+                        <div class="field">
+                            <label [for]="'sku-' + index + '-cost'" i18n>Cost price</label>
+                            <mat-form-field>
+                                <input matInput type="number" [id]="'sku-' + index + '-cost'" [name]="'sku-' + index + '-cost'" step="0.01" min="0" [value]="sku.costPrice" (input)="updateSku(index, { costPrice: numberOf($event) })" required>
+                            </mat-form-field>
+                        </div>
+                        <div class="field">
+                            <label [for]="'sku-' + index + '-margin'" i18n>Margin percentage</label>
+                            <mat-form-field>
+                                <input matInput type="number" [id]="'sku-' + index + '-margin'" [name]="'sku-' + index + '-margin'" min="0" [value]="sku.marginPercentage" (input)="updateSku(index, { marginPercentage: numberOf($event) })">
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <button matButton type="button" class="skus-form__remove button-text-danger" (click)="removeSku(index)" i18n>Remove SKU</button>
+                </div>
+            } @empty {
+                @if (loaded()) {
+                    <p class="empty-state" i18n>No SKUs yet. Add one for each version you sell, e.g. size M in black.</p>
+                }
+            }
+            <button type="button" class="add-row skus-form__add" (click)="addSku()">
+                <mat-icon>add</mat-icon>
+                <span i18n>Add SKU</span>
+            </button>
+        </section>
+        <button dialogFooter matButton="filled" class="product-form__submit" type="submit">
+            @if (productId) {
+                <ng-container i18n>Save</ng-container>
+            } @else {
+                <ng-container i18n>Create</ng-container>
+            }
+        </button>
+    </app-dialog-layout>
+</form>

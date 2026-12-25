@@ -3,7 +3,7 @@
 </div>
 @if (entries()?.length === 0) {
     <!-- First run: nothing stocked yet, so point to where to start. -->
-    <nav class="home__grid" aria-label="Get started" i18n-aria-label>
+    <nav class="home__start" aria-label="Get started" i18n-aria-label>
         <a class="card home__tile" routerLink="/inventories">
             <mat-icon class="home__icon">source_environment</mat-icon>
             <span class="home__title" i18n>Inventories</span>
@@ -17,48 +17,52 @@
     </nav>
 } @else {
     <app-segmented class="home__tabs" label="Show" i18n-label [segments]="tabs()" [(value)]="tab" />
-    @if (!entries()) {
-        <div class="home__grid">
-            @for (_ of [1, 2, 3]; track $index) {
-                <div class="card"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
-            }
-        </div>
-        <span class="visually-hidden" i18n>Loading items...</span>
-    } @else if (shown().length === 0) {
-        <p class="card home__empty">
-            @if (tab() === 'out') {
-                <span i18n>Nothing is out of stock.</span>
-            } @else {
-                <span i18n>Nothing needs reordering: every item is above its reorder point.</span>
-            }
-        </p>
-    } @else {
-        <ul class="home__grid" aria-label="Items" i18n-aria-label>
-            @for (entry of shown(); track entry.inventoryId + entry.item.uuid) {
-                <li>
-                    <a class="card home__tile" [routerLink]="['/inventories', entry.inventoryId]" [queryParams]="{ item: entry.item.uuid }">
-                        <span class="home__top">
-                            <span class="home__title">{{ entry.item.name }}</span>
-                            @if (entry.state === 'out') {
-                                <span class="home__state home__state--out" i18n>Out</span>
-                            } @else if (entry.state === 'low') {
-                                <span class="home__state home__state--low" i18n>Low</span>
-                            }
-                        </span>
-                        @if (variant(entry.item)) {
-                            <span class="home__description">{{ variant(entry.item) }}</span>
+    <div class="list-card">
+        <table mat-table class="home__table list-table" [dataSource]="shown()" aria-label="Items" i18n-aria-label>
+            <ng-container matColumnDef="item">
+                <th mat-header-cell *matHeaderCellDef i18n>Item</th>
+                <td mat-cell *matCellDef="let entry">
+                    <a class="home__name" [routerLink]="['/inventories', entry.inventoryId]" [queryParams]="{ item: entry.item.skuId }">{{ entry.item.name }}</a>
+                    <span class="home__sub">
+                        @if (variant(entry.item); as value) {
+                            <span>{{ value }}</span>
                         }
-                        <span class="home__description">{{ entry.inventoryName }}</span>
-                        <span class="home__count" [class.home__count--out]="entry.state === 'out'" [class.home__count--low]="entry.state === 'low'">
-                            @if (entry.item.reorderPoint != null) {
-                                <span i18n>{{ entry.item.quantity | number }} on hand / {{ entry.item.reorderPoint | number }} reorder point</span>
-                            } @else {
-                                <span i18n>{{ entry.item.quantity | number }} on hand</span>
-                            }
-                        </span>
-                    </a>
-                </li>
-            }
-        </ul>
-    }
+                        <span class="home__inventory-sub">{{ entry.inventoryName }}</span>
+                    </span>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="inventory">
+                <th mat-header-cell *matHeaderCellDef i18n>Inventory</th>
+                <td mat-cell *matCellDef="let entry">{{ entry.inventoryName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="stock">
+                <th mat-header-cell *matHeaderCellDef class="numeric" i18n>On hand / reorder point</th>
+                <td mat-cell *matCellDef="let entry" class="numeric">
+                    <span class="home__count" [class.numeric--danger]="entry.item.status === 'OUT'" [class.home__count--low]="entry.item.status === 'LOW'">{{ entry.item.quantity | number }}</span>
+                    @if (entry.item.reorderPoint != null) {
+                        <span class="home__point"> / {{ entry.item.reorderPoint | number }}</span>
+                    }
+                    @if (entry.item.status === 'OUT') {
+                        <span class="visually-hidden" i18n>Out of stock</span>
+                    } @else if (entry.item.status === 'LOW') {
+                        <span class="visually-hidden" i18n>Low</span>
+                    }
+                </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let entry; columns: columns" class="list-table__row--link" [routerLink]="['/inventories', entry.inventoryId]" [queryParams]="{ item: entry.item.skuId }"></tr>
+            <tr class="mat-mdc-row list-table__empty" *matNoDataRow>
+                <td class="mat-mdc-cell" [attr.colspan]="columns.length">
+                    @if (!entries()) {
+                        <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+                        <span class="visually-hidden" i18n>Loading items...</span>
+                    } @else if (tab() === 'out') {
+                        <span i18n>Nothing is out of stock.</span>
+                    } @else {
+                        <span i18n>Nothing needs reordering: every item is above its reorder point.</span>
+                    }
+                </td>
+            </tr>
+        </table>
+    </div>
 }
