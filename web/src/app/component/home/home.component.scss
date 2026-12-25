@@ -1,21 +1,15 @@
 @use 'variables' as *;
 
-// A plain list of the app's sections, one row each (no marketing cards).
-.home__list {
-    max-width: 720px;
+// The app's sections as a grid of cards; one column on phones.
+.home__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--size-medium);
 }
 
-.home__row {
-    display: flex;
-    align-items: center;
-    gap: var(--size-small);
-    padding: var(--size-small) var(--size-medium);
+.home__tile {
     color: $color-ink;
     text-decoration: none;
-
-    & + & {
-        border-top: 1px solid $color-border;
-    }
 
     &:hover {
         background-color: $color-canvas-subtle;
@@ -23,15 +17,7 @@
 }
 
 .home__icon {
-    flex: none;
     color: $color-ink-muted;
-}
-
-.home__text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
 }
 
 .home__title {
@@ -39,10 +25,5 @@
 }
 
 .home__description {
-    color: $color-ink-muted;
-}
-
-.home__chevron {
-    flex: none;
     color: $color-ink-muted;
 }

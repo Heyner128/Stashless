@@ -1,21 +1,15 @@
 <div class="page-header">
     <h1 i18n>Home</h1>
 </div>
-<nav class="list-card home__list" aria-label="Home" i18n-aria-label>
-    <a class="home__row" routerLink="/inventories">
+<nav class="home__grid" aria-label="Home" i18n-aria-label>
+    <a class="card home__tile" routerLink="/inventories">
         <mat-icon class="home__icon">source_environment</mat-icon>
-        <span class="home__text">
-            <span class="home__title" i18n>Inventories</span>
-            <span class="home__description" i18n>Manage multiple inventories to track stocks across stores</span>
-        </span>
-        <mat-icon class="home__chevron">chevron_right</mat-icon>
+        <span class="home__title" i18n>Inventories</span>
+        <span class="home__description" i18n>Manage multiple inventories to track stocks across stores</span>
     </a>
-    <a class="home__row" routerLink="/products">
+    <a class="card home__tile" routerLink="/products">
         <mat-icon class="home__icon">pallet</mat-icon>
-        <span class="home__text">
-            <span class="home__title" i18n>Products</span>
-            <span class="home__description" i18n>Create products with options and variants to manage quantities and discounts</span>
-        </span>
-        <mat-icon class="home__chevron">chevron_right</mat-icon>
+        <span class="home__title" i18n>Products</span>
+        <span class="home__description" i18n>Create products with options and variants to manage quantities and discounts</span>
     </a>
 </nav>
