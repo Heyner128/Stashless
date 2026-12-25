@@ -8,6 +8,7 @@ import me.heyner.stashless.identity.domain.User
 import me.heyner.stashless.identity.domain.UserRepository
 import me.heyner.stashless.shared.domain.ExistingEntityException
 import org.slf4j.LoggerFactory
+import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
@@ -32,6 +33,7 @@ class UserService(
           registerUserDto.password!!,
           passwordEncoder,
         )
+      user.useLanguage(LocaleContextHolder.getLocale().language)
       userRepository.save(user)
       userMapper.toDto(user)
     } catch (e: DataIntegrityViolationException) {
@@ -45,7 +47,8 @@ class UserService(
    */
   fun updateUser(username: String, userDto: UpdateUserDto): UserDto {
     val user = findUser(username)
-    user.updateProfile(userDto.username, userDto.email)
+    user.updateProfile(userDto.username, userDto.email, userDto.lowStockEmail)
+    user.useLanguage(LocaleContextHolder.getLocale().language)
     userDto.newPassword?.let { user.changePassword(userDto.oldPassword, it, passwordEncoder) }
 
     val savedUser =

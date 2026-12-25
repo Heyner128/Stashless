@@ -15,6 +15,9 @@ class UserDto {
 
   @field:Size(min = 1) var authorities: Set<Authority>? = null
 
+  /** Whether the user gets the daily low-stock email. */
+  var lowStockEmail: Boolean = true
+
   @field:JsonProperty(access = JsonProperty.Access.WRITE_ONLY) var password: String? = null
 
   /** Set for demo accounts: when the account and its data are deleted. */

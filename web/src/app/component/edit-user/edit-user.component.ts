@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatInputModule } from '@angular/material/input';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
 import { UpdateUser, User } from '../../../shared/model/user';
@@ -10,10 +11,10 @@ import { NoticeService } from '../../ui/notice/notice.service';
 
 type Status = { message?: string; error?: boolean; saving?: boolean };
 
-/** The signed-in user's profile: their email, and a password change that needs the current one. */
+/** The signed-in user's profile: their email and emails, and a password change that needs the current one. */
 @Component({
   selector: 'app-edit-user',
-  imports: [ReactiveFormsModule, ValidateDirective, MatButtonModule, MatInputModule, DatePipe],
+  imports: [ReactiveFormsModule, ValidateDirective, MatButtonModule, MatCheckboxModule, MatInputModule, DatePipe],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +31,7 @@ export class EditUserComponent implements OnInit {
 
   readonly accountForm = new FormGroup({
     email: new FormControl('', { nonNullable: true }),
+    lowStockEmail: new FormControl(true, { nonNullable: true }),
   });
 
   readonly passwordForm = new FormGroup({
@@ -47,7 +49,7 @@ export class EditUserComponent implements OnInit {
   }
 
   saveAccount() {
-    this.save(this.account, {}, $localize`Email saved.`, (user) => this.show(user));
+    this.save(this.account, { lowStockEmail: this.accountForm.getRawValue().lowStockEmail }, $localize`Account saved.`, (user) => this.show(user));
   }
 
   /** Marks the confirmation invalid while it differs, so appValidate shows the error under it. */
@@ -63,7 +65,7 @@ export class EditUserComponent implements OnInit {
 
   private show(user: User) {
     this.username.set(user.username);
-    this.accountForm.reset({ email: user.email });
+    this.accountForm.reset({ email: user.email, lowStockEmail: user.lowStockEmail ?? true });
   }
 
   private save(status: typeof this.account, extra: Partial<UpdateUser>, done: string, then: (user: User) => void) {

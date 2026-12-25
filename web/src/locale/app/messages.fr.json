@@ -8,14 +8,12 @@
     "2308975396733519902": "Créer un compte",
     "4086606389696938932": "Compte",
     "4768749765465246664": "E-mail",
-    "5797716457395356014": "Enregistrer l’e-mail",
     "1431416938026210429": "Mot de passe",
     "5340498030552368470": "Mot de passe actuel",
     "3588415639242079458": "Nouveau mot de passe",
     "4527002998014418316": "Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et l’un de @$!%*?&.",
     "8656126574213649581": "Confirmer le nouveau mot de passe",
     "6309828574111583895": "Changer le mot de passe",
-    "2124756745522304731": "E-mail enregistré.",
     "5097874523651763478": "Les nouveaux mots de passe ne correspondent pas.",
     "8666615009060969246": "Mot de passe modifié.",
     "2821179408673282599": "Accueil",
@@ -159,6 +157,9 @@
     "4418509044413748243": "Retirer le SKU",
     "3933296981703892874": "Pas encore de SKU. Ajoutez-en un pour chaque version que vous vendez, par ex. la taille M en noir.",
     "503167012171182723": "Ajouter un SKU",
-    "1226300017203054018": "Ses options et ses SKU sont supprimés avec lui. Cette action est irréversible."
+    "1226300017203054018": "Ses options et ses SKU sont supprimés avec lui. Cette action est irréversible.",
+    "4426349480586870510": "M’envoyer un e-mail quand des articles sont à réapprovisionner",
+    "1882124063227892346": "Une fois par jour, seulement quand un article est bas ou en rupture.",
+    "6983628170808106204": "Compte enregistré."
   }
 }

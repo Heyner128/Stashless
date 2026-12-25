@@ -1,0 +1,18 @@
+databaseChangeLog:
+  # The daily low-stock email: whether the user wants it, and the language to write it in.
+  - changeSet:
+      id: low-stock-email
+      author: heyner
+      changes:
+        - addColumn:
+            tableName: application_user
+            columns:
+              - column:
+                  name: low_stock_email
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: language
+                  type: VARCHAR(8)

@@ -64,14 +64,33 @@ class User(email: String, username: String, rawPassword: String, encoder: Passwo
   var demoTokenHash: String? = null
     protected set
 
+  /** Whether the user gets the daily low-stock email (never sent to demo accounts). */
+  @Column(nullable = false)
+  var lowStockEmail: Boolean = true
+    protected set
+
+  /** The language the user last used ("en", "es", "fr"), for emails; `null` until known. */
+  var language: String? = null
+    protected set
+
   val isDemo: Boolean
     get() = demoExpiresAt != null
 
-  /** @throws DemoAccountException for a demo account, which can't be changed */
-  fun updateProfile(username: String?, email: String?) {
+  /**
+   * `null` arguments leave the field unchanged.
+   *
+   * @throws DemoAccountException for a demo account, which can't be changed
+   */
+  fun updateProfile(username: String?, email: String?, lowStockEmail: Boolean? = null) {
     if (isDemo) throw DemoAccountException()
     username?.let { this.username = it }
     email?.let { this.email = it }
+    lowStockEmail?.let { this.lowStockEmail = it }
+  }
+
+  /** Remembers the language the user is using now. */
+  fun useLanguage(language: String) {
+    this.language = language
   }
 
   /**

@@ -29,9 +29,13 @@
                     <input matInput type="email" id="email" formControlName="email" autocomplete="email" required>
                 </mat-form-field>
             </div>
+            <div class="field">
+                <mat-checkbox formControlName="lowStockEmail" aria-describedby="low-stock-email-hint" i18n>Email me when items need reordering</mat-checkbox>
+                <span class="field-hint" id="low-stock-email-hint" i18n>Once a day, only when something is low or out of stock.</span>
+            </div>
             <div class="card__footer">
                 <span class="status" [class.status--error]="account().error" role="status">{{ account().message }}</span>
-                <button matButton="filled" type="submit" [disabled]="accountForm.pristine || account().saving" i18n>Save email</button>
+                <button matButton="filled" type="submit" [disabled]="accountForm.pristine || account().saving" i18n>Save</button>
             </div>
         </form>
 

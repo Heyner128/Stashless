@@ -21,4 +21,7 @@ class UpdateUserDto {
   var newPassword: String? = null
 
   var newMatchingPassword: String? = null
+
+  /** Turns the daily low-stock email on or off; `null` leaves it as it is. */
+  var lowStockEmail: Boolean? = null
 }

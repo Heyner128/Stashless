@@ -2,6 +2,8 @@ export type User = {
     username: string;
     email: string;
     authorities: string[];
+    /** Whether the user gets the daily low-stock email. */
+    lowStockEmail?: boolean;
 };
 
 export type NewUser = {
@@ -16,4 +18,5 @@ export type UpdateUser = {
   oldPassword?: string;
   newPassword?: string;
   newMatchingPassword?: string;
+  lowStockEmail?: boolean;
 };

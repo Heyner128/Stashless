@@ -12,6 +12,7 @@ const MOCK_USER: User = {
   username: 'test_user',
   email: 'test@test.com',
   authorities: ['USER'],
+  lowStockEmail: true,
 };
 
 describe('EditUserComponent', () => {
@@ -37,18 +38,19 @@ describe('EditUserComponent', () => {
   });
 
   it('should show the current user', () => {
-    expect(component.accountForm.value).toEqual({ email: MOCK_USER.email });
+    expect(component.accountForm.value).toEqual({ email: MOCK_USER.email, lowStockEmail: true });
     expect(fixture.nativeElement.textContent).toContain(MOCK_USER.username);
   });
 
-  it('should save the email', () => {
-    const update = vi.spyOn(authentication, 'updateUser').mockReturnValue(of({ ...MOCK_USER, email: 'new@test.com' }));
-    component.accountForm.setValue({ email: 'new@test.com' });
+  it('should save the email and the low-stock email setting', () => {
+    const update = vi.spyOn(authentication, 'updateUser').mockReturnValue(of({ ...MOCK_USER, email: 'new@test.com', lowStockEmail: false }));
+    component.accountForm.setValue({ email: 'new@test.com', lowStockEmail: false });
 
     component.saveAccount();
 
-    expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: 'new@test.com' });
-    expect(notice).toHaveBeenCalledWith('Email saved.');
+    expect(update).toHaveBeenCalledWith({ username: MOCK_USER.username, email: 'new@test.com', lowStockEmail: false });
+    expect(notice).toHaveBeenCalledWith('Account saved.');
+    expect(component.accountForm.value.lowStockEmail).toBe(false);
     expect(component.account()).toEqual({});
     expect(component.accountForm.pristine).toBe(true);
   });

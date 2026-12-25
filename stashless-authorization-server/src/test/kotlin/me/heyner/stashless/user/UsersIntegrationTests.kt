@@ -122,6 +122,26 @@ class UsersIntegrationTests {
   }
 
   @Test
+  fun `the low-stock email is turned off from the profile, in the language in use`() {
+    createUser()
+
+    mvc
+      .perform(
+        put("/users/test")
+          .with(jwt().jwt { it.subject("test") })
+          .header("Accept-Language", "fr-FR")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("""{"username":"test","email":"test@test.com","lowStockEmail":false}""")
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.lowStockEmail").value(false))
+
+    val user = userRepository.findByUsername("test")!!
+    assertThat(user.lowStockEmail, equalTo(false))
+    assertThat(user.language, equalTo("fr"))
+  }
+
+  @Test
   fun testChangePassword() {
     createUser()
     // A map: UpdateUserDto never serializes oldPassword (write-only).

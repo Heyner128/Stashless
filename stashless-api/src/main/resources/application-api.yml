@@ -8,3 +8,23 @@ spring:
         jwt:
           issuer-uri: ${FRONTEND_URL:http://localhost:4000}/auth
           jwk-set-uri: ${FRONTEND_URL:http://localhost:4000}/auth/oauth2/jwks
+  # The daily low-stock email (LowStockEmailService); off while SMTP_HOST is empty.
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+stashless:
+  frontend-url: ${FRONTEND_URL:http://localhost:4000}
+  low-stock-email:
+    from: ${SMTP_FROM:}
+    # Every morning at 7, the server's time.
+    cron: ${LOW_STOCK_EMAIL_CRON:0 0 7 * * *}
+management:
+  health:
+    # A down SMTP server must not mark the API unhealthy (the container health check).
+    mail:
+      enabled: false

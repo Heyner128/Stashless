@@ -11,4 +11,7 @@ interface UserRepository : ListCrudRepository<User, Long> {
   fun findByDemoTokenHash(demoTokenHash: String): User?
 
   fun findByDemoExpiresAtBefore(time: Instant): List<User>
+
+  /** Real accounts that want the daily low-stock email. */
+  fun findByLowStockEmailTrueAndDemoExpiresAtIsNull(): List<User>
 }
