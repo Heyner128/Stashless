@@ -94,3 +94,17 @@ HTTP request samples for manual testing live in `http/` (IntelliJ HTTP client).
 - Formatted with ktfmt (Google style) via Spotless; the ktfmt dependency is predeclared in the root `build.gradle.kts` so Spring's BOM can't override its Kotlin compiler version.
 - No Lombok.
 - Dependency versions live in `gradle/libs.versions.toml`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`Heyner128/Stashless`), through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
