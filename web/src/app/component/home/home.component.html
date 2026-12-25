@@ -1,15 +1,64 @@
 <div class="page-header">
-    <h1 i18n>Home</h1>
+    <h1 i18n>Stock health</h1>
 </div>
-<nav class="home__grid" aria-label="Home" i18n-aria-label>
-    <a class="card home__tile" routerLink="/inventories">
-        <mat-icon class="home__icon">source_environment</mat-icon>
-        <span class="home__title" i18n>Inventories</span>
-        <span class="home__description" i18n>Manage multiple inventories to track stocks across stores</span>
-    </a>
-    <a class="card home__tile" routerLink="/products">
-        <mat-icon class="home__icon">pallet</mat-icon>
-        <span class="home__title" i18n>Products</span>
-        <span class="home__description" i18n>Create products with options and variants to manage quantities and discounts</span>
-    </a>
-</nav>
+@if (entries()?.length === 0) {
+    <!-- First run: nothing stocked yet, so point to where to start. -->
+    <nav class="home__grid" aria-label="Get started" i18n-aria-label>
+        <a class="card home__tile" routerLink="/inventories">
+            <mat-icon class="home__icon">source_environment</mat-icon>
+            <span class="home__title" i18n>Inventories</span>
+            <span class="home__description" i18n>Manage multiple inventories to track stocks across stores</span>
+        </a>
+        <a class="card home__tile" routerLink="/products">
+            <mat-icon class="home__icon">pallet</mat-icon>
+            <span class="home__title" i18n>Products</span>
+            <span class="home__description" i18n>Create products with options and variants to manage quantities and discounts</span>
+        </a>
+    </nav>
+} @else {
+    <app-segmented class="home__tabs" label="Show" i18n-label [segments]="tabs()" [(value)]="tab" />
+    @if (!entries()) {
+        <div class="home__grid">
+            @for (_ of [1, 2, 3]; track $index) {
+                <div class="card"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
+            }
+        </div>
+        <span class="visually-hidden" i18n>Loading items...</span>
+    } @else if (shown().length === 0) {
+        <p class="card home__empty">
+            @if (tab() === 'out') {
+                <span i18n>Nothing is out of stock.</span>
+            } @else {
+                <span i18n>Nothing needs reordering: every item is above its reorder point.</span>
+            }
+        </p>
+    } @else {
+        <ul class="home__grid" aria-label="Items" i18n-aria-label>
+            @for (entry of shown(); track entry.inventoryId + entry.item.uuid) {
+                <li>
+                    <a class="card home__tile" [routerLink]="['/inventories', entry.inventoryId]" [queryParams]="{ item: entry.item.uuid }">
+                        <span class="home__top">
+                            <span class="home__title">{{ entry.item.name }}</span>
+                            @if (entry.state === 'out') {
+                                <span class="home__state home__state--out" i18n>Out</span>
+                            } @else if (entry.state === 'low') {
+                                <span class="home__state home__state--low" i18n>Low</span>
+                            }
+                        </span>
+                        @if (variant(entry.item)) {
+                            <span class="home__description">{{ variant(entry.item) }}</span>
+                        }
+                        <span class="home__description">{{ entry.inventoryName }}</span>
+                        <span class="home__count" [class.home__count--out]="entry.state === 'out'" [class.home__count--low]="entry.state === 'low'">
+                            @if (entry.item.reorderPoint != null) {
+                                <span i18n>{{ entry.item.quantity | number }} on hand / {{ entry.item.reorderPoint | number }} reorder point</span>
+                            } @else {
+                                <span i18n>{{ entry.item.quantity | number }} on hand</span>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+}

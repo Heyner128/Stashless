@@ -152,6 +152,16 @@
     "4953303857810320470": "Détails copiés",
     "802458941707537739": "Bas",
     "8822106440845158340": "Seuil de réapprovisionnement",
-    "5403152264162898211": "Au seuil de réapprovisionnement ou en dessous, l’article apparaît comme bas. Laissez vide pour qu’il ne le soit jamais."
+    "5403152264162898211": "Au seuil de réapprovisionnement ou en dessous, l’article apparaît comme bas. Laissez vide pour qu’il ne le soit jamais.",
+    "7360011948700031789": "État du stock",
+    "3163044740176820503": "Pour commencer",
+    "8461842260159597706": "Afficher",
+    "5584630553559565955": "Chargement des articles...",
+    "1717586726408476255": "Rien n’est épuisé.",
+    "169891967164675319": "Rien à réapprovisionner : tous les articles sont au-dessus de leur seuil de commande.",
+    "6749953096792084794": "{$INTERPOLATION} en stock / seuil de commande {$INTERPOLATION_1}",
+    "3940843066283003692": "Tous {$count}",
+    "1895581646346567128": "À réapprovisionner {$count}",
+    "5525360003554262659": "Épuisés {$count}"
   }
 }

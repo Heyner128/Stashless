@@ -152,6 +152,16 @@
     "4953303857810320470": "Detalles copiados",
     "802458941707537739": "Bajo",
     "8822106440845158340": "Punto de pedido",
-    "5403152264162898211": "Con el punto de pedido o menos, el artículo aparece como bajo. Déjalo vacío para que nunca aparezca bajo."
+    "5403152264162898211": "Con el punto de pedido o menos, el artículo aparece como bajo. Déjalo vacío para que nunca aparezca bajo.",
+    "7360011948700031789": "Estado del stock",
+    "3163044740176820503": "Para empezar",
+    "8461842260159597706": "Mostrar",
+    "5584630553559565955": "Cargando artículos...",
+    "1717586726408476255": "No hay nada agotado.",
+    "169891967164675319": "No hay nada que reponer: todos los artículos están por encima de su punto de pedido.",
+    "6749953096792084794": "{$INTERPOLATION} en existencia / punto de pedido {$INTERPOLATION_1}",
+    "3940843066283003692": "Todos {$count}",
+    "1895581646346567128": "Por reponer {$count}",
+    "5525360003554262659": "Agotados {$count}"
   }
 }

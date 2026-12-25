@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, OnInit, output, signal, WritableSignal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, model, OnInit, output, signal, WritableSignal } from '@angular/core';
 import { SelectComponent } from "../../../ui/select/select.component";
 import { DisclosureRowComponent } from "../../../ui/disclosure-row/disclosure-row.component";
 import { StepperComponent } from "../../../ui/stepper/stepper.component";
@@ -10,7 +10,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Item, NewItem } from '../../../model/item';
 import { map, of } from 'rxjs';
-import {RouterLink} from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
@@ -28,6 +28,9 @@ let nextId = 0;
 export class ItemFormComponent implements OnInit {
   /** Prefix for this item's element ids: one inventory form holds several items. */
   readonly id = `item-${nextId++}`;
+  private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   products = rxResource({
     stream: () => this.productsService.getProducts(),
@@ -82,6 +85,11 @@ export class ItemFormComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.uuid()) this.open.set(true);
+    // Opened from the home page (?item=<uuid>): show this item.
+    if (this.uuid() && this.route.snapshot.queryParamMap.get('item') === this.uuid()) {
+      this.open.set(true);
+      afterNextRender(() => this.host.nativeElement.scrollIntoView?.({ block: 'center' }), { injector: this.injector });
+    }
   }
 
   setQuantity(quantity: number | undefined) {

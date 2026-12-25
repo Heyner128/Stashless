@@ -1,13 +1,21 @@
 @use 'variables' as *;
 
-// The app's sections as a grid of cards; one column on phones.
+// Cards in a grid; one column on phones.
 .home__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: var(--size-medium);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home__tabs {
+    margin-bottom: var(--size-medium);
 }
 
 .home__tile {
+    height: 100%;
     color: $color-ink;
     text-decoration: none;
 
@@ -16,14 +24,50 @@
     }
 }
 
+.home__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--size-xsmall);
+}
+
 .home__icon {
     color: $color-ink-muted;
 }
 
 .home__title {
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .home__description {
     color: $color-ink-muted;
+}
+
+.home__state {
+    flex: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.home__state--out,
+.home__count--out {
+    color: $color-danger;
+}
+
+.home__state--low,
+.home__count--low {
+    color: $color-warning;
+}
+
+.home__count {
+    margin-top: auto;
+    padding-top: var(--size-xxsmall);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.home__empty {
+    color: $color-ink-muted;
+    text-align: center;
 }
