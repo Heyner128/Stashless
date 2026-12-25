@@ -30,7 +30,7 @@ export const routes: Routes = [
             component: RouteDialogComponent,
             canDeactivate: [unsavedChangesGuard],
             data: {
-              width: '900px',
+              width: '1100px',
               form: () =>
                 import('./component/inventories/inventory-history/inventory-history.component').then((m) => m.InventoryHistoryComponent),
             },
