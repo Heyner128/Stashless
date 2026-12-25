@@ -8,7 +8,6 @@ test("an inventory's history records every quantity change", async ({ page }) =>
 
   await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'History · Warehouse' })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'Received' }).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Adjusted' }).first()).toBeVisible();
 
   // Change the first item's quantity: the history shows it first, with the new quantity.

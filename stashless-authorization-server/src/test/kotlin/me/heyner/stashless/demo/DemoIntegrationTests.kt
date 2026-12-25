@@ -81,7 +81,7 @@ class DemoIntegrationTests {
     assertTrue(username.startsWith("demo-"))
     val user = userRepository.findByUsername(username)!!
     assertTrue(user.isDemo)
-    assertEquals(3, productRepository.findByUserId(user.id!!).size)
+    assertEquals(16, productRepository.findByUserId(user.id!!).size)
     assertEquals(2, inventoryRepository.findByUserId(user.id!!).size)
     assertNotNull(result.response.getCookie(DemoCookies.DEMO)?.value)
   }
@@ -139,8 +139,8 @@ class DemoIntegrationTests {
 
     assertNull(userRepository.findByUsername(expired))
     val kept = userRepository.findByUsername(current)!!
-    assertEquals(3, productRepository.count())
-    assertEquals(3, productRepository.findByUserId(kept.id!!).size)
+    assertEquals(16, productRepository.count())
+    assertEquals(16, productRepository.findByUserId(kept.id!!).size)
     assertEquals(2, inventoryRepository.count())
     assertTrue(movementRepository.findAll().all { it.userId == kept.id })
   }

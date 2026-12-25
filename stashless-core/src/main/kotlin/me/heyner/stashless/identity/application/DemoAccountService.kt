@@ -144,6 +144,16 @@ class DemoAccountService(
           Triple(shop, mugs[0], 12),
           Triple(shop, notebookSku, 0),
         ),
+        moreSampleItems(userId).flatMapIndexed { i, (sku, reorderPoint) ->
+          // Plenty in the warehouse except every 7th item; the shop has two in three items, a mix
+          // of plenty, low (at or under the reorder point) and none.
+          val inWarehouse = if (i % 7 == 3) reorderPoint / 2 else reorderPoint * 3 + (i * 17) % 40
+          val inShop = listOf(reorderPoint + 8, reorderPoint - 2, reorderPoint * 2, 0, reorderPoint)
+          listOfNotNull(
+            Triple(warehouse, sku, inWarehouse),
+            if (i % 3 == 2) null else Triple(shop, sku, inShop[i % inShop.size].coerceAtLeast(0)),
+          )
+        },
       )
     movementRepository.saveAll(
       stock.flatten().flatMapIndexed { i, (inventory, sku, quantity) ->
@@ -151,6 +161,135 @@ class DemoAccountService(
       }
     )
   }
+
+  /** A small shop's other products, with their SKUs and each SKU's reorder point. */
+  private fun moreSampleItems(userId: Long): List<Pair<SKU, Int>> =
+    listOf(
+        SampleProduct(
+          "Pullover hoodie",
+          "Brushed fleece",
+          "Northwind",
+          "HOODIE",
+          "18.00",
+          10,
+          "Size" to listOf("S", "M", "L", "XL"),
+        ),
+        SampleProduct(
+          "Ribbed beanie",
+          "Merino blend",
+          "Northwind",
+          "BEANIE",
+          "5.40",
+          8,
+          "Colour" to listOf("Grey", "Navy", "Mustard"),
+        ),
+        SampleProduct(
+          "Crew socks",
+          "Pack of two",
+          "Northwind",
+          "SOCKS",
+          "3.10",
+          12,
+          "Size" to listOf("S-M", "L-XL"),
+        ),
+        SampleProduct(
+          "Canvas tote",
+          "Heavy cotton, 10 litres",
+          "Northwind",
+          "TOTE",
+          "4.20",
+          10,
+          "Colour" to listOf("Natural", "Black"),
+        ),
+        SampleProduct(
+          "Water bottle",
+          "750 ml, insulated",
+          "Fieldline",
+          "BOTTLE",
+          "8.90",
+          6,
+          "Colour" to listOf("Sage", "Sand", "Black"),
+        ),
+        SampleProduct(
+          "Travel tumbler",
+          "400 ml with lid",
+          "Fieldline",
+          "TUMBLER",
+          "7.50",
+          6,
+          "Colour" to listOf("Steel", "Black"),
+        ),
+        SampleProduct(
+          "Gel pens",
+          "Pack of five",
+          "Paperhouse",
+          "PENS",
+          "2.10",
+          20,
+          "Ink" to listOf("Black", "Blue"),
+        ),
+        SampleProduct(
+          "Greeting card",
+          "With envelope",
+          "Paperhouse",
+          "CARD",
+          "0.90",
+          15,
+          "Design" to listOf("Fern", "Wave", "Sun"),
+        ),
+        SampleProduct(
+          "Sticker sheet",
+          "Twelve vinyl stickers",
+          "Paperhouse",
+          "STICKERS",
+          "1.20",
+          25,
+        ),
+        SampleProduct("Weekly planner", "Undated, 52 weeks", "Paperhouse", "PLANNER", "4.60", 8),
+        SampleProduct(
+          "Scented candle",
+          "Soy wax, 40 hours",
+          "Ember & Co",
+          "CANDLE",
+          "6.30",
+          6,
+          "Scent" to listOf("Cedar", "Fig", "Lavender"),
+        ),
+        SampleProduct(
+          "Linen tea towel",
+          "Stonewashed",
+          "Ember & Co",
+          "TOWEL",
+          "3.80",
+          8,
+          "Colour" to listOf("Oat", "Rust"),
+        ),
+        SampleProduct("Enamel pin", "Hard enamel, gold plated", "Ember & Co", "PIN", "1.50", 20),
+      )
+      .flatMap { sample ->
+        val product =
+          productRepository.save(Product(userId, sample.name, sample.description, sample.brand))
+        val values = sample.option?.second ?: listOf(null)
+        val option =
+          sample.option?.let { (name, v) -> optionRepository.save(Option(product.id!!, name, v)) }
+        values.map { value ->
+          val name =
+            listOfNotNull(sample.code, value?.uppercase()?.replace(' ', '-')).joinToString("-")
+          val sku = SKU(product.id!!, name, BigDecimal(sample.cost), 120, sample.reorderPoint)
+          if (option != null && value != null) sku.select(option, value)
+          skuRepository.save(sku) to sample.reorderPoint
+        }
+      }
+
+  private class SampleProduct(
+    val name: String,
+    val description: String,
+    val brand: String,
+    val code: String,
+    val cost: String,
+    val reorderPoint: Int,
+    val option: Pair<String, List<String>>? = null,
+  )
 
   /**
    * About four weeks of movements for one item: a delivery, then a few counts down that end at
@@ -165,7 +304,7 @@ class DemoAccountService(
     seed: Int,
   ): List<StockMovement> {
     val drops = listOf(3 + seed % 4, 2 + seed % 3, 4 + seed % 5)
-    val hours = seed * 3L
+    val hours = (seed % 24) * 3L // under 3 days: the newest movement stays in the past
     var onHand = quantity + drops.sum()
     val received =
       inventory.stock(
