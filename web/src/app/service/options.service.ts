@@ -29,19 +29,6 @@ export class OptionsService {
     );
   }
 
-  getOption(productUuid: string, optionUuid: string): Observable<Option> {
-    return this.httpClient.get<Option>(
-      `${environment.apiBaseUrl}/users/${this.authenticationService.getUsername()}/products/${productUuid}/options/${optionUuid}`,
-      {
-        observe: 'response',
-      }
-    ).pipe(
-      map((response: HttpResponse<Option>) => {
-        return response.body || {} as Option;
-      })
-    );
-  }
-
   createOption(productUuid: string, option: {
     name: string,
     values: string[],
@@ -76,16 +63,4 @@ export class OptionsService {
     );
   }
 
-  deleteOption(productUuid: string, optionUuid: string): Observable<{}> {
-    return this.httpClient
-      .delete<void>(
-        `${
-          environment.apiBaseUrl
-        }/users/${this.authenticationService.getUsername()}/products/${productUuid}/options/${optionUuid}`,
-        {
-          observe: "response",
-        }
-      )
-      .pipe(map(() => ({})));
-  }
 }

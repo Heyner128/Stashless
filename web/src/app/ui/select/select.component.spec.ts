@@ -33,9 +33,6 @@ describe('SelectComponent', () => {
         select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
     it('should show the options when opened', async () => {
         await select.open();

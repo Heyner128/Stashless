@@ -46,13 +46,13 @@ const MOCK_OPTIONS = [{
     }];
 
 describe('CreateProductComponent', () => {
-    let component: CreateProductComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let productsService: ProductsService;
     let authenticationService: AuthenticationService;
     let optionsService: OptionsService;
     let productsSpy: Mock;
+    let createOptionSpy: Mock;
 
     let nameInput: HTMLInputElement | null;
     let descriptionInput: HTMLTextAreaElement | null;
@@ -99,7 +99,7 @@ describe('CreateProductComponent', () => {
     }
 
     function stubOptions() {
-        vi.spyOn(optionsService, 'createOption').mockReturnValue(of(MOCK_OPTIONS[0]));
+        createOptionSpy = vi.spyOn(optionsService, 'createOption').mockReturnValue(of(MOCK_OPTIONS[0]));
     }
 
     function searchForInputs() {
@@ -113,14 +113,11 @@ describe('CreateProductComponent', () => {
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl('/products/create', CreateProductComponent);
+        await harness.navigateByUrl('/products/create', CreateProductComponent);
     }
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
-    it('should redirect to /products if the api response is ok', async () => {
+    it('should create the product with its options, then go back to /products', async () => {
         InputTesting.insertText(nameInput!, MOCK_PRODUCT.name);
         InputTesting.insertText(descriptionInput!, MOCK_PRODUCT.description);
         InputTesting.insertText(brandInput!, MOCK_PRODUCT.brand);
@@ -130,6 +127,8 @@ describe('CreateProductComponent', () => {
         submitButton!.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
+        expect(productsSpy).toHaveBeenCalledWith({ name: MOCK_PRODUCT.name, description: MOCK_PRODUCT.description, brand: MOCK_PRODUCT.brand });
+        expect(createOptionSpy).toHaveBeenCalledWith(MOCK_PRODUCT.id, expect.objectContaining({ name: MOCK_OPTIONS[0].name }));
         expect(router.url).toBe('/products');
     });
 });

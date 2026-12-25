@@ -25,7 +25,6 @@ describe('SignupComponent', () => {
     let passwordInput: HTMLInputElement;
     let matchingPasswordInput: HTMLInputElement;
 
-    let component: SignupComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let authenticationService: AuthenticationService;
@@ -44,7 +43,7 @@ describe('SignupComponent', () => {
             .compileComponents();
 
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl("/signup", SignupComponent);
+        await harness.navigateByUrl("/signup", SignupComponent);
         nativeElement = harness.routeNativeElement;
         router = TestBed.inject(Router);
         authenticationService = TestBed.inject(AuthenticationService);
@@ -57,9 +56,6 @@ describe('SignupComponent', () => {
         harness.fixture.autoDetectChanges();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
     it('should redirect to login if the signup is successful', async () => {
         vi.spyOn(authenticationService, "signup").mockReturnValue(of(MOCK_USER));

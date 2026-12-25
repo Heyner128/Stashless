@@ -42,9 +42,6 @@ describe('MultipleInputComponent', () => {
     valueNameInput = fixture.nativeElement.querySelector('.values__input');
   }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
 
   it('should add the value when the add button is clicked', () => {
     InputTesting.insertText(valueNameInput!, 'Yellow');

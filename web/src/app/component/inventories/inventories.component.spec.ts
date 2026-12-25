@@ -7,7 +7,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { InventoriesService } from '../../service/inventories.service';
 import { AuthenticationService } from '../../../shared/service/authentication.service';
-import { of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { User } from '../../../shared/model/user';
 import { Inventory } from '../../model/inventory';
 import { ErrorComponent } from '../error/error.component';
@@ -49,7 +49,6 @@ const MOCK_INVENTORIES: Inventory[] = [
 ];
 
 describe('InventoriesComponent', () => {
-    let component: InventoriesComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let inventoriesService: InventoriesService;
@@ -90,12 +89,9 @@ describe('InventoriesComponent', () => {
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl("/inventories", InventoriesComponent);
+        await harness.navigateByUrl("/inventories", InventoriesComponent);
     }
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
     it('should show the inventories names', () => {
         MOCK_INVENTORIES.forEach((inventory) => {
@@ -125,23 +121,29 @@ describe('InventoriesComponent', () => {
         expect(subs).toEqual(['3 items · 1,250 on hand · 1 out of stock', '2 items · 40 on hand · 0 out of stock']);
     });
 
-    it('should show placeholder rows while loading, then an empty state with the next action', () => {
-        component.inventories.set(undefined);
-        harness.detectChanges();
-        const element = harness.routeNativeElement!;
+    /** Opens the list afresh with what the API answers. */
+    async function openWith(answer: Observable<Inventory[]>) {
+        await harness.navigateByUrl('/error'); // leave, so coming back builds the list again
+        inventoriesSpy.mockReturnValue(answer);
+        await harness.navigateByUrl('/inventories');
+        await harness.fixture.whenStable();
+        return harness.routeNativeElement!;
+    }
+
+    it('should show placeholder rows while loading', async () => {
+        const element = await openWith(NEVER);
         expect(element.querySelectorAll('.list-table__empty .skeleton').length).toBe(3);
         expect(element.textContent).not.toContain('No inventories yet');
+    });
 
-        component.inventories.set([]);
-        harness.detectChanges();
+    it('should offer to create the first inventory when there are none', async () => {
+        const element = await openWith(of([]));
         expect(element.querySelector('.skeleton')).toBeNull();
         expect(element.querySelector('.list-table__empty a')!.getAttribute('href')).toBe('/inventories/create');
     });
 
-    it('should show an error component if there is an error', async () => {
-        inventoriesSpy.mockReturnValue(throwError(() => new Error('Error getting inventories')));
-        component.ngOnInit();
-        await harness.fixture.whenStable();
+    it('should show the error page if the inventories cannot be loaded', async () => {
+        await openWith(throwError(() => new Error('Error getting inventories')));
         expect(router.url).toBe('/error');
     });
 });

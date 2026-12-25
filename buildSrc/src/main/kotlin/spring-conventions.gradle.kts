@@ -20,9 +20,9 @@ plugins {
 tasks.withType<Test> {
     doFirst {
         val prefix = projectProperties.prefix
-        val coreProfile  = "core-test"
-        val specificProfile = if (prefix.isNotEmpty()) "${prefix}-test" else "default"
-        environment("SPRING_PROFILES_ACTIVE", "${coreProfile},${specificProfile}")
+        // The shipped profiles plus their -test overrides, so tests run the production configuration.
+        val profiles = if (prefix.isNotEmpty()) "core,core-test,${prefix},${prefix}-test" else "core,core-test"
+        environment("SPRING_PROFILES_ACTIVE", profiles)
     }
     useJUnitPlatform()
 }

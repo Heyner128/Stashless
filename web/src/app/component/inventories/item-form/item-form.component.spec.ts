@@ -1,5 +1,4 @@
-import type { Mock } from "vitest";
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { ItemFormComponent } from './item-form.component';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -10,7 +9,9 @@ import { User } from "../../../../shared/model/user";
 import { of } from "rxjs";
 import { ProductsService } from "../../../service/products.service";
 import { provideRouter } from "@angular/router";
-import { NewItem } from "../../../model/item";
+import { Item, NewItem } from "../../../model/item";
+import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
+import { MatSelectHarness } from "@angular/material/select/testing";
 import { provideOAuthClient } from "angular-oauth2-oidc";
 
 
@@ -34,6 +35,7 @@ const MOCK_PRODUCT: Product = {
 };
 
 const MOCK_OPTIONS: Option[] = [{
+        id: "option-1",
         name: "Color",
         values: ["Red", "Blue", "Green"],
     }];
@@ -51,116 +53,70 @@ const MOCK_INVENTORY_ITEM: NewItem = {
 
 
 describe('ItemForm', () => {
-    let component: ItemFormComponent;
-    let fixture: ComponentFixture<ItemFormComponent>;
-    let productsService: ProductsService;
-    let optionsService: OptionsService;
-
-    let optionsSpy: Mock;
-
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [ItemFormComponent],
-            providers: [
-                provideHttpClient(withXhr()),
-                provideOAuthClient(),
-                provideRouter([
-                    {
-                        path: "**",
-                        component: ItemFormComponent,
-                    },
-                ]),
-            ]
-        })
-            .compileComponents();
-
-        fixture = TestBed.createComponent(ItemFormComponent);
-        component = fixture.componentInstance;
-
-        injectDependencies();
-
-        initializeInputs();
-
-        stubProducts();
-        stubOptions();
-        fixture.detectChanges();
+            providers: [provideHttpClient(withXhr()), provideOAuthClient(), provideRouter([])],
+        }).compileComponents();
+        vi.spyOn(TestBed.inject(ProductsService), 'getProducts').mockReturnValue(of([MOCK_PRODUCT]));
     });
 
-    function injectDependencies() {
-        productsService = TestBed.inject(ProductsService);
-        optionsService = TestBed.inject(OptionsService);
-    }
-
-    function initializeInputs() {
-        component.item.set(MOCK_INVENTORY_ITEM);
-    }
-
-    function stubProducts() {
-        vi.spyOn(productsService, 'getProducts').mockReturnValue(of([MOCK_PRODUCT]));
-    }
-
-    function stubOptions() {
-        optionsSpy = vi.spyOn(optionsService, 'getOptions').mockReturnValue(of(MOCK_OPTIONS));
-    }
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
-    it('should a message if there is no options', () => {
-        component.item.set({
-            ...MOCK_INVENTORY_ITEM,
-            options: {}
-        });
-        component.options.set([]);
+    /** Shows one item, its product having [options]. */
+    function render(item: Partial<Item>, options: Option[] = MOCK_OPTIONS) {
+        vi.spyOn(TestBed.inject(OptionsService), 'getOptions').mockReturnValue(of(options));
+        const fixture = TestBed.createComponent(ItemFormComponent);
+        fixture.componentRef.setInput('item', item);
         fixture.detectChanges();
-        expect(fixture.nativeElement.textContent).toContain('No options, please add options to the product');
+        const host: HTMLElement = fixture.nativeElement;
+        return { fixture, host, item: () => fixture.componentInstance.item() };
+    }
+
+    it('says when the product has no options yet', () => {
+        const { host } = render({ ...MOCK_INVENTORY_ITEM, options: {} }, []);
+        expect(host.textContent).toContain('No options, please add options to the product');
     });
 
     it('steps the quantity with − and + but never below zero', () => {
-        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 1 });
-        fixture.detectChanges();
-        const [less, , more] = fixture.nativeElement.querySelectorAll('.item__stepper button, .item__stepper input');
+        const { host, item } = render({ ...MOCK_INVENTORY_ITEM, quantity: 1 });
+        const less = host.querySelector<HTMLButtonElement>('button[aria-label="One less"]')!;
+        const more = host.querySelector<HTMLButtonElement>('button[aria-label="One more"]')!;
         less.click();
         less.click();
-        expect(component.item().quantity).toBe(0);
+        expect(item().quantity).toBe(0);
         more.click();
-        expect(component.item().quantity).toBe(1);
+        expect(item().quantity).toBe(1);
     });
 
     it('opens a new item and keeps a saved one closed', () => {
-        component.item.set({ ...MOCK_INVENTORY_ITEM, uuid: 'saved' } as never);
-        component.open.set(false);
-        component.ngOnInit();
-        expect(component.open()).toBe(false);
-        component.item.set({} as never);
-        component.ngOnInit();
-        expect(component.open()).toBe(true);
+        expect(render({ ...MOCK_INVENTORY_ITEM, uuid: 'saved' } as Partial<Item>).host.classList).not.toContain('item--open');
+        expect(render({}).host.classList).toContain('item--open');
     });
 
     it('shows Low at or under the reorder point and Out at zero', () => {
-        const state = () => fixture.nativeElement.querySelector('.item__state')?.textContent.trim();
-        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 6, reorderPoint: 5 });
-        fixture.detectChanges();
-        expect(state()).toBeUndefined();
-        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 5, reorderPoint: 5 });
-        fixture.detectChanges();
-        expect(state()).toBe('Low');
-        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 0, reorderPoint: 5 });
-        fixture.detectChanges();
-        expect(state()).toBe('Out');
-        component.item.set({ ...MOCK_INVENTORY_ITEM, quantity: 3, reorderPoint: null });
-        fixture.detectChanges();
-        expect(state()).toBeUndefined();
+        const state = (quantity: number, reorderPoint: number | null) =>
+            render({ ...MOCK_INVENTORY_ITEM, quantity, reorderPoint }).host.querySelector('.item__state')?.textContent?.trim();
+        expect(state(6, 5)).toBeUndefined();
+        expect(state(5, 5)).toBe('Low');
+        expect(state(0, 5)).toBe('Out');
+        expect(state(3, null)).toBeUndefined();
     });
 
     it('saves the reorder point typed, and clears it when emptied', () => {
-        const input: HTMLInputElement = fixture.nativeElement.querySelector('input[name="reorderPoint"]');
+        const { host, item } = render(MOCK_INVENTORY_ITEM);
+        const input = host.querySelector<HTMLInputElement>('input[name="reorderPoint"]')!;
         input.value = '4';
         input.dispatchEvent(new Event('input'));
-        expect(component.item().reorderPoint).toBe(4);
+        expect(item().reorderPoint).toBe(4);
         input.value = '';
         input.dispatchEvent(new Event('input'));
-        expect(component.item().reorderPoint).toBeNull();
+        expect(item().reorderPoint).toBeNull();
+    });
+
+    it('keeps the option value picked', async () => {
+        const { fixture, item } = render({ ...MOCK_INVENTORY_ITEM, options: {} });
+        const selects = await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(MatSelectHarness);
+        await selects.at(-1)!.open();
+        await (await selects.at(-1)!.getOptions({ text: 'Blue' }))[0].click();
+        expect(item().options).toEqual({ Color: 'Blue' });
     });
 });

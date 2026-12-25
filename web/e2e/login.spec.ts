@@ -1,9 +1,9 @@
-import { expect, test } from './fixtures';
+import { expect, test, uniqueName } from './fixtures';
 
 // No authorize request to resume (bookmarked login page, or the auth server restarted and
 // lost the session): logging in must still land in the app, not on the auth server's root.
 test('logging in from the login page opened directly lands in the app', async ({ page, context }) => {
-  const username = `direct${Date.now()}`;
+  const username = uniqueName('direct');
   const password = 'Secret@pass1';
 
   await page.goto('/');

@@ -12,9 +12,6 @@ describe('errorInterceptor', () => {
         TestBed.configureTestingModule({});
     });
 
-    it('should be created', () => {
-        expect(interceptor).toBeTruthy();
-    });
 
     it('should show the detail of problem details', () => {
         const mockHandler = (_: HttpRequest<unknown>): Observable<HttpEvent<unknown>> => throwError(() => new HttpErrorResponse({

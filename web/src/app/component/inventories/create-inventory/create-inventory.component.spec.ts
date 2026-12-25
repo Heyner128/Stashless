@@ -52,6 +52,7 @@ const MOCK_PRODUCT: Product = {
 };
 
 const MOCK_OPTIONS: Option[] = [{
+        id: "option-1",
         name: "Color",
         values: ["Red", "Blue", "Green"],
     }];
@@ -68,7 +69,6 @@ const MOCK_INVENTORY_ITEM: NewItem = {
 };
 
 describe('CreateInventoryComponent', () => {
-    let component: CreateInventoryComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let inventoriesService: InventoriesService;
@@ -76,6 +76,7 @@ describe('CreateInventoryComponent', () => {
     let optionsService: OptionsService;
     let authenticationService: AuthenticationService;
     let inventoriesSpy: Mock;
+    let createItemSpy: Mock;
 
     let nameInput: HTMLInputElement | null;
     let descriptionInput: HTMLTextAreaElement | null;
@@ -127,6 +128,7 @@ describe('CreateInventoryComponent', () => {
 
     function stubInventories() {
         inventoriesSpy = vi.spyOn(inventoriesService, "createInventory").mockReturnValue(of(MOCK_INVENTORY));
+        createItemSpy = vi.spyOn(inventoriesService, "createInventoryItem").mockReturnValue(of({ uuid: "sku-1", ...MOCK_INVENTORY_ITEM }));
     }
 
     function stubProducts() {
@@ -139,7 +141,7 @@ describe('CreateInventoryComponent', () => {
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl("/inventories", CreateInventoryComponent);
+        await harness.navigateByUrl("/inventories", CreateInventoryComponent);
     }
 
     function searchForInputs() {
@@ -176,16 +178,19 @@ describe('CreateInventoryComponent', () => {
     }
 
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
-    it('should redirect to /inventories if the inventory is created successfully', async () => {
+    it('should create the inventory with its items, then go back to /inventories', async () => {
         await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
 
+        expect(inventoriesSpy).toHaveBeenCalledWith({ name: MOCK_INVENTORY.name, description: MOCK_INVENTORY.description });
+        expect(createItemSpy).toHaveBeenCalledWith(MOCK_INVENTORY.id, expect.objectContaining({
+            productUuid: MOCK_PRODUCT.id,
+            name: MOCK_INVENTORY_ITEM.name,
+            options: MOCK_INVENTORY_ITEM.options,
+        }));
         expect(router.url).toBe("/inventories");
     });
 

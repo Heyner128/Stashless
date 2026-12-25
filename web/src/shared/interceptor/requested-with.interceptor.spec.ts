@@ -12,9 +12,6 @@ describe('requestedWithInterceptor', () => {
         TestBed.configureTestingModule({});
     });
 
-    it('should be created', () => {
-        expect(interceptor).toBeTruthy();
-    });
 
     it('should set X-Requested-With to XMLHttpRequest', () => {
         const mockHandler = (_: HttpRequest<unknown>): Observable<HttpResponse<unknown>> => of(new HttpResponse<unknown>());

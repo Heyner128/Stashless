@@ -55,9 +55,6 @@ describe('UserBadgeComponent', () => {
         component = await harness.navigateByUrl("/", UserBadgeComponent);
     }
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
     it('should show the authenticated username and the menu items', async () => {
         const menu = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(MatMenuHarness);

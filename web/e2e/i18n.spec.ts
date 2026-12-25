@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, uniqueName } from './fixtures';
 
 // The login pages and the messages from the backends follow the browser's language (Accept-Language),
 // falling back to English for a language Stashless doesn't speak.
@@ -40,7 +40,7 @@ for (const l of languages) {
 
       // Signing up twice with one username: the second is refused by the authorization server,
       // in the page's language.
-      const username = `taken${l.path}${Date.now()}${Math.floor(Math.random() * 1000)}`;
+      const username = uniqueName(`taken${l.path}`);
       for (const attempt of [1, 2]) {
         await page.getByRole('link', { name: l.signupLink }).click();
         await expect(page).toHaveURL(new RegExp(`/auth/${l.path}/signup`));

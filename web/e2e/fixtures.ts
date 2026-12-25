@@ -15,19 +15,20 @@ export const test = base.extend({
   },
 });
 
-/**
- * Signs up a new user from the login page and logs in, landing in the app. Types only once each
- * page has settled, and types again any field that lost its value before submitting: under load,
- * a field filled too early came back empty and the form failed with "Required".
- */
+/** A username no other test, worker or earlier run has taken. */
+export function uniqueName(prefix: string) {
+  return `${prefix}${Date.now()}${test.info().workerIndex}`;
+}
+
+/** Signs up a new user from the login page and logs in, landing in the app. */
 export async function signUpAndLogIn(page: Page, prefix = 'e2e') {
-  const username = `${prefix}${Date.now()}${test.info().workerIndex}`;
+  const username = uniqueName(prefix);
   const password = 'Secret@pass1';
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.getByRole('link', { name: 'Create an account' }).click();
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-  await fillAll(page, [
+  await fillAll([
     [page.getByLabel('Email'), `${username}@example.com`],
     [page.getByLabel('Username'), username],
     [page.getByLabel('Password', { exact: true }), password],
@@ -35,7 +36,7 @@ export async function signUpAndLogIn(page: Page, prefix = 'e2e') {
   ]);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  await fillAll(page, [
+  await fillAll([
     [page.getByLabel('Username'), username],
     [page.getByLabel('Password'), password],
   ]);
@@ -44,13 +45,8 @@ export async function signUpAndLogIn(page: Page, prefix = 'e2e') {
   return { username, password };
 }
 
-/** Fills the fields, then checks they all kept their values, filling again until they do. */
-async function fillAll(page: Page, fields: [Locator, string][]) {
-  await page.waitForLoadState('networkidle');
-  await expect(async () => {
-    for (const [field, value] of fields) {
-      if ((await field.inputValue()) !== value) await field.fill(value);
-    }
-    for (const [field, value] of fields) await expect(field).toHaveValue(value, { timeout: 500 });
-  }).toPass();
+/** Fills the fields, then checks none lost its value (that once happened under load), so it fails here with a trace. */
+async function fillAll(fields: [Locator, string][]) {
+  for (const [field, value] of fields) await field.fill(value);
+  for (const [field, value] of fields) await expect(field).toHaveValue(value);
 }

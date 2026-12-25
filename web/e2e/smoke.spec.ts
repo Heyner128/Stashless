@@ -1,7 +1,7 @@
-import { expect, test } from './fixtures';
+import { expect, test, uniqueName } from './fixtures';
 
 test('sign up, log in through OIDC and create a product', async ({ page }) => {
-  const username = `e2e${Date.now()}`;
+  const username = uniqueName('e2e');
   const password = 'Secret@pass1';
 
   // The SPA's login guard sends us to the auth server's login page.

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, uniqueName } from './fixtures';
 
 test.use({ colorScheme: 'dark' });
 
@@ -12,7 +12,7 @@ test.describe('theme chosen in the user menu', () => {
   test.use({ colorScheme: 'light' });
 
   test('overrides the browser and is remembered', async ({ page }) => {
-    const username = `theme${Date.now()}`;
+    const username = uniqueName('theme');
     const password = 'Secret@pass1';
     await page.goto('/');
     await page.getByRole('link', { name: 'Create an account' }).click();

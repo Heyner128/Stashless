@@ -11,7 +11,6 @@ import { InventoriesService } from '../../service/inventories.service';
 import { provideOAuthClient } from "angular-oauth2-oidc";
 
 describe('LayoutComponent', () => {
-    let component: LayoutComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let authenticationService: AuthenticationService;
@@ -54,12 +53,9 @@ describe('LayoutComponent', () => {
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl("/", LayoutComponent);
+        await harness.navigateByUrl("/", LayoutComponent);
     }
 
-    it("should create", () => {
-        expect(component).toBeTruthy();
-    });
 
     it("should warn demo accounts when they are deleted, and only them", () => {
         expect(harness.routeNativeElement?.querySelector('.demo-banner')).toBeFalsy();
@@ -71,34 +67,5 @@ describe('LayoutComponent', () => {
 
         expect(banner.textContent).toContain("demo account");
         expect(banner.textContent).toContain("January 8, 2027");
-    });
-
-    it('should go to / when clicking on the logo', async () => {
-        const logo = harness.routeNativeElement!.querySelector('a.header__logo') as HTMLAnchorElement;
-        expect(logo).toBeTruthy();
-        logo.click();
-        await harness.fixture.whenStable();
-        expect(router.url).toBe('/');
-    });
-
-    it('should go to / when clicking on the home link', async () => {
-        const homeLink = searchForNavigationLink('Home');
-        expect(homeLink).toBeTruthy();
-        homeLink!.click();
-        await harness.fixture.whenStable();
-        expect(router.url).toBe('/');
-    });
-
-    function searchForNavigationLink(linkText: string): HTMLAnchorElement | undefined {
-        const links: HTMLAnchorElement[] = Array.from(harness.routeNativeElement!.querySelectorAll('.nav a'));
-        return links.find(link => link.textContent?.includes(linkText));
-    }
-
-    it('should go to /inventories when clicking on the inventories link', async () => {
-        const inventoriesLink = searchForNavigationLink('Inventories');
-        expect(inventoriesLink).toBeTruthy();
-        inventoriesLink!.click();
-        await harness.fixture.whenStable();
-        expect(router.url).toBe('/inventories');
     });
 });

@@ -1,3 +1,4 @@
+import { NO_ANIMATIONS } from '../../../../testing/animations';
 import type { Mock } from "vitest";
 import { TestBed } from '@angular/core/testing';
 
@@ -55,6 +56,7 @@ const MOCK_PRODUCT: Product = {
 };
 
 const MOCK_OPTIONS: Option[] = [{
+        id: "option-1",
         name: "Color",
         values: ["Red", "Blue", "Green"],
     }];
@@ -82,6 +84,7 @@ describe('EditInventoryComponent', () => {
     let getInventorySpy: Mock;
     let updateInventorySpy: Mock;
     let deleteInventorySpy: Mock;
+    let updateItemSpy: Mock;
 
     let nameInput: HTMLInputElement | null;
     let descriptionInput: HTMLTextAreaElement | null;
@@ -100,7 +103,7 @@ describe('EditInventoryComponent', () => {
                     { path: "inventories/:id", component: EditInventoryComponent },
                     { path: "inventories", component: InventoriesComponent },
                     { path: "error", component: ErrorComponent },
-                ]), provideHttpClient(withXhr()), provideOAuthClient()]
+                ]), provideHttpClient(withXhr()), provideOAuthClient(), NO_ANIMATIONS]
         })
             .compileComponents();
         injectDependencies();
@@ -130,7 +133,7 @@ describe('EditInventoryComponent', () => {
 
     function stubInventories() {
         updateInventorySpy = vi.spyOn(inventoriesService, "updateInventory").mockReturnValue(of(MOCK_INVENTORY));
-        vi.spyOn(inventoriesService, "updateInventoryItem").mockReturnValue(of({
+        updateItemSpy = vi.spyOn(inventoriesService, "updateInventoryItem").mockReturnValue(of({
             uuid: "item-uuid",
             ...MOCK_INVENTORY_ITEM
         }));
@@ -208,15 +211,10 @@ describe('EditInventoryComponent', () => {
         await harness.fixture.whenStable();
         const buttons = document.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button');
         buttons[choice === 'delete' ? 1 : 0].click();
-        // The dialog reports its answer once its closing animation has run.
-        await new Promise((resolve) => setTimeout(resolve, 200));
         await harness.fixture.whenStable();
         harness.detectChanges();
     }
 
-    it("should create", () => {
-        expect(component).toBeTruthy();
-    });
 
     it("should initialize the form with inventory data", async () => {
         expect(nameInput?.value).toBe(MOCK_INVENTORY.name);
@@ -230,12 +228,22 @@ describe('EditInventoryComponent', () => {
         expect(await optionSelect.getValueText()).toBe(MOCK_OPTIONS[0].values[0]);
     });
 
-    it("should redirect to /inventories if the update is successful", async () => {
-        updateInventorySpy.mockReturnValue(of(MOCK_INVENTORY));
+    it("should save the inventory and its items, then go back to /inventories", async () => {
         await fillForm();
         submitButton?.click();
         await harness.fixture.whenStable();
         harness.detectChanges();
+        expect(updateInventorySpy).toHaveBeenCalledWith(MOCK_INVENTORY.id, {
+            name: MOCK_INVENTORY.name,
+            description: MOCK_INVENTORY.description,
+        });
+        expect(updateItemSpy).toHaveBeenCalledWith(MOCK_INVENTORY.id, expect.objectContaining({
+            uuid: "sku-123",
+            productUuid: MOCK_PRODUCT.id,
+            name: MOCK_INVENTORY_ITEM.name,
+            quantity: MOCK_INVENTORY_ITEM.quantity,
+            options: MOCK_INVENTORY_ITEM.options,
+        }));
         expect(router.url).toBe("/inventories");
     });
 
@@ -280,7 +288,8 @@ describe('EditInventoryComponent', () => {
 
     it("should redirect to error page if the inventory is not found", async () => {
         getInventorySpy.mockReturnValue(throwError(() => new Error("Inventory not found")));
-        component.ngOnInit();
+        await harness.navigateByUrl("/inventories");
+        await harness.navigateByUrl(`/inventories/${MOCK_INVENTORY.id}`);
         await harness.fixture.whenStable();
         harness.detectChanges();
         expect(router.url).toBe("/error");

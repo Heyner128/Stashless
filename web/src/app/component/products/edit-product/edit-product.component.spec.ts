@@ -1,3 +1,4 @@
+import { NO_ANIMATIONS } from '../../../../testing/animations';
 import type { Mock } from "vitest";
 import { TestBed } from '@angular/core/testing';
 
@@ -52,7 +53,6 @@ const MOCK_OPTIONS = [
 
 
 describe('EditProductComponent', () => {
-    let component: EditProductComponent;
     let harness: RouterTestingHarness;
     let router: Router;
     let productsService: ProductsService;
@@ -62,6 +62,7 @@ describe('EditProductComponent', () => {
     let getProductSpy: Mock;
     let updateProductSpy: Mock;
     let deleteProductSpy: Mock;
+    let updateOptionsSpy: Mock;
 
     let nameInput: HTMLInputElement | null;
     let descriptionInput: HTMLTextAreaElement | null;
@@ -81,7 +82,8 @@ describe('EditProductComponent', () => {
                     { path: "error", component: ErrorComponent },
                 ]),
                 provideHttpClient(withXhr()),
-                provideOAuthClient()
+                provideOAuthClient(),
+                NO_ANIMATIONS,
             ]
         })
             .compileComponents();
@@ -93,7 +95,6 @@ describe('EditProductComponent', () => {
         stubOptions();
         await initializeRouter();
 
-        component.options.set([]);
         initializeHtmlElements();
         harness.detectChanges();
     });
@@ -117,13 +118,14 @@ describe('EditProductComponent', () => {
     }
 
     function stubOptions() {
-        vi.spyOn(optionsService, 'updateOptions').mockReturnValue(of(MOCK_OPTIONS));
-        vi.spyOn(optionsService, 'getOptions').mockReturnValue(of(MOCK_OPTIONS));
+        updateOptionsSpy = vi.spyOn(optionsService, 'updateOptions').mockReturnValue(of(MOCK_OPTIONS));
+        // A product without options yet, so the test adds one.
+        vi.spyOn(optionsService, 'getOptions').mockReturnValue(of([]));
     }
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl(`/products/${MOCK_PRODUCT.id}`, EditProductComponent);
+        await harness.navigateByUrl(`/products/${MOCK_PRODUCT.id}`, EditProductComponent);
     }
 
     function initializeHtmlElements() {
@@ -161,9 +163,6 @@ describe('EditProductComponent', () => {
         addValueButton.click();
     }
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
     it('should initialize the form with product data', () => {
         expect(nameInput?.value).toBe(MOCK_PRODUCT.name);
@@ -171,10 +170,15 @@ describe('EditProductComponent', () => {
         expect(brandInput?.value).toBe(MOCK_PRODUCT.brand);
     });
 
-    it('should redirect to /products if the update is successful', async () => {
-        updateProductSpy.mockReturnValue(of(MOCK_PRODUCT));
+    it('should save the product and its options, then go back to /products', async () => {
         await fillForm();
 
+        expect(updateProductSpy).toHaveBeenCalledWith(MOCK_PRODUCT.id, {
+            name: 'Updated Product',
+            description: 'Updated Description',
+            brand: 'Updated Brand',
+        });
+        expect(updateOptionsSpy).toHaveBeenCalledWith(MOCK_PRODUCT.id, [expect.objectContaining({ name: 'New Option', values: ['any value'] })]);
         expect(router.url).toBe('/products');
     });
 
@@ -192,8 +196,6 @@ describe('EditProductComponent', () => {
         await harness.fixture.whenStable();
         const buttons = document.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button');
         buttons[choice === 'delete' ? 1 : 0].click();
-        // The dialog reports its answer once its closing animation has run.
-        await new Promise((resolve) => setTimeout(resolve, 200));
         await harness.fixture.whenStable();
         harness.detectChanges();
     }
@@ -202,6 +204,7 @@ describe('EditProductComponent', () => {
         deleteButton!.click();
         await answer('delete');
 
+        expect(deleteProductSpy).toHaveBeenCalledWith(MOCK_PRODUCT.id);
         expect(router.url).toBe('/products');
     });
 
@@ -220,9 +223,9 @@ describe('EditProductComponent', () => {
 
     it('should redirect to error page if the product is not found', async () => {
         getProductSpy.mockReturnValue(throwError(() => new Error('Product not found')));
-        component.ngOnInit();
+        await harness.navigateByUrl('/products');
+        await harness.navigateByUrl(`/products/${MOCK_PRODUCT.id}`);
         await harness.fixture.whenStable();
-        harness.detectChanges();
         expect(router.url).toBe('/error');
     });
 });

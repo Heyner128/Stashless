@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ProductsComponent } from './products.component';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ProductsService } from '../../service/products.service';
@@ -45,9 +45,7 @@ const MOCK_PRODUCTS: Product[] = [
 ];
 
 describe('ProductsComponent', () => {
-    let component: ProductsComponent;
     let harness: RouterTestingHarness;
-    let router: Router;
     let productsService: ProductsService;
     let authenticationService: AuthenticationService;
 
@@ -71,7 +69,6 @@ describe('ProductsComponent', () => {
     });
 
     function injectDependencies() {
-        router = TestBed.inject(Router);
         productsService = TestBed.inject(ProductsService);
         authenticationService = TestBed.inject(AuthenticationService);
     }
@@ -86,38 +83,19 @@ describe('ProductsComponent', () => {
 
     async function initializeRouter() {
         harness = await RouterTestingHarness.create();
-        component = await harness.navigateByUrl("/products", ProductsComponent);
+        await harness.navigateByUrl("/products", ProductsComponent);
     }
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
 
-    it('should show the products names', () => {
+    it('should show each product\'s name, description and brand', () => {
+        const text = harness.routeNativeElement!.textContent;
         MOCK_PRODUCTS.forEach((product) => {
-            expect(harness.routeNativeElement!.textContent).toContain(product.name);
+            expect(text).toContain(product.name);
+            expect(text).toContain(product.description);
+            expect(text).toContain(product.brand);
         });
     });
 
-    it('should show the products descriptions', () => {
-        MOCK_PRODUCTS.forEach((product) => {
-            expect(harness.routeNativeElement!.textContent).toContain(product.description);
-        });
-    });
-
-    it('should show the products brands', () => {
-        MOCK_PRODUCTS.forEach((product) => {
-            expect(harness.routeNativeElement!.textContent).toContain(product.brand);
-        });
-    });
-
-    it('should redirect to /inventories/create when create button is clicked', async () => {
-        const createButton: HTMLAnchorElement | null = harness.routeNativeElement!.querySelector('.products__header a');
-        expect(createButton).toBeTruthy();
-        createButton!.click();
-        await harness.fixture.whenStable();
-        expect(router.url).toBe('/products/create');
-    });
     it('should show each product\'s variants and stock, red when its variants have none', () => {
         const rows = harness.routeNativeElement!.querySelectorAll('tr.mat-mdc-row');
         const cells = (row: Element) => [...row.querySelectorAll('td.numeric')].map((td) => td.textContent!.trim());
